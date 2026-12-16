@@ -120,7 +120,7 @@ def build_chart_url(stock: dict) -> str:
                     "ticks": {
                         "maxTicksLimit": 4,
                         "font": {"size": 9},
-                        "color": "#a1a1aa",
+                        "color": "#94a3b8",
                     },
                 },
                 "y": {
@@ -129,14 +129,14 @@ def build_chart_url(stock: dict) -> str:
                     "ticks": {
                         "maxTicksLimit": 5,
                         "font": {"size": 9},
-                        "color": "#d4d4d8",
+                        "color": "#cbd5e1",
                     },
                 },
             },
         },
     }
     encoded = quote(json.dumps(chart_config, separators=(",", ":")))
-    return f"https://quickchart.io/chart?v=4&w=260&h=150&bkg=%230a0a0c&f=png&c={encoded}"
+    return f"https://quickchart.io/chart?v=4&w=260&h=150&bkg=%2307111f&f=png&c={encoded}"
 
 
 def summarize_news(raw_data: dict) -> list[dict]:
@@ -196,7 +196,7 @@ def build_newsletter_html(items: list[dict], market_data: dict, date_str: str) -
         "haussier": ("▲ Haussier", "#052e16", "#4ade80", "#166534"),
         "baissier": ("▼ Baissier", "#450a0a", "#f87171", "#991b1b"),
         "neutre":   ("● Neutre",   "#261f04", "#facc15", "#a16207"),
-        "ras":      ("— RAS",      "#18181b", "#a1a1aa", "#3f3f46"),
+        "ras":      ("— RAS",      "#1e293b", "#94a3b8", "#334155"),
     }
     market_lookup = {k.strip().lower(): v for k, v in market_data.items()}
 
@@ -216,7 +216,7 @@ def build_newsletter_html(items: list[dict], market_data: dict, date_str: str) -
             day_color = "#4ade80" if stock["day_pct"] >= 0 else "#f87171"
             price_str = f"{stock['last_price']:,.2f}".replace(",", " ").replace(".", ",")
             price_line = f"""
-            <div style="margin-top: 4px; font-size: 13px; color: #a1a1aa;">
+            <div style="margin-top: 4px; font-size: 13px; color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
               <strong style="color: #facc15;">{price_str}{stock['currency']}</strong>
               <span style="color: {day_color}; font-weight: 700; margin-left: 6px;">{day_sign}{stock['day_pct']:.2f}% (24h)</span>
             </div>
@@ -230,7 +230,7 @@ def build_newsletter_html(items: list[dict], market_data: dict, date_str: str) -
                 p_url = html.escape(p.get("url", "#"), quote=True)
                 points_html += f"""
                 <tr>
-                  <td style="padding: 7px 0; border-top: 1px solid #27272a; font-size: 13.5px; line-height: 1.5; color: #e4e4e7;">
+                  <td style="padding: 7px 0; border-top: 1px solid #1e293b; font-size: 13.5px; line-height: 1.5; color: #e2e8f0;">
                     <span style="color: #facc15; font-weight: bold; margin-right: 6px;">▸</span>{p_text}
                     <a href="{p_url}" style="display: inline-block; margin-left: 6px; color: #facc15; text-decoration: none; font-weight: 600; font-size: 12.5px;">Source →</a>
                   </td>
@@ -238,7 +238,7 @@ def build_newsletter_html(items: list[dict], market_data: dict, date_str: str) -
                 """
             news_block = f'<table width="100%" cellpadding="0" cellspacing="0">{points_html}</table>'
         else:
-            news_block = '<p style="margin: 6px 0 0 0; font-size: 13px; color: #71717a; font-style: italic;">Aucune actualité majeure détectée sur les dernières 24h.</p>'
+            news_block = '<p style="margin: 6px 0 0 0; font-size: 13px; color: #64748b; font-style: italic;">Aucune actualité majeure détectée sur les dernières 24h.</p>'
 
         # Colonne de droite : petit graphique gradué sur 1 mois
         chart_col = ""
@@ -248,21 +248,21 @@ def build_newsletter_html(items: list[dict], market_data: dict, date_str: str) -
             m_color = "#4ade80" if stock["month_pct"] >= 0 else "#f87171"
             chart_col = f"""
             <td width="235" valign="top" align="right" style="padding-left: 14px;">
-              <div style="border: 1px solid #a16207; border-radius: 8px; padding: 6px; background-color: #0a0a0c; text-align: center;">
+              <div style="border: 1px solid #a16207; border-radius: 8px; padding: 6px; background-color: #07111f; text-align: center;">
                 <img src="{chart_url}" width="220" height="127" alt="Graphique {company}" style="display: block; max-width: 100%; height: auto; border: 0;" />
-                <div style="font-size: 11px; color: #a1a1aa; margin-top: 5px; border-top: 1px solid #27272a; padding-top: 4px;">
-                  1 mois : <strong style="color: {m_color};">{m_sign}{stock['month_pct']:.2f}%</strong>
+                <div style="font-size: 11px; color: #94a3b8; margin-top: 5px; border-top: 1px solid #1e293b; padding-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
+                  1M : <strong style="color: {m_color};">{m_sign}{stock['month_pct']:.2f}%</strong>
                 </div>
               </div>
             </td>
             """
 
         cards_html += f"""
-        <div style="background-color: #111114; border: 1px solid #facc15; border-left: 5px solid #facc15; border-radius: 10px; padding: 18px 20px; margin-bottom: 14px;">
+        <div style="background-color: #0c1626; border: 1px solid #facc15; border-left: 5px solid #facc15; border-radius: 10px; padding: 18px 20px; margin-bottom: 14px;">
           <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 10px;">
             <tr>
               <td valign="top">
-                <div style="font-size: 17px; font-weight: 700; color: #ffffff; letter-spacing: -0.2px;">
+                <div style="font-size: 17px; font-weight: 700; color: #f8fafc; letter-spacing: -0.2px;">
                   {company}
                 </div>
                 {price_line}
@@ -288,21 +288,21 @@ def build_newsletter_html(items: list[dict], market_data: dict, date_str: str) -
     return f"""
     <!DOCTYPE html>
     <html lang="fr">
-      <body style="margin: 0; padding: 0; background-color: #050507; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
-        <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #050507; padding: 28px 12px;">
+      <body style="margin: 0; padding: 0; background-color: #071221; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #071221; background-image: linear-gradient(rgba(250, 204, 21, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(250, 204, 21, 0.06) 1px, transparent 1px); background-size: 36px 36px; padding: 28px 12px;">
           <tr>
             <td align="center">
               <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 680px;">
                 <tr>
-                  <td style="background-color: #0c0c0f; border: 1.5px solid #facc15; border-top: 5px solid #facc15; border-radius: 12px; padding: 26px 24px; color: #ffffff;">
-                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: #facc15; margin-bottom: 6px;">
-                      Briefing Marchés • {date_str}
+                  <td style="background-color: #0b192c; background-image: linear-gradient(135deg, #0f2440 0%, #091526 62%, #0c221b 100%); border: 1.5px solid #facc15; border-top: 5px solid #facc15; border-radius: 12px; padding: 24px 24px 22px 24px; color: #ffffff;">
+                    <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #facc15; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin-bottom: 8px;">
+                      NYSE • NASDAQ • EURONEXT &nbsp;|&nbsp; {date_str}
                     </div>
-                    <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: #ffffff;">
+                    <div style="font-size: 25px; font-weight: 800; letter-spacing: -0.5px; color: #ffffff;">
                       📈 Le Wall Street de Théo
                     </div>
-                    <div style="font-size: 13px; color: #a1a1aa; margin-top: 6px;">
-                      L'essentiel des dernières 24h et cours sur 1 mois ({len(items)} valeurs suivies)
+                    <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">
+                      Briefing salle des marchés — 24h d'actualités et cours sur 1 mois ({len(items)} valeurs suivies)
                     </div>
                   </td>
                 </tr>
@@ -313,7 +313,7 @@ def build_newsletter_html(items: list[dict], market_data: dict, date_str: str) -
                   </td>
                 </tr>
                 <tr>
-                  <td align="center" style="padding: 16px 8px 4px 8px; font-size: 12px; color: #71717a;">
+                  <td align="center" style="padding: 16px 8px 4px 8px; font-size: 12px; color: #64748b;">
                     Envoyé automatiquement par ton bot GitHub Actions • Sources : Google News &amp; Yahoo Finance
                   </td>
                 </tr>
