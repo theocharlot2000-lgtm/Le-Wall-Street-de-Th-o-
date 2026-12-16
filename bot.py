@@ -5,23 +5,27 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 import feedparser
+import yfinance as yf
 from google import genai
 from google.genai import types
 
 # ==========================================
-# MODIFIE TA LISTE D'ENTREPRISES ICI :
-WATCHLIST = [
-    "Schneider Electric",
-    "Air Liquide",
-    "Intel",
-    "SpaceX",
-    "S&P 500"
-]
+# MODIFIE TA LISTE ICI ("Nom": "Ticker Yahoo Finance") :
+# Astuce : ajoute .PA pour les actions françaises (ex: "MC.PA" pour LVMH)
+# Laisse "" si tu ne veux pas de graphique pour une ligne.
+WATCHLIST = {
+    "Schneider Electric": "SU.PA",
+    "Air Liquide": "AI.PA",
+    "Intel": "INTC",
+    "SpaceX": "SPCX",
+    "S&P 500": "^GSPC",
+}
 # ==========================================
 
 GMAIL_USER = os.environ["GMAIL_USER"]
 BREVO_API_KEY = os.environ["BREVO_API_KEY"]
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
+
 
 def fetch_recent_news(company: str, hours: int = 24) -> list[dict]:
     query = quote(f'"{company}" (bourse OR action OR investissement OR résultats OR contrat)')
@@ -36,6 +40,102 @@ def fetch_recent_news(company: str, hours: int = 24) -> list[dict]:
             if pub_date >= cutoff:
                 articles.append({"title": entry.title, "link": entry.link})
     return articles
+
+
+def fetch_stock_data(ticker: str) -> dict | None:
+    if not ticker:
+        return None
+    try:
+        t = yf.Ticker(ticker)
+        hist = t.history(period="1mo", interval="1d")
+        closes = hist["Close"].dropna()
+        if len(closes) < 2:
+            return None
+
+        dates = [d.strftime("%d/%m") for d in closes.index]
+        prices = [round(float(p), 2) for p in closes.values]
+        last_price = prices[-1]
+        prev_price = prices[-2]
+        first_price = prices[0]
+
+        day_pct = ((last_price - prev_price) / prev_price) * 100
+        month_pct = ((last_price - first_price) / first_price) * 100
+
+        currency = ""
+        if not ticker.startswith("^"):
+            try:
+                cur_code = t.fast_info.get("currency", "")
+                currency = {
+                    "EUR": " €",
+                    "USD": " $",
+                    "GBP": " £",
+                    "CHF": " CHF",
+                }.get(cur_code, f" {cur_code}" if cur_code else "")
+            except Exception:
+                currency = " €" if ticker.endswith(".PA") else " $"
+
+        return {
+            "ticker": ticker,
+            "dates": dates,
+            "prices": prices,
+            "last_price": last_price,
+            "day_pct": day_pct,
+            "month_pct": month_pct,
+            "currency": currency,
+        }
+    except Exception as e:
+        print(f"Impossible de récupérer le cours pour {ticker} : {e}")
+        return None
+
+
+def build_chart_url(stock: dict) -> str:
+    is_up = stock["month_pct"] >= 0
+    line_color = "#16a34a" if is_up else "#dc2626"
+    fill_color = "rgba(22, 163, 74, 0.12)" if is_up else "rgba(220, 38, 38, 0.12)"
+
+    chart_config = {
+        "type": "line",
+        "data": {
+            "labels": stock["dates"],
+            "datasets": [
+                {
+                    "data": stock["prices"],
+                    "borderColor": line_color,
+                    "backgroundColor": fill_color,
+                    "borderWidth": 2,
+                    "pointRadius": 0,
+                    "fill": True,
+                    "tension": 0.25,
+                }
+            ],
+        },
+        "options": {
+            "plugins": {
+                "legend": {"display": False},
+            },
+            "scales": {
+                "x": {
+                    "grid": {"display": False},
+                    "ticks": {
+                        "maxTicksLimit": 4,
+                        "font": {"size": 9},
+                        "color": "#64748b",
+                    },
+                },
+                "y": {
+                    "grid": {"color": "rgba(148, 163, 184, 0.25)"},
+                    "ticks": {
+                        "maxTicksLimit": 5,
+                        "font": {"size": 9},
+                        "color": "#64748b",
+                    },
+                },
+            },
+        },
+    }
+    encoded = quote(json.dumps(chart_config, separators=(",", ":")))
+    return f"https://quickchart.io/chart?v=4&w=260&h=150&bkg=white&f=png&c={encoded}"
+
 
 def summarize_news(raw_data: dict) -> list[dict]:
     client = genai.Client(api_key=GEMINI_API_KEY)
@@ -55,7 +155,7 @@ def summarize_news(raw_data: dict) -> list[dict]:
     ]
 
     Règles :
-    - Inclus toutes les entreprises de la liste, dans le même ordre.
+    - Inclus toutes les entreprises de la liste, dans le même ordre et avec exactement le même nom.
     - Maximum 3 points clés par entreprise.
     - Si aucune actu marquante sur les dernières 24h, mets "sentiment": "ras" et "points": [].
 
@@ -88,21 +188,39 @@ def summarize_news(raw_data: dict) -> list[dict]:
         text = text[:-3]
     return json.loads(text.strip())
 
-def build_newsletter_html(items: list[dict], date_str: str) -> str:
+
+def build_newsletter_html(items: list[dict], market_data: dict, date_str: str) -> str:
     badges = {
         "haussier": ("▲ Haussier", "#dcfce7", "#166534"),
         "baissier": ("▼ Baissier", "#fee2e2", "#991b1b"),
         "neutre":   ("● Neutre",   "#e0f2fe", "#075985"),
         "ras":      ("— RAS",      "#f1f5f9", "#475569"),
     }
+    market_lookup = {k.strip().lower(): v for k, v in market_data.items()}
 
     cards_html = ""
     for item in items:
-        company = html.escape(item.get("company", ""))
+        raw_company = item.get("company", "")
+        company = html.escape(raw_company)
         sentiment = item.get("sentiment", "neutre").lower()
         badge_label, badge_bg, badge_color = badges.get(sentiment, badges["neutre"])
         points = item.get("points", [])
+        stock = market_data.get(raw_company) or market_lookup.get(raw_company.strip().lower())
 
+        # Prix et variation du jour sous le titre
+        price_line = ""
+        if stock:
+            day_sign = "+" if stock["day_pct"] >= 0 else ""
+            day_color = "#16a34a" if stock["day_pct"] >= 0 else "#dc2626"
+            price_str = f"{stock['last_price']:,.2f}".replace(",", " ").replace(".", ",")
+            price_line = f"""
+            <div style="margin-top: 3px; font-size: 13px; color: #475569;">
+              <strong style="color: #0f172a;">{price_str}{stock['currency']}</strong>
+              <span style="color: {day_color}; font-weight: 700; margin-left: 6px;">{day_sign}{stock['day_pct']:.2f}% (24h)</span>
+            </div>
+            """
+
+        # Colonne de gauche : actualités
         if points:
             points_html = ""
             for p in points:
@@ -110,31 +228,58 @@ def build_newsletter_html(items: list[dict], date_str: str) -> str:
                 p_url = html.escape(p.get("url", "#"), quote=True)
                 points_html += f"""
                 <tr>
-                  <td style="padding: 8px 0; border-top: 1px solid #f1f5f9; font-size: 14px; line-height: 1.55; color: #334155;">
-                    <span style="color: #2563eb; font-weight: bold; margin-right: 6px;">▸</span>{p_text}
-                    <a href="{p_url}" style="display: inline-block; margin-left: 6px; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 13px;">Source →</a>
+                  <td style="padding: 6px 0; border-top: 1px solid #f1f5f9; font-size: 13.5px; line-height: 1.5; color: #334155;">
+                    <span style="color: #2563eb; font-weight: bold; margin-right: 5px;">▸</span>{p_text}
+                    <a href="{p_url}" style="display: inline-block; margin-left: 5px; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 12.5px;">Source →</a>
                   </td>
                 </tr>
                 """
-            body_section = f'<table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 10px;">{points_html}</table>'
+            news_block = f'<table width="100%" cellpadding="0" cellspacing="0">{points_html}</table>'
         else:
-            body_section = '<p style="margin: 10px 0 0 0; font-size: 13px; color: #64748b; font-style: italic;">Aucune actualité majeure détectée sur les dernières 24h.</p>'
+            news_block = '<p style="margin: 6px 0 0 0; font-size: 13px; color: #64748b; font-style: italic;">Aucune actualité majeure détectée sur les dernières 24h.</p>'
+
+        # Colonne de droite : petit graphique gradué sur 1 mois
+        chart_col = ""
+        if stock:
+            chart_url = html.escape(build_chart_url(stock), quote=True)
+            m_sign = "+" if stock["month_pct"] >= 0 else ""
+            m_color = "#16a34a" if stock["month_pct"] >= 0 else "#dc2626"
+            chart_col = f"""
+            <td width="235" valign="top" align="right" style="padding-left: 14px;">
+              <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; background-color: #ffffff; text-align: center;">
+                <img src="{chart_url}" width="220" height="127" alt="Graphique {company}" style="display: block; max-width: 100%; height: auto; border: 0;" />
+                <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
+                  1 mois : <strong style="color: {m_color};">{m_sign}{stock['month_pct']:.2f}%</strong>
+                </div>
+              </div>
+            </td>
+            """
 
         cards_html += f"""
         <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin-bottom: 14px;">
-          <table width="100%" cellpadding="0" cellspacing="0">
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 10px;">
             <tr>
-              <td style="font-size: 17px; font-weight: 700; color: #0f172a; letter-spacing: -0.2px;">
-                {company}
+              <td valign="top">
+                <div style="font-size: 17px; font-weight: 700; color: #0f172a; letter-spacing: -0.2px;">
+                  {company}
+                </div>
+                {price_line}
               </td>
-              <td align="right">
+              <td align="right" valign="top">
                 <span style="display: inline-block; background-color: {badge_bg}; color: {badge_color}; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;">
                   {badge_label}
                 </span>
               </td>
             </tr>
           </table>
-          {body_section}
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td valign="top">
+                {news_block}
+              </td>
+              {chart_col}
+            </tr>
+          </table>
         </div>
         """
 
@@ -145,8 +290,7 @@ def build_newsletter_html(items: list[dict], date_str: str) -> str:
         <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f1f5f9; padding: 28px 12px;">
           <tr>
             <td align="center">
-              <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 640px;">
-                <!-- En-tête -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 680px;">
                 <tr>
                   <td style="background-color: #0f172a; border-radius: 12px; padding: 26px 24px; color: #ffffff;">
                     <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #38bdf8; margin-bottom: 6px;">
@@ -156,25 +300,19 @@ def build_newsletter_html(items: list[dict], date_str: str) -> str:
                       📈 Le Wall Street de Théo
                     </div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">
-                      L'essentiel des dernières 24h sur ta watchlist ({len(items)} valeurs suivies)
+                      L'essentiel des dernières 24h et cours sur 1 mois ({len(items)} valeurs suivies)
                     </div>
                   </td>
                 </tr>
-
-                <!-- Espacement -->
                 <tr><td style="height: 16px;"></td></tr>
-
-                <!-- Cartes entreprises -->
                 <tr>
                   <td>
                     {cards_html}
                   </td>
                 </tr>
-
-                <!-- Pied de page -->
                 <tr>
                   <td align="center" style="padding: 16px 8px 4px 8px; font-size: 12px; color: #94a3b8;">
-                    Envoyé automatiquement par ton bot GitHub Actions • Sources : Google News
+                    Envoyé automatiquement par ton bot GitHub Actions • Sources : Google News &amp; Yahoo Finance
                   </td>
                 </tr>
               </table>
@@ -184,6 +322,7 @@ def build_newsletter_html(items: list[dict], date_str: str) -> str:
       </body>
     </html>
     """
+
 
 def send_email(html_content: str, date_str: str):
     payload = json.dumps({
@@ -206,14 +345,16 @@ def send_email(html_content: str, date_str: str):
     with urllib.request.urlopen(req) as resp:
         print("Statut envoi Brevo :", resp.status)
 
+
 if __name__ == "__main__":
     date_str = datetime.now().strftime("%d/%m/%Y")
-    print("Récupération des actualités...")
+    print("Récupération des actualités et des cours...")
     news_by_company = {company: fetch_recent_news(company) for company in WATCHLIST}
+    market_data = {company: fetch_stock_data(ticker) for company, ticker in WATCHLIST.items()}
     print("Synthèse par l'IA...")
     structured_news = summarize_news(news_by_company)
     print("Génération du design HTML...")
-    newsletter_html = build_newsletter_html(structured_news, date_str)
+    newsletter_html = build_newsletter_html(structured_news, market_data, date_str)
     print("Envoi de l'e-mail...")
     send_email(newsletter_html, date_str)
     print("Terminé avec succès !")
