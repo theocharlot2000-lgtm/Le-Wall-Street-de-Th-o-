@@ -1,6 +1,7 @@
 import html
 import json
 import os
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
@@ -168,24 +169,26 @@ def summarize_news(raw_data: dict) -> list[dict]:
 
     Données brutes : {json.dumps(raw_data, ensure_ascii=False)}
     """
-    candidates = ["gemini-3.1-flash-lite", "gemini-3.1-flash", "gemini-flash-latest"]
     response = None
     last_err = None
-    for model_name in candidates:
+    for attempt in range(1, 5):
         try:
-            print("Essai avec le modèle :", model_name)
+            print(f"Essai {attempt}/4 avec gemini-3.1-flash-lite...")
             response = client.models.generate_content(
-                model=model_name,
+                model="gemini-3.1-flash-lite",
                 contents=prompt,
                 config=types.GenerateContentConfig(response_mime_type="application/json"),
             )
             break
         except Exception as e:
             last_err = e
-            print(f"Échec sur {model_name} : {e}")
+            print(f"Échec tentative {attempt} : {e}")
+            if attempt < 4:
+                wait = attempt * 15
+                print(f"Nouvelle tentative dans {wait} secondes...")
+                time.sleep(wait)
     if response is None:
         raise last_err
-
     text = response.text.strip()
     if text.startswith("```json"):
         text = text[7:]
