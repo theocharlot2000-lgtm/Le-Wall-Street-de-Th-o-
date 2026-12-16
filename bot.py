@@ -49,10 +49,23 @@ def summarize_news(raw_data: dict) -> str:
 
     Données brutes : {raw_data}
     """
-    response = client.models.generate_content(
-        model="gemini-2.5-flash-lite",
-        contents=prompt,
-    )
+    candidates = ["gemini-3.1-flash-lite", "gemini-3.1-flash", "gemini-flash-latest"]
+    response = None
+    last_err = None
+    for model_name in candidates:
+        try:
+            print("Essai avec le modèle :", model_name)
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
+            break
+        except Exception as e:
+            last_err = e
+            print(f"Échec sur {model_name} : {e}")
+    if response is None:
+        raise last_err
+
     text = response.text.strip()
     if text.startswith("```html"):
         text = text[7:]
