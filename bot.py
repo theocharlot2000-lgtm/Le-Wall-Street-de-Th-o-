@@ -13,14 +13,32 @@ from google.genai import types
 
 # ==========================================
 # MODIFIE TA WATCHLIST ICI :
-# "yf" = ticker Yahoo Finance (ex: .PA pour Paris, ^GSPC pour S&P 500)
-# "tv" = symbole TradingView (ex: EURONEXT:SU, NASDAQ:INTC)
+# "yf" = ticker Yahoo Finance (laisse "" s'il n'existe pas sur Yahoo Finance)
+# "tv" = symbole TradingView
+# "query" (optionnel) = recherche Google News personnalisée
 WATCHLIST = {
     "Schneider Electric": {"yf": "SU.PA", "tv": "EURONEXT:SU"},
     "Air Liquide": {"yf": "AI.PA", "tv": "EURONEXT:AI"},
     "Intel": {"yf": "INTC", "tv": "NASDAQ:INTC"},
     "SpaceX": {"yf": "SPCX", "tv": "SPCX"},
     "S&P 500": {"yf": "^GSPC", "tv": "FOREXCOM:SPXUSD"},
+    "Micron Technology": {"yf": "MU", "tv": "NASDAQ:MU"},
+    "Thales": {"yf": "HO.PA", "tv": "EURONEXT:HO"},
+    "ASML": {"yf": "ASML.AS", "tv": "EURONEXT:ASML"},
+    "SK Hynix": {"yf": "000660.KS", "tv": "KRX:000660"},
+    "NVIDIA": {"yf": "NVDA", "tv": "NASDAQ:NVDA"},
+    "AMD": {"yf": "AMD", "tv": "NASDAQ:AMD"},
+    "BYD": {"yf": "1211.HK", "tv": "HKEX:1211"},
+    "Safran": {"yf": "SAF.PA", "tv": "EURONEXT:SAF"},
+    "Exail Technologies": {"yf": "EXA.PA", "tv": "EURONEXT:EXA"},
+    "Oracle": {"yf": "ORCL", "tv": "NYSE:ORCL"},
+    "Astera Labs": {"yf": "ALAB", "tv": "NASDAQ:ALAB"},
+    "Samsung Electronics": {"yf": "005930.KS", "tv": "KRX:005930"},
+    "OAT 10 ans (Dette France)": {
+        "yf": "",
+        "tv": "TVC:FR10Y",
+        "query": '("OAT 10 ans" OR "dette française" OR "taux d\'emprunt") France',
+    },
 }
 # ==========================================
 
@@ -43,14 +61,15 @@ def get_paris_now() -> datetime:
         return datetime.now(timezone(timedelta(hours=1)))
 
 
-def fetch_recent_news(company: str, hours: int = 24) -> list[dict]:
-    query = quote(f'"{company}" (bourse OR action OR investissement OR résultats OR contrat)')
+def fetch_recent_news(company: str, custom_query: str = "", hours: int = 24) -> list[dict]:
+    raw_q = custom_query or f'"{company}" (bourse OR action OR investissement OR résultats OR contrat)'
+    query = quote(raw_q)
     url = f"https://news.google.com/rss/search?q={query}&hl=fr&gl=FR&ceid=FR:fr"
     feed = feedparser.parse(url)
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
 
     articles = []
-    for entry in feed.entries[:10]:
+    for entry in feed.entries[:6]:
         if hasattr(entry, "published_parsed") and entry.published_parsed:
             pub_date = datetime(*entry.published_parsed[:6], tzinfo=timezone.utc)
             if pub_date >= cutoff:
@@ -86,9 +105,11 @@ def fetch_stock_data(ticker: str) -> dict | None:
                     "USD": " $",
                     "GBP": " £",
                     "CHF": " CHF",
+                    "HKD": " HKD",
+                    "KRW": " KRW",
                 }.get(cur_code, f" {cur_code}" if cur_code else "")
             except Exception:
-                currency = " €" if ticker.endswith(".PA") else " $"
+                currency = " €" if ticker.endswith((".PA", ".AS")) else " $"
 
         return {
             "ticker": ticker,
@@ -154,7 +175,7 @@ def summarize_news(raw_data: dict) -> list[dict]:
     Renvoie UNIQUEMENT un tableau JSON valide respectant strictement cette structure :
     [
       {{
-        "company": "Nom exact de l'entreprise",
+        "company": "Nom exact de l'entreprise ou indicateur",
         "sentiment": "haussier" | "baissier" | "neutre" | "ras",
         "points": [
           {{"text": "Résumé factuel en une phrase claire.", "url": "URL exacte de l'article"}}
@@ -163,8 +184,8 @@ def summarize_news(raw_data: dict) -> list[dict]:
     ]
 
     Règles :
-    - Inclus toutes les entreprises de la liste, dans le même ordre et avec exactement le même nom.
-    - Maximum 3 points clés par entreprise.
+    - Inclus toutes les entrées de la liste, dans le même ordre et avec exactement le même nom.
+    - Maximum 3 points clés par entrée.
     - Si aucune actu marquante sur les dernières 24h, mets "sentiment": "ras" et "points": [].
 
     Données brutes : {json.dumps(raw_data, ensure_ascii=False)}
@@ -189,6 +210,7 @@ def summarize_news(raw_data: dict) -> list[dict]:
                 time.sleep(wait)
     if response is None:
         raise last_err
+
     text = response.text.strip()
     if text.startswith("```json"):
         text = text[7:]
@@ -237,6 +259,15 @@ def build_newsletter_html(items: list[dict], market_data: dict, date_str: str) -
             <div style="margin-top: 4px; font-size: 13px; color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
               <strong style="color: #facc15;">{price_str}{stock['currency']}</strong>
               <span style="color: {day_color}; font-weight: 700; margin-left: 6px;">{day_sign}{stock['day_pct']:.2f}% (24h)</span>
+            </div>
+            """
+        elif TERMINAL_URL and tv_symbol:
+            deep_link = html.escape(f"{TERMINAL_URL}?symbol={quote(tv_symbol)}", quote=True)
+            price_line = f"""
+            <div style="margin-top: 4px; font-size: 12.5px;">
+              <a href="{deep_link}" style="color: #facc15; text-decoration: none; font-weight: 600;">
+                📊 Voir la courbe en direct sur le Terminal →
+              </a>
             </div>
             """
 
@@ -904,8 +935,14 @@ if __name__ == "__main__":
     updated_str = now.strftime("%d/%m/%Y à %Hh%M")
 
     print("Récupération des actualités et des cours...")
-    news_by_company = {company: fetch_recent_news(company) for company in WATCHLIST}
-    market_data = {company: fetch_stock_data(cfg.get("yf", "")) for company, cfg in WATCHLIST.items()}
+    news_by_company = {
+        company: fetch_recent_news(company, custom_query=cfg.get("query", ""))
+        for company, cfg in WATCHLIST.items()
+    }
+    market_data = {
+        company: fetch_stock_data(cfg.get("yf", ""))
+        for company, cfg in WATCHLIST.items()
+    }
 
     print("Synthèse par l'IA...")
     structured_news = summarize_news(news_by_company)
