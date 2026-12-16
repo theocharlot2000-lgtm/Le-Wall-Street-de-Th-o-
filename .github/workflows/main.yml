@@ -2,12 +2,24 @@ name: Le Wall Street de Théo
 
 on:
   schedule:
-    - cron: '30 6 * * 1-5'
+    - cron: "0 6 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
@@ -15,14 +27,26 @@ jobs:
       - name: Installer Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Installer les dépendances
         run: pip install -r requirements.txt
 
-      - name: Lancer le bot
+      - name: Lancer le bot et générer le terminal
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python bot.py
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Préparer le site du terminal
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Déployer le Terminal de Théo
+        id: deployment
+        uses: actions/deploy-pages@v4
