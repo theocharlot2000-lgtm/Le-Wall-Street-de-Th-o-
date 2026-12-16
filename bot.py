@@ -37,15 +37,6 @@ def fetch_recent_news(company: str, hours: int = 24) -> list[dict]:
 
 def summarize_news(raw_data: dict) -> str:
     client = genai.Client(api_key=GEMINI_API_KEY)
-    
-    # Sélectionne automatiquement un modèle Flash valide disponible sur ta clé
-    available_models = [
-        m.name for m in client.models.list()
-        if "flash" in m.name.lower() and "generateContent" in (m.supported_actions or [])
-    ]
-    model_name = available_models[0] if available_models else "gemini-flash-latest"
-    print("Modèle utilisé :", model_name)
-
     prompt = f"""
     Tu es un analyste financier concis. Synthétise uniquement les actualités importantes pour un investisseur
     à partir des titres suivants (dernières 24h). Ignore les doublons, les pubs et les articles sans intérêt.
@@ -59,7 +50,7 @@ def summarize_news(raw_data: dict) -> str:
     Données brutes : {raw_data}
     """
     response = client.models.generate_content(
-        model=model_name,
+        model="gemini-2.5-flash-lite",
         contents=prompt,
     )
     text = response.text.strip()
