@@ -91,7 +91,7 @@ def send_email(html_content: str):
     }).encode("utf-8")
 
     req = urllib.request.Request(
-        "[https://api.brevo.com/v3/smtp/email](https://api.brevo.com/v3/smtp/email)",
+       "https://api.brevo.com/v3/smtp/email",
         data=payload,
         headers={
             "accept": "application/json",
