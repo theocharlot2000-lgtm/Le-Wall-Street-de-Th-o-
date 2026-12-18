@@ -12,37 +12,6 @@ import yfinance as yf
 from google import genai
 from google.genai import types
 
-# ==========================================
-# MODIFIE TA WATCHLIST ICI :
-# "yf" = ticker Yahoo Finance (laisse "" s'il n'existe pas sur Yahoo Finance)
-# "tv" = symbole TradingView
-# "query" (optionnel) = recherche Google News personnalisée
-WATCHLIST = {
-    "Schneider Electric": {"yf": "SU.PA", "tv": "EURONEXT:SU"},
-    "Air Liquide": {"yf": "AI.PA", "tv": "EURONEXT:AI"},
-    "Intel": {"yf": "INTC", "tv": "NASDAQ:INTC"},
-    "SpaceX": {"yf": "SPCX", "tv": "SPCX"},
-    "S&P 500": {"yf": "^GSPC", "tv": "FOREXCOM:SPXUSD"},
-    "Micron Technology": {"yf": "MU", "tv": "NASDAQ:MU"},
-    "Thales": {"yf": "HO.PA", "tv": "EURONEXT:HO"},
-    "ASML": {"yf": "ASML.AS", "tv": "EURONEXT:ASML"},
-    "SK Hynix": {"yf": "000660.KS", "tv": "KRX:000660"},
-    "NVIDIA": {"yf": "NVDA", "tv": "NASDAQ:NVDA"},
-    "AMD": {"yf": "AMD", "tv": "NASDAQ:AMD"},
-    "BYD": {"yf": "1211.HK", "tv": "HKEX:1211"},
-    "Safran": {"yf": "SAF.PA", "tv": "EURONEXT:SAF"},
-    "Exail Technologies": {"yf": "EXA.PA", "tv": "EURONEXT:EXA"},
-    "Oracle": {"yf": "ORCL", "tv": "NYSE:ORCL"},
-    "Astera Labs": {"yf": "ALAB", "tv": "NASDAQ:ALAB"},
-    "Samsung Electronics": {"yf": "005930.KS", "tv": "KRX:005930"},
-    "OAT 10 ans (Dette France)": {
-        "yf": "",
-        "tv": "TVC:FR10Y",
-        "query": '("OAT 10 ans" OR "dette française" OR "taux d\'emprunt") France',
-    },
-}
-# ==========================================
-
 GMAIL_USER = os.environ["GMAIL_USER"]
 BREVO_API_KEY = os.environ["BREVO_API_KEY"]
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
@@ -53,6 +22,15 @@ if "/" in GH_REPO:
     TERMINAL_URL = f"https://{_owner}.github.io/{_repo}/"
 else:
     TERMINAL_URL = ""
+
+
+def load_watchlist(path: str = "watchlist.json") -> dict[str, dict]:
+    with open(path, "r", encoding="utf-8") as f:
+        items = json.load(f)
+    return {item["name"]: item for item in items}
+
+
+WATCHLIST = load_watchlist()
 
 
 def get_paris_now() -> datetime:
@@ -71,58 +49,70 @@ def clean_snippet(raw_html: str, max_len: int = 240) -> str:
     return text[:max_len]
 
 
-def fetch_recent_news(company: str, custom_query: str = "", hours: int = 24) -> list[dict]:
-    raw_q = custom_query or f'"{company}" (bourse OR action OR investissement OR résultats OR contrat OR analyse)'
-    query = quote(raw_q)
-    url = f"https://news.google.com/rss/search?q={query}&hl=fr&gl=FR&ceid=FR:fr"
+def _parse_rss_feed(url: str, cutoff: datetime, limit: int) -> list[dict]:
     feed = feedparser.parse(url)
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
-
-    articles = []
-    for entry in feed.entries[:8]:
+    results = []
+    for entry in feed.entries[:limit]:
         if hasattr(entry, "published_parsed") and entry.published_parsed:
             pub_date = datetime(*entry.published_parsed[:6], tzinfo=timezone.utc)
             if pub_date >= cutoff:
                 source_name = ""
                 if hasattr(entry, "source") and isinstance(entry.source, dict):
                     source_name = entry.source.get("title", "")
-                articles.append({
+                results.append({
                     "title": entry.title,
                     "source": source_name,
                     "snippet": clean_snippet(getattr(entry, "summary", "")),
                     "link": entry.link,
                 })
-    return articles
+    return results
+
+
+def fetch_recent_news(company: str, cfg: dict, hours: int = 24) -> list[dict]:
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
+    custom_query = cfg.get("query", "")
+    lang = cfg.get("lang", "fr").lower()
+
+    if custom_query:
+        url = f"https://news.google.com/rss/search?q={quote(custom_query)}&hl=fr&gl=FR&ceid=FR:fr"
+        return _parse_rss_feed(url, cutoff, limit=8)
+
+    feeds_to_fetch = []
+    if lang in ("fr", "both"):
+        q_fr = quote(f'"{company}" (bourse OR action OR investissement OR résultats OR contrat OR analyse)')
+        feeds_to_fetch.append((f"https://news.google.com/rss/search?q={q_fr}&hl=fr&gl=FR&ceid=FR:fr", 5 if lang == "both" else 8))
+    if lang in ("en", "both"):
+        q_en = quote(f'"{company}" (stock OR shares OR earnings OR contract OR guidance OR analyst)')
+        feeds_to_fetch.append((f"https://news.google.com/rss/search?q={q_en}&hl=en-US&gl=US&ceid=US:en", 5 if lang == "both" else 8))
+
+    seen = set()
+    articles = []
+    for url, lim in feeds_to_fetch:
+        for art in _parse_rss_feed(url, cutoff, limit=lim):
+            key = art["title"].strip().lower()
+            if key not in seen:
+                seen.add(key)
+                articles.append(art)
+    return articles[:8]
 
 
 def fetch_macro_news(hours: int = 24) -> list[dict]:
     queries = [
-        '(Fed OR BCE OR "banque centrale" OR inflation OR taux OR PIB) (bourse OR marchés OR finance OR économie)',
-        '(géopolitique OR "droits de douane" OR sanctions OR budget OR gouvernement OR Chine OR "États-Unis") (bourse OR économie OR finance OR marchés)',
-        '("Wall Street" OR "CAC 40" OR "semi-conducteurs" OR défense OR IA OR OPA OR rachat OR fusion) (bourse OR résultats OR milliards)',
+        ('(Fed OR BCE OR "banque centrale" OR inflation OR taux OR PIB) (bourse OR marchés OR finance OR économie)', "hl=fr&gl=FR&ceid=FR:fr"),
+        ('(géopolitique OR "droits de douane" OR sanctions OR budget OR gouvernement OR Chine OR "États-Unis") (bourse OR économie OR finance OR marchés)', "hl=fr&gl=FR&ceid=FR:fr"),
+        ('("Wall Street" OR "CAC 40" OR "semi-conducteurs" OR défense OR IA OR OPA OR rachat OR fusion) (bourse OR résultats OR milliards)', "hl=fr&gl=FR&ceid=FR:fr"),
     ]
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     seen_titles = set()
     articles = []
 
-    for raw_q in queries:
-        url = f"https://news.google.com/rss/search?q={quote(raw_q)}&hl=fr&gl=FR&ceid=FR:fr"
-        feed = feedparser.parse(url)
-        for entry in feed.entries[:10]:
-            if hasattr(entry, "published_parsed") and entry.published_parsed:
-                pub_date = datetime(*entry.published_parsed[:6], tzinfo=timezone.utc)
-                title_key = entry.title.strip().lower()
-                if pub_date >= cutoff and title_key not in seen_titles:
-                    seen_titles.add(title_key)
-                    source_name = ""
-                    if hasattr(entry, "source") and isinstance(entry.source, dict):
-                        source_name = entry.source.get("title", "")
-                    articles.append({
-                        "title": entry.title,
-                        "source": source_name,
-                        "snippet": clean_snippet(getattr(entry, "summary", "")),
-                        "link": entry.link,
-                    })
+    for raw_q, locale_params in queries:
+        url = f"https://news.google.com/rss/search?q={quote(raw_q)}&{locale_params}"
+        for art in _parse_rss_feed(url, cutoff, limit=10):
+            title_key = art["title"].strip().lower()
+            if title_key not in seen_titles:
+                seen_titles.add(title_key)
+                articles.append(art)
     return articles[:24]
 
 
@@ -269,7 +259,7 @@ def summarize_macro(client: genai.Client, macro_news: list[dict], market_data: d
     )
 
     prompt = f"""
-    Tu es un stratégiste de marché senior qui rédige un briefing matinal riche et précis pour un investisseur exigeant.
+    Tu es un stratégiste de marché senior qui rédige un briefing matinal riche et précis EN FRANÇAIS pour un investisseur exigeant.
     À partir des actualités des dernières 24h ci-dessous, produis :
     1) "market_overview" : une synthèse globale de l'ambiance des marchés en 3 à 4 phrases fournies (tendances Europe/US, taux, secteurs moteurs, risques géopolitiques ou politiques du jour).
     2) "macro_highlights" : les 5 à 6 actualités majeures à retenir absolument (politique économique, géopolitique, décisions/déclarations de banques centrales, gros mouvements d'entreprises ou de secteurs).
@@ -289,7 +279,7 @@ def summarize_macro(client: genai.Client, macro_news: list[dict], market_data: d
 
     Règles :
     - Ignore les doublons, les publi-reportages et les sujets sans impact financier réel.
-    - Sois factuel, précis et complet : ne te contente pas de formules vagues, explique le mécanisme financier derrière chaque nouvelle.
+    - Sois factuel, précis et complet : explique le mécanisme financier derrière chaque nouvelle.
     - Contexte indice : {spx_info}
 
     Articles bruts : {json.dumps(macro_news, ensure_ascii=False)}
@@ -312,6 +302,7 @@ def summarize_watchlist_batch(
     for company in batch_companies:
         st = market_data.get(company)
         compact_batch[company] = {
+            "sector": WATCHLIST.get(company, {}).get("sector", ""),
             "news": raw_data.get(company, []),
             "market": {
                 "price": f"{st['last_price']}{st['currency']}",
@@ -324,8 +315,8 @@ def summarize_watchlist_batch(
         }
 
     prompt = f"""
-    Tu es un analyste actions senior. Rédige une analyse détaillée, fournie et concrète pour chaque valeur de cette liste
-    à partir de ses actualités des dernières 24h et de ses indicateurs de cours (24h, 5 jours, 1 mois, 3 mois et fourchette du mois).
+    Tu es un analyste actions senior. Rédige EN FRANÇAIS une analyse détaillée, fournie et concrète pour chaque valeur de cette liste
+    à partir de ses actualités des dernières 24h (françaises et/ou anglaises) et de ses indicateurs de cours (24h, 5 jours, 1 mois, 3 mois et fourchette du mois).
 
     Renvoie UNIQUEMENT un tableau JSON valide respectant strictement cette structure :
     [
@@ -344,6 +335,7 @@ def summarize_watchlist_batch(
     ]
 
     Règles strictes :
+    - Traduis et synthétise TOUT en français naturel, même si les sources sont en anglais.
     - Inclus toutes les entrées de la liste, dans le même ordre et avec exactement le même nom.
     - Sélectionne entre 2 et 4 points clés par valeur lorsqu'il y a de l'actualité (ignore les doublons et le bruit).
     - N'invente aucun chiffre absent des données fournies.
@@ -1429,7 +1421,7 @@ if __name__ == "__main__":
     print("Récupération des actualités macro, watchlist et cours...")
     macro_news = fetch_macro_news()
     news_by_company = {
-        company: fetch_recent_news(company, custom_query=cfg.get("query", ""))
+        company: fetch_recent_news(company, cfg)
         for company, cfg in WATCHLIST.items()
     }
     market_data = {
