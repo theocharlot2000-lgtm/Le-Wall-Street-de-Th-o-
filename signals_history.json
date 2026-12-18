@@ -1,10 +1,26 @@
 [
   {
     "date": "2026-12-18",
+    "company": "Intel",
+    "ticker": "INTC",
+    "action": "vendre",
+    "price": 57.34,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-18",
+    "company": "S&P 500",
+    "ticker": "^GSPC",
+    "action": "acheter",
+    "price": 7297.32,
+    "currency": ""
+  },
+  {
+    "date": "2026-12-18",
     "company": "Micron Technology",
     "ticker": "MU",
     "action": "vendre",
-    "price": 784.0,
+    "price": 785.11,
     "currency": " $"
   },
   {
@@ -12,8 +28,16 @@
     "company": "Thales",
     "ticker": "HO.PA",
     "action": "acheter",
-    "price": 269.4,
+    "price": 269.2,
     "currency": " €"
+  },
+  {
+    "date": "2026-12-18",
+    "company": "SK Hynix",
+    "ticker": "000660.KS",
+    "action": "vendre",
+    "price": 1224000.0,
+    "currency": " KRW"
   },
   {
     "date": "2026-12-18",
@@ -22,5 +46,21 @@
     "action": "vendre",
     "price": 55.3,
     "currency": " HKD"
+  },
+  {
+    "date": "2026-12-18",
+    "company": "Safran",
+    "ticker": "SAF.PA",
+    "action": "acheter",
+    "price": 312.0,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-18",
+    "company": "Samsung Electronics",
+    "ticker": "005930.KS",
+    "action": "acheter",
+    "price": 179000.0,
+    "currency": " KRW"
   }
 ]
