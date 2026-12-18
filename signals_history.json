@@ -1,0 +1,26 @@
+[
+  {
+    "date": "2026-12-18",
+    "company": "Micron Technology",
+    "ticker": "MU",
+    "action": "vendre",
+    "price": 784.0,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-18",
+    "company": "Thales",
+    "ticker": "HO.PA",
+    "action": "acheter",
+    "price": 269.4,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-18",
+    "company": "BYD",
+    "ticker": "1211.HK",
+    "action": "vendre",
+    "price": 55.3,
+    "currency": " HKD"
+  }
+]
