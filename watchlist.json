@@ -179,5 +179,16 @@
     "buy_below": null,
     "sell_above": null,
     "query": "(\"OAT 10 ans\" OR \"dette française\" OR \"taux d'emprunt\") France"
+  },
+  {
+    "name": "Spread OAT–Bund 10 ans",
+    "yf": "",
+    "tv": "TVC:FR10Y-TVC:DE10Y",
+    "sector": "Indices & Macro",
+    "lang": "fr",
+    "alert_pct": null,
+    "buy_below": null,
+    "sell_above": null,
+    "query": "(\"spread OAT\" OR \"OAT Bund\" OR \"écart de taux France Allemagne\" OR \"prime de risque\" France)"
   }
 ]
