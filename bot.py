@@ -1733,7 +1733,12 @@ def build_terminal_html(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Le Terminal de Théo — Wall Street Pro</title>
+  <meta name="theme-color" content="#071221" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Terminal Théo" />
+  <title>Le Terminal de Théo — Wall Street </title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -2036,6 +2041,110 @@ def build_terminal_html(
     }
     .bg-toggle-btn:hover { border-color: var(--yellow); transform: translateY(-1px); }
  .bg-toggle-btn.off { color: var(--muted); border-color: var(--border); }
+ @media (max-width: 768px) {
+      body { overflow-x: hidden; }
+      .container { padding: 12px 10px 72px; }
+      .hero { padding: 14px 15px; margin-bottom: 12px; }
+      .hero-tag { font-size: 9.5px; letter-spacing: 1.2px; }
+      .hero h1 { font-size: 20px; }
+      .hero-sub { font-size: 12px; line-height: 1.45; }
+
+      /* Thermomètre compact 3 x 2 */
+      .thermo-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+      .thermo-card { padding: 8px 8px; }
+      .thermo-lbl { font-size: 9.5px; }
+      .thermo-val { font-size: 13px; }
+      .thermo-pct { font-size: 11px; }
+
+      /* Pouls sectoriel, onglets, watchlist et filtres en swipe horizontal */
+      .sector-pulse { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
+      .sector-pulse-grid,
+      .tv-tabs,
+      .switcher,
+      #action-filters,
+      #sector-filters,
+      .cmp-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        width: 100%;
+      }
+      .sector-pulse-grid::-webkit-scrollbar,
+      .tv-tabs::-webkit-scrollbar,
+      .switcher::-webkit-scrollbar,
+      #action-filters::-webkit-scrollbar,
+      #sector-filters::-webkit-scrollbar,
+      .cmp-chips::-webkit-scrollbar { display: none; }
+      .sector-chip, .tv-tab, .pill, .flt-btn, .cmp-chip { flex: 0 0 auto; }
+      .tv-tab { padding: 9px 13px; font-size: 12.5px; }
+      .pill { padding: 7px 11px; font-size: 12px; }
+
+      /* Carrousel tactile pour les 8 cartes Macro / Géopolitique / Science */
+      .macro-bar { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 11px; padding: 10px 12px; }
+      .macro-overview { margin: 10px 12px 0; padding: 10px 12px; }
+      .macro-overview p { font-size: 12.5px; }
+      .macro-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 10px;
+        padding: 12px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .macro-item { flex: 0 0 84%; scroll-snap-align: start; }
+      .macro-item h4 { font-size: 14px; }
+      .macro-item p { font-size: 12.5px; }
+
+      /* Graphiques TradingView et Base 100 adaptés au pouce */
+      .widget-box { height: 390px; }
+      .widget-tall { height: 480px; }
+      .cmp-chart-wrap { height: 320px; padding: 10px; }
+      .panel-bar { font-size: 11px; padding: 9px 12px; }
+
+      /* Outils de filtre et recherche (16px pour éviter le zoom auto) */
+      .section-head { flex-direction: column; align-items: stretch; gap: 8px; }
+      .view-switch { width: 100%; }
+      .view-btn { flex: 1; text-align: center; padding: 8px 10px; }
+      .toolbar { padding: 12px; gap: 8px; }
+      .toolbar-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .search-input, .sort-select { width: 100%; min-width: 0; font-size: 16px; padding: 9px 11px; }
+
+      /* Cartes valeurs fluides (1 colonne) */
+      .cards-grid { grid-template-columns: 1fr; gap: 12px; }
+      .card { padding: 14px 14px; }
+      .card-head { flex-direction: column; gap: 8px; }
+      .card h3 { font-size: 17px; }
+      .badges-wrap { justify-content: flex-start; }
+      .news-list li { font-size: 13px; }
+      .load-chart-btn { width: 100%; padding: 9px 12px; text-align: center; }
+
+      /* Screener & Track Record : 1re colonne figée à gauche */
+      .pro-table th, .pro-table td { padding: 9px 8px; font-size: 12px; }
+      .pro-table th:first-child,
+      .pro-table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: #091526;
+        box-shadow: 2px 0 6px rgba(0, 0, 0, 0.45);
+      }
+      .pro-table th:first-child { z-index: 3; background: #0c1626; }
+      .tr-body { padding: 12px; }
+      .tr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+      /* Fluidité maximale sur mobile + bouton discret */
+      .card, .thermo-card, .sector-pulse, .toolbar {
+        background-color: rgba(12, 22, 38, 0.94);
+        backdrop-filter: none;
+      }
+      .bg-toggle-btn { right: 10px; bottom: 10px; padding: 6px 10px; font-size: 10.5px; }
+    }
+
+    @media (max-width: 390px) {
+      .thermo-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
