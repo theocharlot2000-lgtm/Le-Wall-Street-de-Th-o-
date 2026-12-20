@@ -577,7 +577,7 @@ def build_morning_email_html(
                     </div>
                     <div style="font-size: 25px; font-weight: 800; color: #ffffff;">📈 Le Wall Street de Théo</div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">
-                      Briefing Pro — Régime de marché, Radar X, fondamentaux &amp; alertes ({len(items)} valeurs)
+                      Briefing — Régime de marché, Radar X, fondamentaux &amp; alertes ({len(items)} valeurs)
                     </div>
                     {terminal_cta}
                   </td>
