@@ -165,7 +165,39 @@ def fetch_macro_news(hours: int = 24) -> dict[str, list[dict]]:
         "science_research": _collect_topic_feeds(science_queries, hours=max(hours, 48), max_items=12),
     }
 
+RADAR_VOICES = [
+    {
+        "who": "Elon Musk",
+        "q": '("Elon Musk") (X OR tweet OR post OR Tesla OR SpaceX OR xAI OR Trump OR tariff OR economy OR China OR market)',
+        "locale": "hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "who": "Donald Trump",
+        "q": '("Donald Trump" OR Trump) ("Truth Social" OR X OR post OR tariff OR Fed OR China OR Europe OR NATO OR oil OR market)',
+        "locale": "hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "who": "Tech & IA (Huang / Altman / Zuckerberg)",
+        "q": '("Jensen Huang" OR "Sam Altman" OR "Mark Zuckerberg") (AI OR chip OR semiconductor OR NVIDIA OR OpenAI OR X OR warns OR says)',
+        "locale": "hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+        "who": "Banques centrales & Europe",
+        "q": '("Christine Lagarde" OR "Jerome Powell" OR "Emmanuel Macron") (taux OR inflation OR économie OR défense OR "droits de douane" OR déclaration)',
+        "locale": "hl=fr&gl=FR&ceid=FR:fr",
+    },
+]
 
+
+def fetch_radar_x_news(hours: int = 36) -> dict[str, list[dict]]:
+    data = {}
+    for v in RADAR_VOICES:
+        data[v["who"]] = _collect_topic_feeds(
+            [(v["q"], v["locale"])],
+            hours=hours,
+            max_items=6,
+        )
+    return data
 def fetch_macro_thermometer() -> list[dict]:
     results = []
     for b in MACRO_BENCHMARKS:
@@ -665,14 +697,61 @@ def summarize_watchlist_batch(
 
 
 def summarize_all(
+   def summarize_radar_x(client: genai.Client, radar_news: dict[str, list[dict]]) -> list[dict]:
+    if not any(radar_news.values()):
+        return []
+
+    prompt = f"""
+    Tu es un analyste macro et géopolitique senior. À partir des dépêches ci-dessous relayant les posts X (Twitter), Truth Social et déclarations publiques de personnalités influentes, sélectionne UNIQUEMENT les 4 à 6 sorties ayant un réel impact économique, boursier, technologique ou géopolitique.
+    Ignore totalement les mèmes, polémiques personnelles ou bruits sans conséquence pour les marchés.
+
+    Renvoie UNIQUEMENT un tableau JSON valide respectant strictement cette structure :
+    [
+      {{
+        "person": "Nom de la personnalité (ex: Elon Musk, Donald Trump, Jensen Huang, Christine Lagarde)",
+        "handle": "Compte X ou fonction courte (ex: @elonmusk, @realDonaldTrump, PDG NVIDIA, BCE)",
+        "category": "Politique" | "Géopolitique" | "Banques centrales" | "Science & Tech" | "Marchés",
+        "impact_level": "fort" | "moyen",
+        "headline": "Titre percutant en français (max 14 mots)",
+        "quote": "Synthèse fidèle en 1 phrase de ce que la personne a posté ou déclaré.",
+        "market_impact": "Conséquence concrète en 1 à 2 phrases pour les marchés, la politique ou les secteurs clés (semi-conducteurs, IA, défense, énergie, taux).",
+        "url": "URL exacte de l'article"
+      }}
+    ]
+
+    Règles strictes :
+    - Rédige et traduis TOUT en français naturel.
+    - N'invente aucune déclaration ni aucune URL absente des sources fournies.
+    - Classe par ordre d'importance (les impacts "fort" en premier).
+
+    Sources brutes : {json.dumps(radar_news, ensure_ascii=False)}
+    """
+    parsed = call_gemini_json(client, prompt, "Radar X & Pouvoir")
+    if isinstance(parsed, dict):
+        for val in parsed.values():
+            if isinstance(val, list):
+                return val[:6]
+        return []
+    return parsed[:6] if isinstance(parsed, list) else []
+
+
+def summarize_all(
     raw_data: dict,
     market_data: dict,
     macro_news: dict[str, list[dict]],
     thermometer: list[dict],
+    radar_news: dict[str, list[dict]],
 ) -> dict:
     client = genai.Client(api_key=GEMINI_API_KEY)
 
     macro_result = summarize_macro(client, macro_news, market_data, thermometer)
+    time.sleep(3)
+
+    try:
+        radar_result = summarize_radar_x(client, radar_news)
+    except Exception as e:
+        print(f"Radar X indisponible : {e}")
+        radar_result = []
     time.sleep(3)
 
     companies = list(raw_data.keys())
@@ -690,6 +769,7 @@ def summarize_all(
     return {
         "market_overview": macro_result["market_overview"],
         "macro_highlights": macro_result["macro_highlights"],
+        "radar_x": radar_result,
         "watchlist": watchlist_results,
     }
 
@@ -1365,7 +1445,51 @@ def build_track_record_pane_html(tr: dict) -> str:
     </div>
     """
 
+def build_radar_x_pane_html(radar_items: list[dict]) -> str:
+    cards = ""
+    for r in radar_items:
+        person = html.escape(r.get("person", "Influenceur"))
+        handle = html.escape(r.get("handle", ""))
+        cat_raw = r.get("category", "Marchés").strip()
+        cat_cls = resolve_cat_css_class(cat_raw)
+        lvl = r.get("impact_level", "moyen").strip().lower()
+        lvl_lbl = "🔥 Impact Fort" if lvl == "fort" else "● Impact Moyen"
+        lvl_cls = "radar-lvl-high" if lvl == "fort" else "radar-lvl-mid"
+        headline = html.escape(r.get("headline", ""))
+        quote_txt = html.escape(r.get("quote", ""))
+        impact_txt = html.escape(r.get("market_impact", ""))
+        url = html.escape(r.get("url", "#"), quote=True)
 
+        cards += f"""
+        <article class="radar-card">
+          <div class="radar-top">
+            <div>
+              <div class="radar-author">{person}</div>
+              <div class="radar-handle">{handle}</div>
+            </div>
+            <div class="radar-tags">
+              <span class="cat-tag {cat_cls}">{html.escape(cat_raw)}</span>
+              <span class="radar-lvl {lvl_cls}">{lvl_lbl}</span>
+            </div>
+          </div>
+          <h4>{headline}</h4>
+          <blockquote class="radar-quote">« {quote_txt} »</blockquote>
+          <p class="radar-effect">{impact_txt} <a href="{url}" target="_blank" rel="noopener">Source →</a></p>
+        </article>
+        """
+
+    if not cards:
+        cards = '<p class="ras-text" style="padding: 16px;">Aucune sortie X ou déclaration majeure détectée sur les dernières 36h.</p>'
+
+    return f"""
+    <div class="panel">
+      <div class="panel-bar">
+        <span>𝕏 Radar Influence &amp; Pouvoir — Posts X &amp; Déclarations clés</span>
+        <span class="sym">Filtré par IA • 36h</span>
+      </div>
+      <div class="radar-grid">{cards}</div>
+    </div>
+    """
 def build_terminal_html(
     items: list[dict],
     market_overview: str,
@@ -1373,6 +1497,7 @@ def build_terminal_html(
     thermometer: list[dict],
     sector_pulse: list[dict],
     track_record: dict,
+    radar_x: list[dict],
     market_data: dict,
     updated_str: str,
 ) -> str:
@@ -1727,6 +1852,7 @@ def build_terminal_html(
         """
 
     track_record_pane_html = build_track_record_pane_html(track_record)
+    radar_x_pane_html = build_radar_x_pane_html(radar_x)
 
     template = """<!DOCTYPE html>
 <html lang="fr">
@@ -2041,6 +2167,26 @@ def build_terminal_html(
     }
     .bg-toggle-btn:hover { border-color: var(--yellow); transform: translateY(-1px); }
  .bg-toggle-btn.off { color: var(--muted); border-color: var(--border); }
+.radar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; padding: 16px; }
+    .radar-card {
+      background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--yellow);
+      border-radius: 9px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .radar-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .radar-author { font-size: 15px; font-weight: 800; color: var(--text); }
+    .radar-handle { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--muted); }
+    .radar-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+    .radar-lvl { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; }
+    .radar-lvl-high { background: #450a0a; color: #fca5a5; border: 1px solid #dc2626; }
+    .radar-lvl-mid { background: #261f04; color: #fde047; border: 1px solid #a16207; }
+    .radar-card h4 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .radar-quote {
+      margin: 0; padding: 8px 11px; background: var(--panel); border-left: 3px solid var(--yellow-dim);
+      border-radius: 5px; font-size: 13px; color: #e2e8f0; font-style: italic; line-height: 1.5;
+    }
+    .radar-effect { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+    .radar-effect a { color: var(--yellow); text-decoration: none; font-weight: 600; margin-left: 4px; white-space: nowrap; }
+    .radar-effect a:hover { text-decoration: underline; }
  @media (max-width: 768px) {
       body { overflow-x: hidden; }
       .container { padding: 12px 10px 72px; }
@@ -2174,6 +2320,7 @@ def build_terminal_html(
       <button class="tv-tab" data-tab="pane-calendar">📅 Calendrier Économique</button>
       <button class="tv-tab" data-tab="pane-compare">📊 Comparateur Base 100</button>
       <button class="tv-tab" data-tab="pane-track">🎯 Track Record IA</button>
+      <button class="tv-tab" data-tab="pane-radar">𝕏 Radar Influence</button>
     </div>
 
     <div id="pane-cockpit" class="tab-pane active">
@@ -2239,10 +2386,13 @@ def build_terminal_html(
       </div>
     </div>
 
-    <div id="pane-track" class="tab-pane">
+   <div id="pane-track" class="tab-pane">
       __TRACK_RECORD_PANE__
     </div>
-
+    <div id="pane-radar" class="tab-pane">
+      __RADAR_X_PANE__
+    </div>
+    
     <div class="section-head">
       <h2 class="section-title">Briefing IA, Quantitatif &amp; Fondamentaux</h2>
       <div class="view-switch">
@@ -2842,6 +2992,7 @@ def build_terminal_html(
         .replace("__SECTOR_BAR__", sector_bar_html)
         .replace("__MACRO_BOX__", macro_box_html)
         .replace("__TRACK_RECORD_PANE__", track_record_pane_html)
+        .replace("__RADAR_X_PANE__", radar_x_pane_html)
         .replace("__SECTOR_BTNS__", sector_btns)
         .replace("__SCREENER_ROWS__", screener_rows_html)
         .replace("__CARDS_HTML__", cards_html)
@@ -2881,6 +3032,7 @@ if __name__ == "__main__":
     print("Récupération Cross-Asset, actualités (macro/géopo/science), quantitatif & fondamentaux...")
     thermometer = fetch_macro_thermometer()
     macro_news = fetch_macro_news()
+    radar_news = fetch_radar_x_news()
     news_by_company = {
         company: fetch_recent_news(company, cfg)
         for company, cfg in WATCHLIST.items()
@@ -2893,9 +3045,10 @@ if __name__ == "__main__":
     sector_pulse = compute_sector_pulse(market_data)
 
     print("Synthèse quantitative, fondamentale, macro, géopolitique et scientifique par l'IA...")
-    ai_result = summarize_all(news_by_company, market_data, macro_news, thermometer)
+    ai_result = summarize_all(news_by_company, market_data, macro_news, thermometer, radar_news)
     market_overview = ai_result["market_overview"]
     macro_highlights = ai_result["macro_highlights"]
+    radar_x = ai_result["radar_x"]
     structured_news = ai_result["watchlist"]
 
     print("Archivage et évaluation du Track Record IA...")
@@ -2911,6 +3064,7 @@ if __name__ == "__main__":
         thermometer,
         sector_pulse,
         track_record,
+        radar_x,
         market_data,
         updated_str,
     )
