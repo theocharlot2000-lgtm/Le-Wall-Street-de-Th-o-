@@ -48,6 +48,7 @@ __STYLE_CSS__
       <button class="tv-tab" data-tab="pane-track">🎯 Track Record IA</button>
       <button class="tv-tab" data-tab="pane-radar">𝕏 Radar Influence</button>
       <button class="tv-tab" data-tab="pane-corr">🧬 Corrélations</button>
+      <button class="tv-tab" data-tab="pane-news">📰 Actus Live</button>
       <button class="tv-tab" data-tab="pane-watchlist">⚙️ Ma Watchlist</button>
     </div>
 
@@ -131,6 +132,26 @@ __STYLE_CSS__
       __CORR_PANE__
     </div>
 
+    <div id="pane-news" class="tab-pane">
+      <div class="panel">
+        <div class="panel-bar">
+          <span>📰 Fil d'actualités Live — Temps réel</span>
+          <span class="sym" id="news-mode-label">Tous les marchés • Live</span>
+        </div>
+        <div class="cmp-controls">
+          <div class="flt-group" id="news-mode-filters">
+            <button class="flt-btn active" data-mode="all_symbols">🌍 Tous les marchés</button>
+            <button class="flt-btn" data-mode="symbol" id="news-symbol-btn">🎯 Actif du Cockpit</button>
+            <button class="flt-btn" data-mode="market:stock">📈 Actions</button>
+            <button class="flt-btn" data-mode="market:crypto">₿ Crypto</button>
+            <button class="flt-btn" data-mode="market:index">🏛️ Indices</button>
+            <button class="flt-btn" data-mode="market:forex">💱 Forex</button>
+          </div>
+        </div>
+        <div id="tv-news" class="widget-tall"></div>
+      </div>
+    </div>
+    
     <div id="pane-watchlist" class="tab-pane">
       <div class="panel">
         <div class="panel-bar">
@@ -299,6 +320,41 @@ __STYLE_CSS__
     const COMPARE_DATA = __COMPARE_JSON__;
     let heatmapMounted = false;
     let calendarMounted = false;
+    let newsMounted = false;
+    let activeNewsMode = "all_symbols";
+    let currentSymbol = "";
+    let currentLabel = "";
+
+    function renderNewsWidget() {
+      const cfg = {
+        colorTheme: "dark",
+        isTransparent: true,
+        displayMode: "regular",
+        width: "100%",
+        height: "100%",
+        locale: "fr"
+      };
+      const lblEl = document.getElementById("news-mode-label");
+
+      if (activeNewsMode === "symbol" && currentSymbol) {
+        cfg.feedMode = "symbol";
+        cfg.symbol = currentSymbol;
+        if (lblEl) lblEl.textContent = currentLabel + " (" + currentSymbol + ")";
+      } else if (activeNewsMode.startsWith("market:")) {
+        cfg.feedMode = "market";
+        cfg.market = activeNewsMode.split(":")[1];
+        if (lblEl) lblEl.textContent = "Marché : " + cfg.market.toUpperCase();
+      } else {
+        cfg.feedMode = "all_symbols";
+        if (lblEl) lblEl.textContent = "Tous les marchés • Live";
+      }
+
+      mountWidget(
+        "tv-news",
+        "https://s3.tradingview.com/external-embedding/embed-widget-timeline.js",
+        cfg
+      );
+    }
     let compareChart = null;
     let compareRangeDays = 92;
     const compareSelected = new Set(["NVIDIA", "AMD", "ASML", "S&P 500"]);
@@ -466,14 +522,34 @@ __STYLE_CSS__
       if (tabId === "pane-compare") {
         initCompareUI();
       }
+      if (tabId === "pane-news" && !newsMounted) {
+        newsMounted = true;
+        renderNewsWidget();
+      }
     }
 
     document.querySelectorAll(".tv-tab").forEach((btn) => {
       btn.addEventListener("click", () => activateTab(btn.dataset.tab));
     });
 
+    document.querySelectorAll("#news-mode-filters .flt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeNewsMode = btn.dataset.mode;
+        document.querySelectorAll("#news-mode-filters .flt-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        newsMounted = true;
+        renderNewsWidget();
+      });
+    });
+
     function selectSymbol(tvSymbol, label) {
       activateTab("pane-cockpit");
+      currentSymbol = tvSymbol;
+    currentLabel = label;
+    const newsSymBtn = document.getElementById("news-symbol-btn");
+    if (newsSymBtn) newsSymBtn.textContent = "🎯 " + label;
+    if (newsMounted && activeNewsMode === "symbol") {
+      renderNewsWidget();
+    }
       document.getElementById("active-chart-label").textContent = label + " (" + tvSymbol + ")";
       document.getElementById("active-ta-label").textContent = tvSymbol;
       document.querySelectorAll(".pill").forEach((btn) => btn.classList.toggle("active", btn.dataset.tv === tvSymbol));
