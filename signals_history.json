@@ -67,9 +67,17 @@
     "date": "2026-12-20",
     "company": "Air Liquide",
     "ticker": "AI.PA",
-    "action": "acheter",
+    "action": "vendre",
     "price": 182.18,
     "currency": " €"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "Intel",
+    "ticker": "INTC",
+    "action": "acheter",
+    "price": 58.8,
+    "currency": " $"
   },
   {
     "date": "2026-12-20",
@@ -81,11 +89,11 @@
   },
   {
     "date": "2026-12-20",
-    "company": "Micron Technology",
-    "ticker": "MU",
-    "action": "vendre",
-    "price": 806.37,
-    "currency": " $"
+    "company": "Thales",
+    "ticker": "HO.PA",
+    "action": "acheter",
+    "price": 268.7,
+    "currency": " €"
   },
   {
     "date": "2026-12-20",
@@ -115,7 +123,7 @@
     "date": "2026-12-20",
     "company": "Samsung Electronics",
     "ticker": "005930.KS",
-    "action": "acheter",
+    "action": "vendre",
     "price": 178100.0,
     "currency": " KRW"
   }
