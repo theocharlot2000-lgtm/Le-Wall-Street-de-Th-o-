@@ -105,6 +105,14 @@
   },
   {
     "date": "2026-12-20",
+    "company": "BYD",
+    "ticker": "1211.HK",
+    "action": "vendre",
+    "price": 54.95,
+    "currency": " HKD"
+  },
+  {
+    "date": "2026-12-20",
     "company": "Exail Technologies",
     "ticker": "EXA.PA",
     "action": "acheter",
