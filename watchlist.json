@@ -171,7 +171,7 @@
   },
   {
     "name": "OAT 10 ans (Dette France)",
-    "yf": "",
+    "yf": "^FR10YT=RR",
     "tv": "TVC:FR10Y",
     "sector": "Indices & Macro",
     "lang": "fr",
@@ -182,7 +182,7 @@
   },
   {
     "name": "Spread OAT–Bund 10 ans",
-    "yf": "",
+    "yf": "^BUND10Y-OAT10Y",
     "tv": "TVC:FR10Y-TVC:DE10Y",
     "sector": "Indices & Macro",
     "lang": "fr",
