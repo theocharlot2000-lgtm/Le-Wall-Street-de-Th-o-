@@ -81,6 +81,14 @@
   },
   {
     "date": "2026-12-20",
+    "company": "S&P 500",
+    "ticker": "^GSPC",
+    "action": "acheter",
+    "price": 7301.33,
+    "currency": ""
+  },
+  {
+    "date": "2026-12-20",
     "company": "Micron Technology",
     "ticker": "MU",
     "action": "vendre",
