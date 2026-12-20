@@ -40,14 +40,14 @@ jobs:
           PORTFOLIO_JSON: ${{ secrets.PORTFOLIO_JSON }}
         run: python bot.py
 
-      - name: Sauvegarder l'historique des signaux IA
+      - name: Sauvegarder l'historique et le cache
         run: |
-          if [ -f signals_history.json ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add signals_history.json
-            git diff --staged --quiet || (git commit -m "chore: update AI signals history" && git push)
-          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in signals_history.json last_good_cache.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          git diff --staged --quiet || (git commit -m "chore: update AI signals history & cache" && git push)
 
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
