@@ -3,7 +3,7 @@ import json
 import os
 
 from analytics import build_correlation_pane_html, build_regime_banner_html
-from config import WATCHLIST, format_price
+from config import GH_REPO, WATCHLIST, format_price
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
