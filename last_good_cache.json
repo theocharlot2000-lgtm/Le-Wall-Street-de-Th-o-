@@ -1,5 +1,5 @@
 {
-  "updated_str": "20/12/2026 à 20h29",
+  "updated_str": "20/12/2026 à 20h49",
   "thermometer": [
     {
       "label": "VIX",
@@ -8384,15 +8384,15 @@
         },
         {
           "d": "2025-12-22",
-          "p": 567717.75
+          "p": 567717.81
         },
         {
           "d": "2025-12-23",
-          "p": 571633.12
+          "p": 571633.06
         },
         {
           "d": "2025-12-24",
-          "p": 575548.38
+          "p": 575548.44
         },
         {
           "d": "2025-12-26",
@@ -8408,7 +8408,7 @@
         },
         {
           "d": "2026-01-02",
-          "p": 662663.69
+          "p": 662663.75
         },
         {
           "d": "2026-01-05",
@@ -8428,7 +8428,7 @@
         },
         {
           "d": "2026-01-09",
-          "p": 728245.0
+          "p": 728244.94
         },
         {
           "d": "2026-01-12",
@@ -8452,11 +8452,11 @@
         },
         {
           "d": "2026-01-19",
-          "p": 747821.44
+          "p": 747821.38
         },
         {
           "d": "2026-01-20",
-          "p": 727266.12
+          "p": 727266.06
         },
         {
           "d": "2026-01-21",
@@ -8468,7 +8468,7 @@
         },
         {
           "d": "2026-01-23",
-          "p": 750757.81
+          "p": 750757.88
         },
         {
           "d": "2026-01-26",
@@ -8488,7 +8488,7 @@
         },
         {
           "d": "2026-01-30",
-          "p": 889750.81
+          "p": 889750.88
         },
         {
           "d": "2026-02-02",
@@ -8500,11 +8500,11 @@
         },
         {
           "d": "2026-02-04",
-          "p": 880941.44
+          "p": 880941.38
         },
         {
           "d": "2026-02-05",
-          "p": 824169.62
+          "p": 824169.56
         },
         {
           "d": "2026-02-06",
@@ -8516,11 +8516,11 @@
         },
         {
           "d": "2026-02-10",
-          "p": 857449.62
+          "p": 857449.69
         },
         {
           "d": "2026-02-11",
-          "p": 841788.5
+          "p": 841788.44
         },
         {
           "d": "2026-02-12",
@@ -8528,11 +8528,11 @@
         },
         {
           "d": "2026-02-13",
-          "p": 861365.0
+          "p": 861364.94
         },
         {
           "d": "2026-02-19",
-          "p": 875068.5
+          "p": 875068.56
         },
         {
           "d": "2026-02-20",
@@ -17060,7 +17060,7 @@
         },
         {
           "d": "2025-12-19",
-          "p": 103653.99
+          "p": 103654.0
         },
         {
           "d": "2025-12-22",
@@ -17076,7 +17076,7 @@
         },
         {
           "d": "2025-12-26",
-          "p": 114087.65
+          "p": 114087.66
         },
         {
           "d": "2025-12-29",
@@ -17100,11 +17100,11 @@
         },
         {
           "d": "2026-01-07",
-          "p": 138158.62
+          "p": 138158.61
         },
         {
           "d": "2026-01-08",
-          "p": 136002.94
+          "p": 136002.95
         },
         {
           "d": "2026-01-09",
@@ -17112,7 +17112,7 @@
         },
         {
           "d": "2026-01-12",
-          "p": 136002.94
+          "p": 136002.95
         },
         {
           "d": "2026-01-13",
@@ -17136,7 +17136,7 @@
         },
         {
           "d": "2026-01-20",
-          "p": 142273.97
+          "p": 142273.98
         },
         {
           "d": "2026-01-21",
@@ -17144,15 +17144,15 @@
         },
         {
           "d": "2026-01-22",
-          "p": 149230.91
+          "p": 149230.89
         },
         {
           "d": "2026-01-23",
-          "p": 149034.94
+          "p": 149034.92
         },
         {
           "d": "2026-01-26",
-          "p": 149034.94
+          "p": 149034.92
         },
         {
           "d": "2026-01-27",
@@ -17160,7 +17160,7 @@
         },
         {
           "d": "2026-01-28",
-          "p": 159127.38
+          "p": 159127.36
         },
         {
           "d": "2026-01-29",
@@ -17168,7 +17168,7 @@
         },
         {
           "d": "2026-01-30",
-          "p": 157265.67
+          "p": 157265.66
         },
         {
           "d": "2026-02-02",
@@ -17176,7 +17176,7 @@
         },
         {
           "d": "2026-02-03",
-          "p": 164124.59
+          "p": 164124.61
         },
         {
           "d": "2026-02-04",
@@ -17184,7 +17184,7 @@
         },
         {
           "d": "2026-02-05",
-          "p": 156089.83
+          "p": 156089.84
         },
         {
           "d": "2026-02-06",
@@ -17220,7 +17220,7 @@
         },
         {
           "d": "2026-02-23",
-          "p": 189110.72
+          "p": 189110.73
         },
         {
           "d": "2026-02-24",
@@ -17228,15 +17228,15 @@
         },
         {
           "d": "2026-02-25",
-          "p": 199399.12
+          "p": 199399.14
         },
         {
           "d": "2026-02-26",
-          "p": 213606.94
+          "p": 213606.92
         },
         {
           "d": "2026-02-27",
-          "p": 212137.17
+          "p": 212137.16
         },
         {
           "d": "2026-03-03",
@@ -17252,15 +17252,15 @@
         },
         {
           "d": "2026-03-06",
-          "p": 184407.45
+          "p": 184407.44
         },
         {
           "d": "2026-03-09",
-          "p": 170003.69
+          "p": 170003.7
         },
         {
           "d": "2026-03-10",
-          "p": 184113.52
+          "p": 184113.5
         },
         {
           "d": "2026-03-11",
@@ -17268,15 +17268,15 @@
         },
         {
           "d": "2026-03-12",
-          "p": 184113.52
+          "p": 184113.5
         },
         {
           "d": "2026-03-13",
-          "p": 179802.16
+          "p": 179802.17
         },
         {
           "d": "2026-03-16",
-          "p": 184897.39
+          "p": 184897.38
         },
         {
           "d": "2026-03-17",
@@ -17284,7 +17284,7 @@
         },
         {
           "d": "2026-03-18",
-          "p": 204298.36
+          "p": 204298.38
         },
         {
           "d": "2026-03-19",
@@ -17304,15 +17304,15 @@
         },
         {
           "d": "2026-03-25",
-          "p": 185191.33
+          "p": 185191.34
         },
         {
           "d": "2026-03-26",
-          "p": 176470.69
+          "p": 176470.67
         },
         {
           "d": "2026-03-27",
-          "p": 176470.69
+          "p": 176470.67
         },
         {
           "d": "2026-03-30",
@@ -18073,9 +18073,9 @@
       "handle": "@realDonaldTrump",
       "category": "Géopolitique",
       "impact_level": "fort",
-      "headline": "Trump qualifie les puces TSMC de Taïwan de \"fabriquées en Chine\"",
-      "quote": "Donald Trump a publiquement qualifié les semi-conducteurs produits par TSMC à Taïwan de produits \"fabriqués en Chine\".",
-      "market_impact": "Ces propos créent une incertitude majeure sur le statut géopolitique de Taïwan et pourraient peser sur les valorisations boursières de TSMC et de l'ensemble du secteur des semi-conducteurs.",
+      "headline": "Trump qualifie les puces TSMC de Taiwan de \"fabriquées en Chine\"",
+      "quote": "Donald Trump a publiquement assimilé la production de semi-conducteurs de TSMC à une fabrication chinoise.",
+      "market_impact": "Ces propos créent une incertitude majeure sur le statut géopolitique de Taïwan et pourraient peser sur la valorisation boursière de TSMC et la chaîne d'approvisionnement mondiale en semi-conducteurs.",
       "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQclRoaEkyNVRnNHhUMWJpSkRWQ1B4MnhQSUh6cjVybEdzUHhYQmRRdFBCMmRNZ3Q1TS1aSFZBOXFqbDNZYWpIRExlNjE1OGs1NEh3VVVNOVpYMWQ2b0hpY01wQnhoQ1BBaXlCakJnTEZ6aV8tWGw0VW9Hc2pPN2VIUVh1UzBLemJzNEJmTFJsMmt0QQ?oc=5"
     },
     {
@@ -18083,29 +18083,29 @@
       "handle": "PDG NVIDIA",
       "category": "Science & Tech",
       "impact_level": "fort",
-      "headline": "Les républicains de la Chambre envisagent une assignation contre Jensen Huang",
-      "quote": "Des élus républicains étudient la possibilité d'assigner le PDG de Nvidia à comparaître devant le Congrès.",
-      "market_impact": "Une telle procédure pourrait accroître la pression réglementaire sur Nvidia et impacter la confiance des investisseurs dans le secteur de l'intelligence artificielle.",
+      "headline": "Le Congrès américain envisage une assignation à comparaître pour Jensen Huang",
+      "quote": "Des élus républicains de la Chambre envisagent de convoquer officiellement le PDG de Nvidia pour une audition.",
+      "market_impact": "Une telle procédure pourrait accroître la pression réglementaire sur Nvidia concernant ses exportations de puces IA et introduire une volatilité accrue sur le titre en bourse.",
       "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNV3pZd2VEY016a3NySzVPaWgzeTc4SWJNTXJLLV93SFlZT0I0a0g2dEQ2SkpKUmhqQ1NpUkplNXN2YVFOYVNUZk9QTVhRWjI2TWVTVXFYeVhEdlZOdnBsbWxqZHJSYldVOVZCMG1SdmlmRnhBQnpaOFowRHU5R1drNzJxUWlsT1lXV2c2dG9CZWEwcTJfRWE1Nm8tS29GRjRHMWc4enpQY1NUQdIBrwFBVV95cUxQdWxUWkMzS3RpQ0UzTXRZdEtONHprbng0TnBTRVJLY3pTN09lSWxBc2JYYVQ1Y19xYzhFbndEdDZCM1hkU3Q4bDRQR0NRLTZEMU1IcTE2Rzd2dWwzT3owTDdyQ3ZnbmpFUzRfUDFSZ05IWjRhV1lWTjloV1RoV2JkU2dzakxhT19UVUtJRWtteTBnMlVyYURvMnJEbXJ6UVYxc3dyM05sV1VCd0s2cHhF?oc=5"
     },
     {
       "person": "Donald Trump",
       "handle": "@realDonaldTrump",
-      "category": "Géopolitique",
+      "category": "Politique",
       "impact_level": "moyen",
-      "headline": "Le contrôle pétrolier vénézuélien au cœur des ambitions de Trump",
-      "quote": "Des rapports indiquent que le Venezuela aurait offert à Donald Trump un contrôle accru sur ses ressources pétrolières.",
-      "market_impact": "Ce rapprochement potentiel pourrait modifier les dynamiques des marchés énergétiques mondiaux et influencer les futures politiques de sanctions américaines.",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQY3dXZTNWNndYNXFXMFNINm1WQXhVcHdiN1JnTVlNTWFxUkY3aTQ2WWE2SzQtZU5TN1RCWXRjTEQ1c2ZtdVQ2TmUwaHg0VEN0RGRYTEdVdzJaZThYZTBkWjE4TEk3RHFramsyNlVGeE5NYmVSMHdrZDYxdnRMU0pxTGhBTmtTcFAwZkQ5c0diSXkzS09nLVN3QTlhWlpGUQ?oc=5"
+      "headline": "Trump annonce la finalisation d'un rapport sur la fraude électorale",
+      "quote": "Donald Trump affirme qu'un rapport complet sur la fraude électorale et l'ingérence étrangère a été soumis, tout en le gardant classifié.",
+      "market_impact": "Cette déclaration renforce les tensions politiques internes aux États-Unis, ce qui pourrait influencer le climat d'investissement à l'approche des échéances électorales.",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOS3pyYkt6dUh6eV9zZlk5T0tEOGJFZTI5aFh2VlFHUTBJSExDZlVDbUh3S2lMQlZOeGQtRE8yM0lObVNYMFg4UG0xMy1zek51RV9JeWFRaVl3dDhGWFl5MUhMRFlOb0ZObmppa2RnelVsaVlfWGJIbWI0Y1kzTWVlMy1GMS1hMU41TU9pUU53VFRsOFhJLVIybWREbzdiVnBHQU9iQjRfOUVTeG8?oc=5"
     },
     {
       "person": "Elon Musk",
       "handle": "@elonmusk",
       "category": "Science & Tech",
       "impact_level": "moyen",
-      "headline": "Elon Musk justifie l'usage de l'acier pour le Starship de SpaceX",
-      "quote": "Musk a expliqué le choix stratégique de l'acier à 3 dollars contre la fibre de carbone à 135 dollars pour son vaisseau Starship.",
-      "market_impact": "Cette décision illustre une stratégie de réduction drastique des coûts de production spatiale, influençant la compétitivité du secteur aérospatial privé.",
+      "headline": "Elon Musk justifie le choix de l'acier pour SpaceX",
+      "quote": "Musk explique la supériorité économique et technique de l'acier à 3$ par rapport à la fibre de carbone à 135$ pour ses fusées.",
+      "market_impact": "Cette stratégie de réduction des coûts industriels influence les standards de production dans le secteur aérospatial et renforce la compétitivité de SpaceX face aux acteurs traditionnels.",
       "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNZ0otRlVxVFhpUklocnhTeVl3a1B3M3hMZzVOZDBISk1Bd1FNTHJtNFZyWXBXTlNtUk1OZ2hfOTdJeWNCNXpCOVQ2WXR5MHhpSmNYRjR4LVdzUFhZb0lJRldrMXA5R2dwTXNuSkEzN2wzQm9jVGRDWjQ5Mm5aVVVJRkYtOVpkbUVCU0Q4azBBa2xiOVFnODBtV19BM0JFYlE?oc=5"
     }
   ]
