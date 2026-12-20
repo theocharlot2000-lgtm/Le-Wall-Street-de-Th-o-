@@ -5,6 +5,14 @@ import os
 import re
 import time
 import urllib.request
+from pwa_assets import generate_pwa_assets
+from cache_manager import (
+    load_cache,
+    save_cache,
+    merge_market_data,
+    merge_thermometer,
+    merge_radar_x,
+)
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -1863,6 +1871,9 @@ def build_terminal_html(
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Terminal Théo" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Le Terminal de Théo — Wall Street </title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
@@ -3029,6 +3040,7 @@ if __name__ == "__main__":
     updated_str = now.strftime("%d/%m/%Y à %Hh%M")
 
     print("Récupération Cross-Asset, actualités (macro/géopo/science), quantitatif & fondamentaux...")
+    prev_cache = load_cache()
     thermometer = fetch_macro_thermometer()
     macro_news = fetch_macro_news()
     radar_news = fetch_radar_x_news()
@@ -3040,6 +3052,10 @@ if __name__ == "__main__":
         company: fetch_stock_data(cfg.get("yf", ""), now.date())
         for company, cfg in WATCHLIST.items()
     }
+    thermometer, th_rec = merge_thermometer(thermometer, prev_cache)
+    market_data, md_rec = merge_market_data(market_data, prev_cache)
+    if th_rec or md_rec:
+        print(f"Filet de sécurité cache : {th_rec} indicateurs macro et {md_rec} valeurs restaurés.")
     enrich_relative_strength(market_data)
     sector_pulse = compute_sector_pulse(market_data)
 
@@ -3048,6 +3064,8 @@ if __name__ == "__main__":
     market_overview = ai_result["market_overview"]
     macro_highlights = ai_result["macro_highlights"]
     radar_x = ai_result["radar_x"]
+    radar_x = merge_radar_x(radar_x, prev_cache)
+    save_cache(thermometer, market_data, radar_x, updated_str)
     structured_news = ai_result["watchlist"]
 
     print("Archivage et évaluation du Track Record IA...")
@@ -3056,6 +3074,7 @@ if __name__ == "__main__":
 
     print("Génération du Terminal Web Pro (sans données privées)...")
     os.makedirs("site", exist_ok=True)
+    generate_pwa_assets("site")
     terminal_html = build_terminal_html(
         structured_news,
         market_overview,
