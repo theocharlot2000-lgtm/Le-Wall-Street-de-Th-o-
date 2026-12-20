@@ -1,5 +1,6 @@
 import html
 import json
+import math
 import os
 import re
 import time
@@ -33,6 +34,16 @@ MACRO_BENCHMARKS = [
     {"label": "SOX Semi", "yf": "^SOX", "unit": "", "decimals": 0, "invert_color": False},
 ]
 
+CURRENCY_SYMBOLS = {
+    "EUR": " €",
+    "USD": " $",
+    "GBP": " £",
+    "CHF": " CHF",
+    "HKD": " HKD",
+    "KRW": " KRW",
+    "JPY": " ¥",
+}
+
 
 def load_watchlist(path: str = "watchlist.json") -> dict[str, dict]:
     with open(path, "r", encoding="utf-8") as f:
@@ -48,6 +59,16 @@ def get_paris_now() -> datetime:
         return datetime.now(ZoneInfo("Europe/Paris"))
     except Exception:
         return datetime.now(timezone(timedelta(hours=1)))
+
+
+def safe_float(val) -> float | None:
+    if val is None:
+        return None
+    try:
+        f = float(val)
+        return f if math.isfinite(f) else None
+    except Exception:
+        return None
 
 
 def format_price(val: float, decimals: int = 2) -> str:
@@ -193,6 +214,47 @@ def extract_next_earnings(ticker_obj, today: date, days_ahead: int = 7) -> str |
     return None
 
 
+def extract_recent_insiders(ticker_obj, today: date, days: int = 60) -> str | None:
+    try:
+        df = ticker_obj.insider_transactions
+        if df is None or getattr(df, "empty", True):
+            return None
+        cutoff = today - timedelta(days=days)
+        buys = 0
+        sales = 0
+        for _, row in df.head(25).iterrows():
+            raw_date = row.get("Start Date")
+            if raw_date is not None:
+                if hasattr(raw_date, "date"):
+                    tx_date = raw_date.date()
+                elif isinstance(raw_date, str):
+                    try:
+                        tx_date = date.fromisoformat(raw_date[:10])
+                    except Exception:
+                        tx_date = None
+                else:
+                    tx_date = None
+                if tx_date and tx_date < cutoff:
+                    continue
+
+            desc = f"{row.get('Transaction', '')} {row.get('Text', '')}".lower()
+            if "purchase" in desc or "buy" in desc:
+                buys += 1
+            elif "sale" in desc or "sell" in desc:
+                sales += 1
+
+        if buys == 0 and sales == 0:
+            return None
+        parts = []
+        if buys:
+            parts.append(f"{buys} achat{'s' if buys > 1 else ''}")
+        if sales:
+            parts.append(f"{sales} vente{'s' if sales > 1 else ''}")
+        return f"{' / '.join(parts)} ({days}j)"
+    except Exception:
+        return None
+
+
 def fetch_stock_data(ticker: str, today: date) -> dict | None:
     if not ticker:
         return None
@@ -206,6 +268,11 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
         closes_1m = closes.tail(22)
         dates = [d.strftime("%d/%m") for d in closes_1m.index]
         prices = [round(float(p), 2) for p in closes_1m.values]
+        series_1y = [
+            {"d": d.strftime("%Y-%m-%d"), "p": round(float(p), 2)}
+            for d, p in zip(closes.index, closes.values)
+            if math.isfinite(float(p))
+        ]
 
         last_price = prices[-1]
         prev_price = prices[-2]
@@ -224,7 +291,7 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
         high_52w = round(float(closes.max()), 2)
         drawdown_52w = round(((last_price - high_52w) / high_52w) * 100, 2)
 
-        # RSI 14 jours (lissage de Wilder)
+        # RSI 14 jours (Wilder)
         rsi14 = None
         if len(closes) >= 15:
             delta = closes.diff()
@@ -236,7 +303,7 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
             last_gain = float(avg_gain.iloc[-1])
             rsi14 = 100.0 if last_loss == 0 else round(100.0 - (100.0 / (1.0 + last_gain / last_loss)), 1)
 
-        # Moyennes mobiles MM50 / MM200 & détection croisement
+        # Moyennes mobiles MM50 / MM200 & croisement
         mm50 = round(float(closes.tail(50).mean()), 2) if len(closes) >= 50 else None
         mm200 = round(float(closes.tail(200).mean()), 2) if len(closes) >= 200 else None
         vs_mm50 = round(((last_price - mm50) / mm50) * 100, 2) if mm50 else None
@@ -264,27 +331,66 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
                 if avg_v > 0 and last_v > 0:
                     rel_vol = round(last_v / avg_v, 2)
 
-        currency = ""
-        if not ticker.startswith("^"):
+        # Un seul appel .info (remplace fast_info déprécié + récupère fondamentaux)
+        info = {}
+        is_index = ticker.startswith("^")
+        if not is_index:
             try:
-                cur_code = t.fast_info.get("currency", "")
-                currency = {
-                    "EUR": " €",
-                    "USD": " $",
-                    "GBP": " £",
-                    "CHF": " CHF",
-                    "HKD": " HKD",
-                    "KRW": " KRW",
-                }.get(cur_code, f" {cur_code}" if cur_code else "")
+                info = t.info or {}
             except Exception:
+                info = {}
+
+        currency = ""
+        if not is_index:
+            cur_code = info.get("currency", "")
+            if cur_code:
+                currency = CURRENCY_SYMBOLS.get(cur_code, f" {cur_code}")
+            else:
                 currency = " €" if ticker.endswith((".PA", ".AS")) else " $"
 
-        earnings_soon = None if ticker.startswith("^") else extract_next_earnings(t, today, days_ahead=7)
+        forward_pe = safe_float(info.get("forwardPE"))
+        if forward_pe is not None:
+            forward_pe = round(forward_pe, 1) if 0 < forward_pe < 500 else None
+
+        op_margin = safe_float(info.get("operatingMargins"))
+        if op_margin is not None:
+            op_margin = round(op_margin * 100, 1)
+
+        rev_growth = safe_float(info.get("revenueGrowth"))
+        if rev_growth is not None:
+            rev_growth = round(rev_growth * 100, 1)
+
+        target_mean = safe_float(info.get("targetMeanPrice"))
+        analyst_upside = None
+        if target_mean is not None and target_mean > 0 and last_price > 0:
+            upside = ((target_mean - last_price) / last_price) * 100
+            if -80 <= upside <= 250:
+                analyst_upside = round(upside, 1)
+                target_mean = round(target_mean, 2)
+            else:
+                target_mean = None
+
+        beta = safe_float(info.get("beta"))
+        if beta is not None:
+            beta = round(beta, 2) if -5 <= beta <= 10 else None
+
+        short_pct = safe_float(info.get("shortPercentOfFloat"))
+        if short_pct is not None:
+            if 0 < short_pct <= 1.0:
+                short_pct = round(short_pct * 100, 1)
+            elif 1.0 < short_pct < 100.0:
+                short_pct = round(short_pct, 1)
+            else:
+                short_pct = None
+
+        earnings_soon = None if is_index else extract_next_earnings(t, today, days_ahead=7)
+        insiders_60d = None if is_index else extract_recent_insiders(t, today, days=60)
 
         return {
             "ticker": ticker,
             "dates": dates,
             "prices": prices,
+            "series_1y": series_1y,
             "last_price": last_price,
             "day_pct": day_pct,
             "week_pct": week_pct,
@@ -301,12 +407,56 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
             "vs_mm200": vs_mm200,
             "ma_signal": ma_signal,
             "rel_vol": rel_vol,
+            "forward_pe": forward_pe,
+            "op_margin": op_margin,
+            "rev_growth": rev_growth,
+            "target_mean": target_mean,
+            "analyst_upside": analyst_upside,
+            "beta": beta,
+            "short_pct": short_pct,
+            "insiders_60d": insiders_60d,
+            "alpha_1m": None,
+            "alpha_3m": None,
             "earnings_soon": earnings_soon,
             "currency": currency,
         }
     except Exception as e:
         print(f"Impossible de récupérer le cours pour {ticker} : {e}")
         return None
+
+
+def enrich_relative_strength(market_data: dict):
+    spx = market_data.get("S&P 500")
+    if not spx:
+        return
+    for name, st in market_data.items():
+        if not st or name == "S&P 500":
+            continue
+        st["alpha_1m"] = round(st["month_pct"] - spx["month_pct"], 2)
+        st["alpha_3m"] = round(st["three_month_pct"] - spx["three_month_pct"], 2)
+
+
+def compute_sector_pulse(market_data: dict) -> list[dict]:
+    buckets: dict[str, list[dict]] = {}
+    for name, cfg in WATCHLIST.items():
+        st = market_data.get(name)
+        if not st:
+            continue
+        sec = cfg.get("sector", "Autres")
+        buckets.setdefault(sec, []).append(st)
+
+    pulse = []
+    for sec, stocks in buckets.items():
+        avg_day = sum(s["day_pct"] for s in stocks) / len(stocks)
+        avg_1m = sum(s["month_pct"] for s in stocks) / len(stocks)
+        pulse.append({
+            "sector": sec,
+            "count": len(stocks),
+            "day_pct": round(avg_day, 2),
+            "month_pct": round(avg_1m, 2),
+        })
+    pulse.sort(key=lambda x: x["day_pct"], reverse=True)
+    return pulse
 
 
 def build_chart_url(stock: dict) -> str:
@@ -351,7 +501,6 @@ def build_chart_url(stock: dict) -> str:
 
 
 def call_gemini_json(client: genai.Client, prompt: str, label: str):
-    response = None
     last_err = None
     for attempt in range(1, 5):
         try:
@@ -362,25 +511,25 @@ def call_gemini_json(client: genai.Client, prompt: str, label: str):
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     max_output_tokens=8192,
+                    temperature=0.2,
                 ),
             )
-            break
+            text = (response.text or "").strip()
+            if text.startswith("```json"):
+                text = text[7:]
+            elif text.startswith("```"):
+                text = text[3:]
+            if text.endswith("```"):
+                text = text[:-3]
+            return json.loads(text.strip())
         except Exception as e:
             last_err = e
             print(f"[{label}] Échec tentative {attempt} : {e}")
             if attempt < 4:
-                wait = attempt * 15
+                wait = attempt * 10
                 print(f"[{label}] Nouvelle tentative dans {wait} secondes...")
                 time.sleep(wait)
-    if response is None:
-        raise last_err
-
-    text = response.text.strip()
-    if text.startswith("```json"):
-        text = text[7:]
-    if text.endswith("```"):
-        text = text[:-3]
-    return json.loads(text.strip())
+    raise last_err
 
 
 def summarize_macro(
@@ -407,7 +556,7 @@ def summarize_macro(
     - 3 cartes dédiées aux thèmes stratégiques et scientifiques :
       * 1 ou 2 cartes "Géopolitique" (issues du flux "geopolitics" : tensions internationales, sanctions, diplomatie, défense, commerce mondial et impact stratégique/économique).
       * 1 ou 2 cartes "Science & Recherche" (issues du flux "science_research" : avancées scientifiques majeures, découvertes, fusion, quantique, biotech, IA, spatial et implications futures).
-      (Total des cartes Géopolitique + Science & Recherche = exactement 3, donc 5 + 3 = 8 cartes au total.)
+      (Total Géopolitique + Science & Recherche = exactement 3, donc 5 + 3 = 8 cartes au total.)
 
     Renvoie UNIQUEMENT un objet JSON valide respectant strictement cette structure :
     {{
@@ -424,7 +573,7 @@ def summarize_macro(
 
     Règles strictes :
     - Traduis et synthétise TOUT en français naturel, même si les sources géopolitiques ou scientifiques sont en anglais.
-    - Renvoie bien exactement 8 éléments dans "macro_highlights", sans doublon.
+    - Renvoie exactement 8 éléments dans "macro_highlights", sans doublon.
     - N'invente aucun fait ni aucune URL absente des articles fournis.
 
     Repères Cross-Asset : {spx_info} | {thermo_info}
@@ -458,6 +607,8 @@ def summarize_watchlist_batch(
                 "change_5d_pct": round(st["week_pct"], 2),
                 "change_1m_pct": round(st["month_pct"], 2),
                 "change_3m_pct": round(st["three_month_pct"], 2),
+                "alpha_vs_sp500_1m_pct": st["alpha_1m"],
+                "alpha_vs_sp500_3m_pct": st["alpha_3m"],
                 "rsi_14": st["rsi14"],
                 "vs_mm50_pct": st["vs_mm50"],
                 "vs_mm200_pct": st["vs_mm200"],
@@ -466,11 +617,20 @@ def summarize_watchlist_batch(
                 "relative_volume_20d": st["rel_vol"],
                 "earnings_within_7d": st["earnings_soon"],
             } if st else None,
+            "fundamentals": {
+                "forward_pe": st["forward_pe"],
+                "operating_margin_pct": st["op_margin"],
+                "revenue_growth_pct": st["rev_growth"],
+                "analyst_target_upside_pct": st["analyst_upside"],
+                "beta": st["beta"],
+                "short_interest_pct": st["short_pct"],
+                "insiders_60d": st["insiders_60d"],
+            } if st else None,
         }
 
     prompt = f"""
     Tu es un analyste quantitatif et fondamental senior. Rédige EN FRANÇAIS une analyse détaillée et rigoureuse pour chaque valeur
-    en croisant ses actualités des dernières 24h et ses indicateurs quantitatifs (RSI 14j, écart MM50/MM200, drawdown 52 semaines, volume relatif, résultats imminents).
+    en croisant : actualités 24h + technique (RSI 14j, MM50/MM200, Alpha vs S&P 500, drawdown 52S, volume relatif) + valorisation/consensus (Forward P/E, marges, potentiel cible analystes, short interest, insiders).
 
     Renvoie UNIQUEMENT un tableau JSON valide respectant strictement cette structure :
     [
@@ -478,7 +638,7 @@ def summarize_watchlist_batch(
         "company": "Nom exact de l'entreprise ou indicateur",
         "sentiment": "haussier" | "baissier" | "neutre" | "ras",
         "action": "acheter" | "vendre" | "attendre",
-        "action_reason": "Analyse argumentée de 2 à 3 phrases (40 à 60 mots) qui s'appuie explicitement sur les indicateurs techniques (RSI, MM50/MM200, drawdown 52S ou pic de volume), les catalyseurs des actus, et le risque éventuel de résultats imminents.",
+        "action_reason": "Analyse argumentée de 2 à 3 phrases (45 à 65 mots) qui croise explicitement technique (RSI, MM50/MM200, Alpha vs S&P 500), fondamentaux/consensus (Forward P/E, potentiel analystes, insiders ou short interest si présents), catalyseurs des actus et risque de résultats imminents.",
         "points": [
           {{
             "text": "Point développé en 2 phrases complètes : d'abord le fait précis (chiffres, contrat, recommandation, événement), puis son impact concret sur le titre ou le secteur.",
@@ -491,10 +651,10 @@ def summarize_watchlist_batch(
     Règles strictes :
     - Traduis et synthétise TOUT en français naturel, même si les sources sont en anglais.
     - Inclus toutes les entrées de la liste, dans le même ordre et avec exactement le même nom.
-    - Sélectionne entre 2 et 4 points clés par valeur lorsqu'il y a de l'actualité (ignore les doublons et le bruit).
-    - N'invente aucun chiffre absent des données fournies.
-    - Pour "action" ("acheter", "vendre" ou "attendre") : sois discipliné. Évite "acheter" si le RSI est en surachat (>72) sans catalyseur majeur ou juste avant des résultats incertains ; privilégie "attendre" si les signaux sont contradictoires ou pour un taux souverain (OAT).
-    - Si aucune actu marquante sur les dernières 24h, mets "sentiment": "ras", "points": [], mais rédige tout de même un "action_reason" technique complet basé sur RSI / MM50 / MM200 / drawdown.
+    - Sélectionne entre 2 et 4 points clés par valeur lorsqu'il y a de l'actualité (ignore doublons et bruit).
+    - N'invente AUCUN chiffre absent des données fournies.
+    - Pour "action" ("acheter", "vendre" ou "attendre") : sois discipliné. Évite "acheter" si le RSI est en surachat (>72) ou si le cours dépasse déjà l'objectif moyen des analystes sans nouveau catalyseur ; privilégie "attendre" si les signaux sont mixtes ou pour les indicateurs obligataires (OAT, Spread OAT–Bund).
+    - Si aucune actu marquante sur les dernières 24h, mets "sentiment": "ras", "points": [], mais rédige tout de même un "action_reason" complet basé sur les indicateurs techniques et fondamentaux (ou le contexte macro pour l'OAT / Spread).
 
     Données brutes : {json.dumps(compact_batch, ensure_ascii=False)}
     """
@@ -516,7 +676,7 @@ def summarize_all(
     time.sleep(3)
 
     companies = list(raw_data.keys())
-    batch_size = 9
+    batch_size = 10
     watchlist_results = []
     for idx in range(0, len(companies), batch_size):
         batch = companies[idx:idx + batch_size]
@@ -534,7 +694,7 @@ def summarize_all(
     }
 
 
-def record_ai_signals(items: list[dict], market_data: dict, iso_date: str, path: str = "signals_history.json"):
+def record_ai_signals(items: list[dict], market_data: dict, iso_date: str, path: str = "signals_history.json") -> list[dict]:
     history = []
     if os.path.exists(path):
         try:
@@ -569,6 +729,80 @@ def record_ai_signals(items: list[dict], market_data: dict, iso_date: str, path:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(history, f, ensure_ascii=False, indent=2)
     print(f"Track Record : {added} signal(s) Acheter/Vendre archivé(s) dans {path}.")
+    return history
+
+
+def evaluate_live_track_record(history: list[dict], market_data: dict, today: date) -> dict:
+    prices_by_ticker = {st["ticker"]: st["last_price"] for st in market_data.values() if st}
+    all_rows = []
+    eval_all = []
+    d7_rows = []
+    d30_rows = []
+
+    for sig in history:
+        try:
+            sig_date = date.fromisoformat(sig["date"])
+            age = (today - sig_date).days
+            ticker = sig["ticker"]
+            entry = float(sig["price"])
+            curr = prices_by_ticker.get(ticker)
+            action = sig["action"].lower()
+            if curr is None or entry <= 0:
+                continue
+
+            raw_pct = round(((curr - entry) / entry) * 100, 2)
+            dir_pct = raw_pct if action == "acheter" else -raw_pct
+            mature = age >= 5
+            is_win = (dir_pct > 0) if mature else None
+
+            row = {
+                "date": sig_date.strftime("%d/%m/%Y"),
+                "age": age,
+                "company": sig["company"],
+                "action": action,
+                "entry": entry,
+                "current": curr,
+                "currency": sig.get("currency", ""),
+                "raw_pct": raw_pct,
+                "dir_pct": dir_pct,
+                "mature": mature,
+                "is_win": is_win,
+            }
+            all_rows.append(row)
+            if mature:
+                eval_all.append(row)
+                if age < 25:
+                    d7_rows.append(row)
+                else:
+                    d30_rows.append(row)
+        except Exception:
+            continue
+
+    def summarize(rows: list[dict]) -> dict | None:
+        if not rows:
+            return None
+        wins = sum(1 for r in rows if r["is_win"])
+        avg_dir = sum(r["dir_pct"] for r in rows) / len(rows)
+        return {
+            "count": len(rows),
+            "wins": wins,
+            "win_rate": round((wins / len(rows)) * 100, 1),
+            "avg_dir": round(avg_dir, 2),
+        }
+
+    best = max(eval_all, key=lambda r: r["dir_pct"]) if eval_all else None
+    worst = min(eval_all, key=lambda r: r["dir_pct"]) if eval_all else None
+    all_rows.reverse()
+
+    return {
+        "total_logged": len(all_rows),
+        "overall": summarize(eval_all),
+        "d7": summarize(d7_rows),
+        "d30": summarize(d30_rows),
+        "best": best,
+        "worst": worst,
+        "rows": all_rows[:60],
+    }
 
 
 def build_private_portfolio_email_block(market_data: dict) -> str:
@@ -679,6 +913,7 @@ def build_newsletter_html(
     market_overview: str,
     macro_highlights: list[dict],
     thermometer: list[dict],
+    sector_pulse: list[dict],
     market_data: dict,
     date_str: str,
 ) -> str:
@@ -702,7 +937,7 @@ def build_newsletter_html(
         terminal_cta = f"""
         <div style="margin-top: 16px;">
           <a href="{safe_url}" style="display: inline-block; background-color: #facc15; color: #071221; text-decoration: none; font-weight: 800; font-size: 13px; padding: 10px 16px; border-radius: 8px; letter-spacing: 0.2px;">
-            🖥️ Ouvrir le Terminal interactif (TradingView &amp; Heatmap) →
+            🖥️ Ouvrir le Terminal Pro (Screener, Base 100 &amp; Track Record) →
           </a>
         </div>
         """
@@ -713,10 +948,7 @@ def build_newsletter_html(
         for m in thermometer:
             is_pos = m["pct"] >= 0
             sign = "+" if is_pos else ""
-            if m["invert_color"]:
-                c = "#f87171" if is_pos else "#4ade80"
-            else:
-                c = "#4ade80" if is_pos else "#f87171"
+            c = ("#f87171" if is_pos else "#4ade80") if m["invert_color"] else ("#4ade80" if is_pos else "#f87171")
             cells += f"""
             <td align="center" style="padding: 8px 4px; border-right: 1px solid #1e293b;">
               <div style="font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px;">{html.escape(m['label'])}</div>
@@ -727,10 +959,34 @@ def build_newsletter_html(
         thermo_html = f"""
         <tr>
           <td>
-            <div style="background-color: #091526; border: 1px solid #a16207; border-radius: 10px; overflow: hidden; margin-bottom: 14px;">
-              <table width="100%" cellpadding="0" cellspacing="0">
-                <tr>{cells}</tr>
-              </table>
+            <div style="background-color: #091526; border: 1px solid #a16207; border-radius: 10px; overflow: hidden; margin-bottom: 12px;">
+              <table width="100%" cellpadding="0" cellspacing="0"><tr>{cells}</tr></table>
+            </div>
+          </td>
+        </tr>
+        """
+
+    sector_html = ""
+    if sector_pulse:
+        s_pills = ""
+        for sp in sector_pulse:
+            dc = "#4ade80" if sp["day_pct"] >= 0 else "#f87171"
+            mc = "#4ade80" if sp["month_pct"] >= 0 else "#f87171"
+            s_pills += f"""
+            <span style="display: inline-block; background-color: #07111f; border: 1px solid #1e293b; border-radius: 6px; padding: 5px 9px; margin: 3px 5px 3px 0; font-size: 11px; color: #cbd5e1; font-family: ui-monospace, monospace;">
+              <strong style="color: #f8fafc; font-family: -apple-system, sans-serif;">{html.escape(sp['sector'])}</strong>
+              &nbsp;<span style="color: {dc}; font-weight: 700;">{sp['day_pct']:+.2f}%</span>
+              <span style="color: #64748b;">(1M: <span style="color: {mc};">{sp['month_pct']:+.1f}%</span>)</span>
+            </span>
+            """
+        sector_html = f"""
+        <tr>
+          <td>
+            <div style="background-color: #0c1626; border: 1px solid #334155; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;">
+              <div style="font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #facc15; font-family: ui-monospace, monospace; margin-bottom: 6px;">
+                🧭 Pouls par Secteur (Moyenne Watchlist 24h / 1M)
+              </div>
+              <div>{s_pills}</div>
             </div>
           </td>
         </tr>
@@ -781,9 +1037,7 @@ def build_newsletter_html(
                 ⚡ À retenir — Macro, Politique, Géopolitique &amp; Science
               </div>
               {overview_html}
-              <table width="100%" cellpadding="0" cellspacing="0">
-                {macro_rows}
-              </table>
+              <table width="100%" cellpadding="0" cellspacing="0">{macro_rows}</table>
             </div>
           </td>
         </tr>
@@ -815,6 +1069,7 @@ def build_newsletter_html(
 
         price_line = ""
         quant_strip = ""
+        funda_strip = ""
         if stock:
             day_sign = "+" if stock["day_pct"] >= 0 else ""
             day_color = "#4ade80" if stock["day_pct"] >= 0 else "#f87171"
@@ -839,6 +1094,9 @@ def build_newsletter_html(
             if stock["vs_mm200"] is not None:
                 c200 = "#4ade80" if stock["vs_mm200"] >= 0 else "#f87171"
                 q_parts.append(f'MM200: <strong style="color:{c200};">{stock["vs_mm200"]:+.1f}%</strong>')
+            if stock["alpha_1m"] is not None:
+                ca = "#4ade80" if stock["alpha_1m"] >= 0 else "#f87171"
+                q_parts.append(f'Alpha 1M: <strong style="color:{ca};">{stock["alpha_1m"]:+.1f}%</strong>')
             q_parts.append(f'52S: <strong style="color:#cbd5e1;">{stock["drawdown_52w"]:.1f}%</strong>')
             if stock["rel_vol"] is not None:
                 vc = "#facc15" if stock["rel_vol"] >= 1.5 else "#cbd5e1"
@@ -848,10 +1106,36 @@ def build_newsletter_html(
                 q_parts.append(f'<strong style="color:{mc};">★ {stock["ma_signal"]}</strong>')
 
             quant_strip = f"""
-            <div style="margin-bottom: 9px; padding: 6px 10px; background-color: #07111f; border: 1px solid #1e293b; border-radius: 6px; font-size: 11px; color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
+            <div style="margin-bottom: 6px; padding: 6px 10px; background-color: #07111f; border: 1px solid #1e293b; border-radius: 6px; font-size: 11px; color: #94a3b8; font-family: ui-monospace, monospace;">
               {" &nbsp;•&nbsp; ".join(q_parts)}
             </div>
             """
+
+            f_parts = []
+            if stock["forward_pe"] is not None:
+                f_parts.append(f'Fwd P/E: <strong style="color:#e2e8f0;">{stock["forward_pe"]}x</strong>')
+            if stock["analyst_upside"] is not None:
+                uc = "#4ade80" if stock["analyst_upside"] >= 0 else "#f87171"
+                f_parts.append(f'Cible Wall St.: <strong style="color:{uc};">{stock["analyst_upside"]:+.1f}%</strong>')
+            if stock["op_margin"] is not None:
+                f_parts.append(f'Marge Op: <strong style="color:#e2e8f0;">{stock["op_margin"]}%</strong>')
+            if stock["rev_growth"] is not None:
+                gc = "#4ade80" if stock["rev_growth"] >= 0 else "#f87171"
+                f_parts.append(f'Croiss. CA: <strong style="color:{gc};">{stock["rev_growth"]:+.1f}%</strong>')
+            if stock["beta"] is not None:
+                f_parts.append(f'Bêta: <strong style="color:#cbd5e1;">{stock["beta"]}</strong>')
+            if stock["short_pct"] is not None:
+                sc = "#f87171" if stock["short_pct"] >= 8 else "#cbd5e1"
+                f_parts.append(f'Short: <strong style="color:{sc};">{stock["short_pct"]}%</strong>')
+            if stock["insiders_60d"]:
+                f_parts.append(f'Insiders: <strong style="color:#fde047;">{html.escape(stock["insiders_60d"])}</strong>')
+
+            if f_parts:
+                funda_strip = f"""
+                <div style="margin-bottom: 9px; padding: 6px 10px; background-color: #07111f; border: 1px solid #1e293b; border-radius: 6px; font-size: 11px; color: #94a3b8; font-family: ui-monospace, monospace;">
+                  {" &nbsp;•&nbsp; ".join(f_parts)}
+                </div>
+                """
         elif TERMINAL_URL and tv_symbol:
             deep_link = html.escape(f"{TERMINAL_URL}?symbol={quote(tv_symbol)}", quote=True)
             price_line = f"""
@@ -902,7 +1186,7 @@ def build_newsletter_html(
             <td width="235" valign="top" align="right" style="padding-left: 14px;">
               <div style="border: 1px solid #a16207; border-radius: 8px; padding: 6px; background-color: #07111f; text-align: center;">
                 {img_tag}
-                <div style="font-size: 11px; color: #94a3b8; margin-top: 5px; border-top: 1px solid #1e293b; padding-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
+                <div style="font-size: 11px; color: #94a3b8; margin-top: 5px; border-top: 1px solid #1e293b; padding-top: 4px; font-family: ui-monospace, monospace;">
                   5J : <strong style="color: {w_color};">{w_sign}{stock['week_pct']:.2f}%</strong> &nbsp;|&nbsp;
                   1M : <strong style="color: {m_color};">{m_sign}{stock['month_pct']:.2f}%</strong>
                 </div>
@@ -931,6 +1215,7 @@ def build_newsletter_html(
             </tr>
           </table>
           {quant_strip}
+          {funda_strip}
           {reason_block}
           <table width="100%" cellpadding="0" cellspacing="0">
             <tr>
@@ -951,20 +1236,21 @@ def build_newsletter_html(
               <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 700px;">
                 <tr>
                   <td style="background-color: #0b192c; background-image: linear-gradient(135deg, #0f2440 0%, #091526 62%, #0c221b 100%); border: 1.5px solid #facc15; border-top: 5px solid #facc15; border-radius: 12px; padding: 24px 24px 22px 24px; color: #ffffff;">
-                    <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #facc15; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin-bottom: 8px;">
+                    <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #facc15; font-family: ui-monospace, monospace; margin-bottom: 8px;">
                       NYSE • NASDAQ • EURONEXT &nbsp;|&nbsp; {date_str}
                     </div>
                     <div style="font-size: 25px; font-weight: 800; letter-spacing: -0.5px; color: #ffffff;">
                       📈 Le Wall Street de Théo
                     </div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">
-                      Briefing Pro salle des marchés — Cross-Asset, géopolitique, science et analyses IA ({len(items)} valeurs)
+                      Briefing Pro — Cross-Asset, fondamentaux, insiders, géopolitique &amp; science ({len(items)} valeurs)
                     </div>
                     {terminal_cta}
                   </td>
                 </tr>
                 <tr><td style="height: 14px;"></td></tr>
                 {thermo_html}
+                {sector_html}
                 {portfolio_html}
                 {macro_section_html}
                 <tr><td>{cards_html}</td></tr>
@@ -983,11 +1269,110 @@ def build_newsletter_html(
     """
 
 
+def build_track_record_pane_html(tr: dict) -> str:
+    def render_kpi(label: str, stats: dict | None, fallback: str = "En attente") -> str:
+        if not stats:
+            return f"""
+            <div class="tr-kpi">
+              <span class="tr-kpi-lbl">{label}</span>
+              <span class="tr-kpi-val muted">{fallback}</span>
+              <span class="tr-kpi-sub">Évalué dès J+5</span>
+            </div>
+            """
+        cls = "pos" if stats["win_rate"] >= 50 else "neg"
+        pcls = "pos" if stats["avg_dir"] >= 0 else "neg"
+        return f"""
+        <div class="tr-kpi">
+          <span class="tr-kpi-lbl">{label} ({stats['count']} signaux)</span>
+          <span class="tr-kpi-val {cls}">{stats['win_rate']}% <small>({stats['wins']}/{stats['count']})</small></span>
+          <span class="tr-kpi-sub {pcls}">Perf. moy. : {stats['avg_dir']:+.2f}%</span>
+        </div>
+        """
+
+    best_html = (
+        f'<span class="tr-kpi-val pos">{html.escape(tr["best"]["company"])}</span>'
+        f'<span class="tr-kpi-sub pos">{tr["best"]["dir_pct"]:+.1f}% ({tr["best"]["action"].upper()} le {tr["best"]["date"]})</span>'
+        if tr["best"] else '<span class="tr-kpi-val muted">—</span><span class="tr-kpi-sub">Aucun signal mature</span>'
+    )
+    worst_html = (
+        f'<span class="tr-kpi-val neg">{html.escape(tr["worst"]["company"])}</span>'
+        f'<span class="tr-kpi-sub neg">{tr["worst"]["dir_pct"]:+.1f}% ({tr["worst"]["action"].upper()} le {tr["worst"]["date"]})</span>'
+        if tr["worst"] else '<span class="tr-kpi-val muted">—</span><span class="tr-kpi-sub">Aucun signal mature</span>'
+    )
+
+    rows_html = ""
+    for r in tr["rows"]:
+        act_cls = "act-buy" if r["action"] == "acheter" else "act-sell"
+        act_lbl = "⚡ Acheter" if r["action"] == "acheter" else "✕ Vendre"
+        p_cls = "pos" if r["dir_pct"] >= 0 else "neg"
+        status_html = (
+            '<span class="tr-status pending">⏳ En cours</span>'
+            if not r["mature"]
+            else ('<span class="tr-status win">✅ Gagné</span>' if r["is_win"] else '<span class="tr-status loss">❌ Perdu</span>')
+        )
+        rows_html += f"""
+        <tr>
+          <td class="mono">{r['date']} <span class="muted">(J+{r['age']})</span></td>
+          <td><strong>{html.escape(r['company'])}</strong></td>
+          <td><span class="action-pill {act_cls}">{act_lbl}</span></td>
+          <td class="mono num">{format_price(r['entry'])}{r['currency']}</td>
+          <td class="mono num">{format_price(r['current'])}{r['currency']}</td>
+          <td class="mono num {p_cls}">{r['raw_pct']:+.2f}%</td>
+          <td class="num">{status_html}</td>
+        </tr>
+        """
+
+    if not rows_html:
+        rows_html = '<tr><td colspan="7" class="muted" style="text-align:center; padding: 24px;">Aucun signal Acheter ou Vendre enregistré pour le moment.</td></tr>'
+
+    return f"""
+    <div class="panel">
+      <div class="panel-bar">
+        <span>🎯 Track Record IA — Performance réelle des signaux ({tr['total_logged']} archivés)</span>
+        <span class="sym">Historique signals_history.json</span>
+      </div>
+      <div class="tr-body">
+        <div class="tr-kpis">
+          {render_kpi("Global mature", tr["overall"])}
+          {render_kpi("Horizon J+7 (5–24j)", tr["d7"])}
+          {render_kpi("Horizon J+30 (25j+)", tr["d30"])}
+          <div class="tr-kpi">
+            <span class="tr-kpi-lbl">🏆 Meilleur appel</span>
+            {best_html}
+          </div>
+          <div class="tr-kpi">
+            <span class="tr-kpi-lbl">⚠️ Pire appel</span>
+            {worst_html}
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="pro-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Valeur</th>
+                <th>Signal IA</th>
+                <th class="num">Prix signal</th>
+                <th class="num">Cours actuel</th>
+                <th class="num">Variation</th>
+                <th class="num">Statut</th>
+              </tr>
+            </thead>
+            <tbody>{rows_html}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    """
+
+
 def build_terminal_html(
     items: list[dict],
     market_overview: str,
     macro_highlights: list[dict],
     thermometer: list[dict],
+    sector_pulse: list[dict],
+    track_record: dict,
     market_data: dict,
     updated_str: str,
 ) -> str:
@@ -1008,19 +1393,27 @@ def build_terminal_html(
     ticker_symbols = []
     assets_list = []
     sectors_seen = []
+    compare_series = []
+
     for name, cfg in WATCHLIST.items():
         sec = cfg.get("sector", "Autres")
         if sec not in sectors_seen:
             sectors_seen.append(sec)
         tv_sym = cfg.get("tv", "")
+        stock = market_data.get(name)
         if tv_sym:
             ticker_symbols.append({"proName": tv_sym, "title": name})
-            stock = market_data.get(name)
             assets_list.append({
                 "name": name,
                 "tv": tv_sym,
                 "price": format_price(stock["last_price"]) + stock["currency"] if stock else "",
                 "dayPct": round(stock["day_pct"], 2) if stock else None,
+            })
+        if stock and stock.get("series_1y"):
+            compare_series.append({
+                "name": name,
+                "sector": sec,
+                "points": stock["series_1y"],
             })
 
     ticker_config = json.dumps({
@@ -1033,6 +1426,7 @@ def build_terminal_html(
     }, ensure_ascii=False).replace("</", "<\\/")
 
     assets_json = json.dumps(assets_list, ensure_ascii=False).replace("</", "<\\/")
+    compare_json = json.dumps(compare_series, ensure_ascii=False).replace("</", "<\\/")
 
     thermo_bar_html = ""
     if thermometer:
@@ -1049,6 +1443,29 @@ def build_terminal_html(
             </div>
             """
         thermo_bar_html = f'<section class="thermo-bar">{t_items}</section>'
+
+    sector_bar_html = ""
+    if sector_pulse:
+        s_items = ""
+        for sp in sector_pulse:
+            d_cls = "pos" if sp["day_pct"] >= 0 else "neg"
+            m_cls = "pos" if sp["month_pct"] >= 0 else "neg"
+            s_items += f"""
+            <div class="sector-chip">
+              <span class="sector-name">{html.escape(sp['sector'])} <small>({sp['count']})</small></span>
+              <span class="sector-vals">
+                <b class="{d_cls}">{sp['day_pct']:+.2f}%</b> <span class="muted">24h</span>
+                <span class="sep">•</span>
+                <b class="{m_cls}">{sp['month_pct']:+.1f}%</b> <span class="muted">1M</span>
+              </span>
+            </div>
+            """
+        sector_bar_html = f"""
+        <section class="sector-pulse">
+          <div class="sector-pulse-lbl">🧭 Pouls Sectoriel</div>
+          <div class="sector-pulse-grid">{s_items}</div>
+        </section>
+        """
 
     macro_box_html = ""
     if market_overview or macro_highlights:
@@ -1094,6 +1511,7 @@ def build_terminal_html(
     )
 
     cards_html = ""
+    screener_rows_html = ""
     for idx, item in enumerate(items):
         raw_company = item.get("company", "")
         company = html.escape(raw_company)
@@ -1116,23 +1534,50 @@ def build_terminal_html(
 
         price_html = ""
         quant_html = ""
-        day_pct_attr = "0"
-        rsi_attr = "50"
+        funda_html = ""
+        day_pct_val = 0.0
+        month_pct_val = 0.0
+        alpha_val = -999.0
+        rsi_val = 50.0
+        mm50_val = -999.0
+        pe_val = 9999.0
+        upside_val = -999.0
+        price_display = "—"
+        day_display = "—"
+        day_cls = "muted"
+        m_display = "—"
+        m_cls = "muted"
+        alpha_display = "—"
+        alpha_cls = "muted"
+        rsi_display = "—"
+        rsi_cls = ""
+        mm50_display = "—"
+        mm50_cls = "muted"
+        pe_display = "—"
+        up_display = "—"
+        up_cls = "muted"
+
         if stock:
-            day_pct_attr = f"{stock['day_pct']:.4f}"
-            rsi_attr = f"{stock['rsi14']}" if stock["rsi14"] is not None else "50"
+            day_pct_val = stock["day_pct"]
+            month_pct_val = stock["month_pct"]
+            price_display = f"{format_price(stock['last_price'])}{stock['currency']}"
             d_sign = "+" if stock["day_pct"] >= 0 else ""
-            d_cls = "pos" if stock["day_pct"] >= 0 else "neg"
+            day_cls = "pos" if stock["day_pct"] >= 0 else "neg"
+            day_display = f"{d_sign}{stock['day_pct']:.2f}%"
+
             m_sign = "+" if stock["month_pct"] >= 0 else ""
             m_cls = "pos" if stock["month_pct"] >= 0 else "neg"
+            m_display = f"{m_sign}{stock['month_pct']:.2f}%"
+
             tm_sign = "+" if stock["three_month_pct"] >= 0 else ""
             tm_cls = "pos" if stock["three_month_pct"] >= 0 else "neg"
+
             price_html = (
                 f'<div class="card-price">'
-                f'<span class="price-val">{format_price(stock["last_price"])}{stock["currency"]}</span>'
-                f'<span class="{d_cls}">{d_sign}{stock["day_pct"]:.2f}% (24h)</span>'
+                f'<span class="price-val">{price_display}</span>'
+                f'<span class="{day_cls}">{day_display} (24h)</span>'
                 f'<span class="sep">•</span>'
-                f'<span class="{m_cls}">{m_sign}{stock["month_pct"]:.2f}% (1M)</span>'
+                f'<span class="{m_cls}">{m_display} (1M)</span>'
                 f'<span class="sep">•</span>'
                 f'<span class="{tm_cls}">{tm_sign}{stock["three_month_pct"]:.2f}% (3M)</span>'
                 f'</div>'
@@ -1140,14 +1585,23 @@ def build_terminal_html(
 
             q_chips = []
             if stock["rsi14"] is not None:
-                rc = "pos" if stock["rsi14"] < 35 else ("neg" if stock["rsi14"] > 70 else "")
-                q_chips.append(f'<span class="q-chip">RSI14 <b class="{rc}">{stock["rsi14"]}</b></span>')
+                rsi_val = stock["rsi14"]
+                rsi_display = f"{stock['rsi14']}"
+                rsi_cls = "pos" if stock["rsi14"] < 35 else ("neg" if stock["rsi14"] > 70 else "")
+                q_chips.append(f'<span class="q-chip">RSI14 <b class="{rsi_cls}">{stock["rsi14"]}</b></span>')
             if stock["vs_mm50"] is not None:
-                c50 = "pos" if stock["vs_mm50"] >= 0 else "neg"
-                q_chips.append(f'<span class="q-chip">MM50 <b class="{c50}">{stock["vs_mm50"]:+.1f}%</b></span>')
+                mm50_val = stock["vs_mm50"]
+                mm50_cls = "pos" if stock["vs_mm50"] >= 0 else "neg"
+                mm50_display = f"{stock['vs_mm50']:+.1f}%"
+                q_chips.append(f'<span class="q-chip">MM50 <b class="{mm50_cls}">{mm50_display}</b></span>')
             if stock["vs_mm200"] is not None:
                 c200 = "pos" if stock["vs_mm200"] >= 0 else "neg"
                 q_chips.append(f'<span class="q-chip">MM200 <b class="{c200}">{stock["vs_mm200"]:+.1f}%</b></span>')
+            if stock["alpha_1m"] is not None:
+                alpha_val = stock["alpha_1m"]
+                alpha_cls = "pos" if stock["alpha_1m"] >= 0 else "neg"
+                alpha_display = f"{stock['alpha_1m']:+.1f}%"
+                q_chips.append(f'<span class="q-chip">Alpha 1M <b class="{alpha_cls}">{alpha_display}</b></span>')
             q_chips.append(f'<span class="q-chip">52S <b>{stock["drawdown_52w"]:.1f}%</b></span>')
             if stock["rel_vol"] is not None:
                 vc = "warn" if stock["rel_vol"] >= 1.5 else ""
@@ -1162,8 +1616,32 @@ def build_terminal_html(
                 q_chips.append(f'<span class="q-chip">🎯 Achat ≤ <b>{buy_b}</b></span>')
             if sell_a is not None:
                 q_chips.append(f'<span class="q-chip">🎯 Vente ≥ <b>{sell_a}</b></span>')
-
             quant_html = f'<div class="quant-row">{"".join(q_chips)}</div>'
+
+            f_chips = []
+            if stock["forward_pe"] is not None:
+                pe_val = stock["forward_pe"]
+                pe_display = f"{stock['forward_pe']}x"
+                f_chips.append(f'<span class="q-chip funda">Fwd P/E <b>{pe_display}</b></span>')
+            if stock["analyst_upside"] is not None:
+                upside_val = stock["analyst_upside"]
+                up_cls = "pos" if stock["analyst_upside"] >= 0 else "neg"
+                up_display = f"{stock['analyst_upside']:+.1f}%"
+                f_chips.append(f'<span class="q-chip funda">Cible Wall St. <b class="{up_cls}">{up_display}</b></span>')
+            if stock["op_margin"] is not None:
+                f_chips.append(f'<span class="q-chip funda">Marge <b>{stock["op_margin"]}%</b></span>')
+            if stock["rev_growth"] is not None:
+                gc = "pos" if stock["rev_growth"] >= 0 else "neg"
+                f_chips.append(f'<span class="q-chip funda">CA <b class="{gc}">{stock["rev_growth"]:+.1f}%</b></span>')
+            if stock["beta"] is not None:
+                f_chips.append(f'<span class="q-chip funda">Bêta <b>{stock["beta"]}</b></span>')
+            if stock["short_pct"] is not None:
+                sc = "neg" if stock["short_pct"] >= 8 else ""
+                f_chips.append(f'<span class="q-chip funda">Short <b class="{sc}">{stock["short_pct"]}%</b></span>')
+            if stock["insiders_60d"]:
+                f_chips.append(f'<span class="q-chip funda">Insiders <b class="warn">{html.escape(stock["insiders_60d"])}</b></span>')
+            if f_chips:
+                funda_html = f'<div class="quant-row">{"".join(f_chips)}</div>'
 
         reason_html = ""
         if action_reason:
@@ -1180,10 +1658,12 @@ def build_terminal_html(
             news_html = '<p class="ras-text">Aucune actualité majeure détectée sur les dernières 24h.</p>'
 
         btn_html = ""
+        mini_btn = ""
         if tv_sym:
             safe_tv = html.escape(tv_sym, quote=True)
             safe_name = html.escape(raw_company, quote=True)
             btn_html = f'<button class="load-chart-btn" data-tv="{safe_tv}" data-name="{safe_name}">📊 Charger sur TradingView</button>'
+            mini_btn = f'<button class="mini-tv-btn" data-tv="{safe_tv}" data-name="{safe_name}" title="Ouvrir sur TradingView">📈</button>'
 
         cards_html += f"""
         <article class="card"
@@ -1191,8 +1671,9 @@ def build_terminal_html(
                  data-name="{html.escape(raw_company.lower(), quote=True)}"
                  data-sector="{html.escape(sector, quote=True)}"
                  data-action="{html.escape(action, quote=True)}"
-                 data-daypct="{day_pct_attr}"
-                 data-rsi="{rsi_attr}">
+                 data-daypct="{day_pct_val:.4f}"
+                 data-rsi="{rsi_val:.2f}"
+                 data-upside="{upside_val:.2f}">
           <div>
             <div class="card-head">
               <div>
@@ -1209,6 +1690,7 @@ def build_terminal_html(
               </div>
             </div>
             {quant_html}
+            {funda_html}
             {reason_html}
             {news_html}
           </div>
@@ -1216,12 +1698,43 @@ def build_terminal_html(
         </article>
         """
 
+        screener_rows_html += f"""
+        <tr class="scr-row"
+            data-index="{idx}"
+            data-name="{html.escape(raw_company.lower(), quote=True)}"
+            data-sector="{html.escape(sector, quote=True)}"
+            data-action="{html.escape(action, quote=True)}"
+            data-daypct="{day_pct_val:.4f}"
+            data-monthpct="{month_pct_val:.4f}"
+            data-alpha="{alpha_val:.4f}"
+            data-rsi="{rsi_val:.2f}"
+            data-mm50="{mm50_val:.4f}"
+            data-pe="{pe_val:.2f}"
+            data-upside="{upside_val:.2f}">
+          <td><strong>{company}</strong> {earnings_tag}</td>
+          <td class="muted">{html.escape(sector)}</td>
+          <td class="mono num price-val">{price_display}</td>
+          <td class="mono num {day_cls}">{day_display}</td>
+          <td class="mono num {m_cls}">{m_display}</td>
+          <td class="mono num {alpha_cls}">{alpha_display}</td>
+          <td class="mono num {rsi_cls}">{rsi_display}</td>
+          <td class="mono num {mm50_cls}">{mm50_display}</td>
+          <td class="mono num">{pe_display}</td>
+          <td class="mono num {up_cls}">{up_display}</td>
+          <td><span class="action-pill {act_cls}">{act_label}</span></td>
+          <td class="num">{mini_btn}</td>
+        </tr>
+        """
+
+    track_record_pane_html = build_track_record_pane_html(track_record)
+
     template = """<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Le Terminal de Théo — Wall Street Pro</title>
+  <script src="[https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js](https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js)"></script>
   <style>
     :root {
       --bg: #071221;
@@ -1248,7 +1761,7 @@ def build_terminal_html(
       min-height: 100vh;
     }
     .ticker-bar { background: #050d18; border-bottom: 1.5px solid var(--yellow); min-height: 46px; }
-    .container { max-width: 1400px; margin: 0 auto; padding: 18px 18px 44px; }
+    .container { max-width: 1420px; margin: 0 auto; padding: 18px 18px 48px; }
     .hero {
       background: linear-gradient(135deg, #0f2440 0%, #091526 62%, #0c221b 100%);
       border: 1.5px solid var(--yellow);
@@ -1265,50 +1778,43 @@ def build_terminal_html(
     .hero h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.4px; }
     .hero-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 
-    .thermo-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .thermo-card {
-      background: var(--card);
-      border: 1px solid var(--yellow-dim);
-      border-radius: 9px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
+    .thermo-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .thermo-card { background: var(--card); border: 1px solid var(--yellow-dim); border-radius: 9px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
     .thermo-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
     .thermo-val { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 800; color: var(--text); }
     .thermo-pct { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; }
 
+    .sector-pulse {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .sector-pulse-lbl {
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 1px; color: var(--yellow); white-space: nowrap;
+    }
+    .sector-pulse-grid { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .sector-chip {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 10px; display: inline-flex; flex-direction: column; gap: 2px;
+    }
+    .sector-name { font-size: 11.5px; font-weight: 700; color: var(--text); }
+    .sector-name small { color: var(--muted); font-weight: 500; }
+    .sector-vals { font-family: ui-monospace, monospace; font-size: 11.5px; }
+
     .macro-box {
       background: linear-gradient(180deg, #0a192e 0%, #081322 100%);
-      border: 1.5px solid var(--yellow);
-      border-left: 5px solid var(--yellow);
-      border-radius: 12px;
-      margin-bottom: 20px;
-      overflow: hidden;
+      border: 1.5px solid var(--yellow); border-left: 5px solid var(--yellow);
+      border-radius: 12px; margin-bottom: 20px; overflow: hidden;
     }
     .macro-bar {
-      background: rgba(250, 204, 21, 0.08);
-      border-bottom: 1px solid var(--yellow-dim);
-      padding: 10px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(250, 204, 21, 0.08); border-bottom: 1px solid var(--yellow-dim);
+      padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
       font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800;
       letter-spacing: 1px; text-transform: uppercase; color: var(--yellow);
     }
     .macro-sub { color: var(--muted); font-size: 11px; font-weight: 600; }
-    .macro-overview {
-      margin: 14px 16px 2px; padding: 12px 14px;
-      background: var(--panel); border-left: 3px solid var(--yellow); border-radius: 6px;
-    }
-    .overview-label {
-      display: block; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.9px; color: var(--yellow); margin-bottom: 5px;
-    }
+    .macro-overview { margin: 14px 16px 2px; padding: 12px 14px; background: var(--panel); border-left: 3px solid var(--yellow); border-radius: 6px; }
+    .overview-label { display: block; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: var(--yellow); margin-bottom: 5px; }
     .macro-overview p { margin: 0; font-size: 13.5px; line-height: 1.6; color: #e2e8f0; }
     .macro-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 14px 16px 16px; }
     @media (max-width: 1120px) { .macro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1327,13 +1833,11 @@ def build_terminal_html(
     .cat-geo { background: #450a0a; color: #fca5a5; border: 1px solid #dc2626; }
     .cat-sci { background: #083344; color: #67e8f9; border: 1px solid #06b6d4; }
 
-    /* Onglets TradingView */
+    /* Onglets Pro */
     .tv-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tv-tab {
-      background: var(--card); color: var(--muted);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer;
-      transition: all 0.15s ease;
+      background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 15px; font-size: 13px; font-weight: 800; cursor: pointer; transition: all 0.15s ease;
     }
     .tv-tab:hover { border-color: var(--yellow); color: var(--text); }
     .tv-tab.active { background: var(--yellow); color: #071221; border-color: var(--yellow); }
@@ -1342,9 +1846,9 @@ def build_terminal_html(
 
     .switcher { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .pill {
-      background: var(--card); color: var(--text); border: 1px solid var(--yellow-dim);
-      border-radius: 8px; padding: 7px 13px; font-size: 12.5px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s ease;
+      background: var(--card); color: var(--text); border: 1px solid var(--yellow-dim); border-radius: 8px;
+      padding: 7px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s ease;
     }
     .pill:hover { border-color: var(--yellow); transform: translateY(-1px); }
     .pill.active { background: var(--yellow); color: #071221; border-color: var(--yellow); }
@@ -1357,7 +1861,7 @@ def build_terminal_html(
     .panel { background: var(--panel); border: 1px solid var(--yellow); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
     .panel-bar {
       background: #0c1626; border-bottom: 1px solid var(--border); padding: 10px 14px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
       font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
       color: var(--yellow); font-family: ui-monospace, monospace;
     }
@@ -1366,7 +1870,62 @@ def build_terminal_html(
     .widget-tall { height: 600px; width: 100%; }
     @media (max-width: 980px) { .widget-box, .widget-tall { height: 460px; } }
 
-    /* Barre filtres & tri */
+    /* Comparateur Base 100 */
+    .cmp-controls {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px; background: #091526;
+    }
+    .cmp-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .cmp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cmp-chip {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .cmp-chip.active { background: rgba(250, 204, 21, 0.16); color: var(--yellow); border-color: var(--yellow); }
+    .cmp-chart-wrap { position: relative; height: 460px; padding: 16px; }
+
+    /* Track Record IA */
+    .tr-body { padding: 16px; }
+    .tr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .tr-kpi { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .tr-kpi-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
+    .tr-kpi-val { font-family: ui-monospace, monospace; font-size: 17px; font-weight: 800; color: var(--text); }
+    .tr-kpi-val small { font-size: 12px; color: var(--muted); }
+    .tr-kpi-sub { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--muted); }
+    .tr-status { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 5px; white-space: nowrap; }
+    .tr-status.win { background: #052e16; color: #4ade80; border: 1px solid #166534; }
+    .tr-status.loss { background: #450a0a; color: #f87171; border: 1px solid #991b1b; }
+    .tr-status.pending { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+
+    /* Tableaux Pro (Screener + Track Record) */
+    .table-scroll { overflow-x: auto; }
+    .pro-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .pro-table th {
+      background: #0c1626; color: var(--muted); font-size: 11px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.6px; padding: 10px 10px; text-align: left;
+      border-bottom: 1px solid var(--yellow-dim); white-space: nowrap;
+    }
+    .pro-table th.sortable { cursor: pointer; user-select: none; }
+    .pro-table th.sortable:hover { color: var(--yellow); }
+    .pro-table td { padding: 10px 10px; border-top: 1px solid var(--border); white-space: nowrap; }
+    .pro-table tbody tr:hover { background: rgba(250, 204, 21, 0.05); }
+    .pro-table .num { text-align: right; }
+    .pro-table .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+    .screener-panel { display: none; }
+    .screener-panel.active { display: block; }
+    .mini-tv-btn {
+      background: rgba(250, 204, 21, 0.12); color: var(--yellow); border: 1px solid var(--yellow-dim);
+      border-radius: 5px; padding: 4px 8px; cursor: pointer; font-size: 13px;
+    }
+    .mini-tv-btn:hover { background: var(--yellow); color: #071221; }
+
+    /* Barre filtres, tri & bascule vue */
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .section-title { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--yellow); margin: 0 0 0 2px; }
+    .view-switch { display: inline-flex; background: var(--panel); border: 1px solid var(--yellow-dim); border-radius: 8px; padding: 3px; gap: 4px; }
+    .view-btn { background: transparent; color: var(--muted); border: 0; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .view-btn.active { background: var(--yellow); color: #071221; }
+
     .toolbar {
       background: var(--card); border: 1px solid var(--yellow-dim);
       border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;
@@ -1376,57 +1935,39 @@ def build_terminal_html(
     .flt-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .flt-btn {
       background: var(--panel); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 11px; font-size: 12px; font-weight: 700;
-      cursor: pointer; transition: all 0.15s ease;
+      border-radius: 6px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
     }
     .flt-btn:hover { border-color: var(--yellow); color: var(--text); }
     .flt-btn.active { background: var(--yellow); color: #071221; border-color: var(--yellow); }
-    .search-input, .sort-select {
-      background: var(--panel); color: var(--text); border: 1px solid var(--yellow-dim);
-      border-radius: 6px; padding: 7px 11px; font-size: 12.5px; outline: none;
-    }
+    .search-input, .sort-select { background: var(--panel); color: var(--text); border: 1px solid var(--yellow-dim); border-radius: 6px; padding: 7px 11px; font-size: 12.5px; outline: none; }
     .search-input { min-width: 210px; }
     .search-input:focus, .sort-select:focus { border-color: var(--yellow); }
     .count-lbl { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--muted); }
 
-    .section-title {
-      font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700;
-      letter-spacing: 1.8px; text-transform: uppercase; color: var(--yellow);
-      margin: 0 0 12px 2px;
-    }
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 14px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(410px, 1fr)); gap: 14px; }
+    .cards-grid.hidden-view { display: none; }
     @media (max-width: 500px) { .cards-grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--card); border: 1px solid var(--yellow); border-left: 5px solid var(--yellow);
       border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .card.hidden { display: none; }
+    .card.hidden, .scr-row.hidden { display: none; }
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
     .card-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .card h3 { margin: 0; font-size: 18px; font-weight: 700; }
     .card-sector { font-size: 11px; color: #64748b; margin-top: 2px; font-weight: 600; }
-    .earn-tag {
-      background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7;
-      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; white-space: nowrap;
-    }
-    .card-price {
-      margin-top: 4px; font-size: 12px; font-family: ui-monospace, monospace;
-      color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-    }
+    .earn-tag { background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
+    .card-price { margin-top: 4px; font-size: 12px; font-family: ui-monospace, monospace; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .price-val { color: var(--yellow); font-weight: 700; }
     .pos { color: var(--green); font-weight: 700; }
     .neg { color: var(--red); font-weight: 700; }
     .warn { color: var(--yellow); font-weight: 700; }
+    .muted { color: var(--muted); }
     .sep { color: #475569; }
 
-    .quant-row {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
-    }
-    .q-chip {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 5px;
-      padding: 3px 7px; font-size: 11px; color: var(--muted);
-      font-family: ui-monospace, monospace;
-    }
+    .quant-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .q-chip { background: var(--panel); border: 1px solid var(--border); border-radius: 5px; padding: 3px 7px; font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .q-chip.funda { border-color: #24354d; }
     .q-chip b { color: var(--text); }
     .q-chip b.pos { color: var(--green); }
     .q-chip b.neg { color: var(--red); }
@@ -1459,10 +2000,7 @@ def build_terminal_html(
     .news-list a:hover { text-decoration: underline; }
     .ras-text { margin: 8px 0; font-size: 13px; color: #64748b; font-style: italic; }
     .card-foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
-    .load-chart-btn {
-      background: rgba(250, 204, 21, 0.1); color: var(--yellow); border: 1px solid var(--yellow-dim);
-      border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
-    }
+    .load-chart-btn { background: rgba(250, 204, 21, 0.1); color: var(--yellow); border: 1px solid var(--yellow-dim); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
     .load-chart-btn:hover { background: var(--yellow); color: #071221; border-color: var(--yellow); }
     footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; line-height: 1.6; }
   </style>
@@ -1471,7 +2009,7 @@ def build_terminal_html(
   <div class="ticker-bar">
     <div class="tradingview-widget-container">
       <div class="tradingview-widget-container__widget"></div>
-      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>__TICKER_CONFIG__</script>
+      <script type="text/javascript" src="[https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js](https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js)" async>__TICKER_CONFIG__</script>
     </div>
   </div>
 
@@ -1479,16 +2017,19 @@ def build_terminal_html(
     <header class="hero">
       <div class="hero-tag">NYSE • NASDAQ • EURONEXT &nbsp;|&nbsp; SALLE DES MARCHÉS PRO</div>
       <h1>📈 Le Terminal de Théo</h1>
-      <p class="hero-sub">Cross-Asset, géopolitique, science, indicateurs quantitatifs (RSI / MM50 / MM200) &amp; briefing IA — Mis à jour le __UPDATED__</p>
+      <p class="hero-sub">Cross-Asset, fondamentaux, insiders, comparateur Base 100 &amp; Track Record IA — Mis à jour le __UPDATED__</p>
     </header>
 
     __THERMO_BAR__
+    __SECTOR_BAR__
     __MACRO_BOX__
 
     <div class="tv-tabs">
       <button class="tv-tab active" data-tab="pane-cockpit">📈 Cockpit Actions</button>
       <button class="tv-tab" data-tab="pane-heatmap">🗺️ Heatmap S&amp;P 500</button>
       <button class="tv-tab" data-tab="pane-calendar">📅 Calendrier Économique</button>
+      <button class="tv-tab" data-tab="pane-compare">📊 Comparateur Base 100</button>
+      <button class="tv-tab" data-tab="pane-track">🎯 Track Record IA</button>
     </div>
 
     <div id="pane-cockpit" class="tab-pane active">
@@ -1531,7 +2072,41 @@ def build_terminal_html(
       </div>
     </div>
 
-    <h2 class="section-title">Briefing IA &amp; Indicateurs Quantitatifs</h2>
+    <div id="pane-compare" class="tab-pane">
+      <div class="panel">
+        <div class="panel-bar">
+          <span>📊 Comparateur de performance (Base 100)</span>
+          <span class="sym">Sélectionne jusqu'à 6 valeurs</span>
+        </div>
+        <div class="cmp-controls">
+          <div class="cmp-top">
+            <div class="flt-group" id="cmp-ranges">
+              <button class="flt-btn" data-days="31">1 Mois</button>
+              <button class="flt-btn active" data-days="92">3 Mois</button>
+              <button class="flt-btn" data-days="366">1 An</button>
+            </div>
+            <span class="count-lbl">100 = cours de départ sur la période sélectionnée</span>
+          </div>
+          <div class="cmp-chips" id="cmp-chips"></div>
+        </div>
+        <div class="cmp-chart-wrap">
+          <canvas id="cmp-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div id="pane-track" class="tab-pane">
+      __TRACK_RECORD_PANE__
+    </div>
+
+    <div class="section-head">
+      <h2 class="section-title">Briefing IA, Quantitatif &amp; Fondamentaux</h2>
+      <div class="view-switch">
+        <button class="view-btn active" id="view-cards-btn">🗂️ Vue Cartes</button>
+        <button class="view-btn" id="view-screener-btn">📋 Mode Screener</button>
+      </div>
+    </div>
+
     <div class="toolbar">
       <div class="toolbar-row">
         <div class="flt-group" id="action-filters">
@@ -1548,6 +2123,7 @@ def build_terminal_html(
             <option value="day-asc">Tri : Plus forte baisse 24h</option>
             <option value="rsi-asc">Tri : RSI le plus bas (survente)</option>
             <option value="rsi-desc">Tri : RSI le plus haut (surachat)</option>
+            <option value="upside-desc">Tri : Plus fort potentiel Wall St.</option>
           </select>
           <span class="count-lbl" id="count-lbl"></span>
         </div>
@@ -1557,20 +2133,49 @@ def build_terminal_html(
       </div>
     </div>
 
+    <section class="panel screener-panel" id="screener-panel">
+      <div class="table-scroll">
+        <table class="pro-table" id="screener-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-key="name">Valeur ⇅</th>
+              <th>Secteur</th>
+              <th class="num">Cours</th>
+              <th class="num sortable" data-key="daypct">24h ⇅</th>
+              <th class="num sortable" data-key="monthpct">1M ⇅</th>
+              <th class="num sortable" data-key="alpha">Alpha 1M ⇅</th>
+              <th class="num sortable" data-key="rsi">RSI 14 ⇅</th>
+              <th class="num sortable" data-key="mm50">vs MM50 ⇅</th>
+              <th class="num sortable" data-key="pe">Fwd P/E ⇅</th>
+              <th class="num sortable" data-key="upside">Cible Wall St. ⇅</th>
+              <th>Signal IA</th>
+              <th class="num">Chart</th>
+            </tr>
+          </thead>
+          <tbody id="screener-tbody">__SCREENER_ROWS__</tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="cards-grid" id="cards-grid">
       __CARDS_HTML__
     </section>
 
     <footer>
-      Généré automatiquement par GitHub Actions • TradingView, Google News, Yahoo Finance &amp; Gemini<br />
+      Généré automatiquement par GitHub Actions • TradingView, Chart.js, Google News, Yahoo Finance &amp; Gemini<br />
       Les signaux « Acheter / Attendre / Vendre » sont générés par IA à titre indicatif et ne constituent pas un conseil financier.
     </footer>
   </main>
 
   <script>
     const ASSETS = __ASSETS_JSON__;
+    const COMPARE_DATA = __COMPARE_JSON__;
     let heatmapMounted = false;
     let calendarMounted = false;
+    let compareChart = null;
+    let compareRangeDays = 92;
+    const compareSelected = new Set(["NVIDIA", "AMD", "ASML", "S&P 500"]);
+    const PALETTE = ["#facc15", "#38bdf8", "#4ade80", "#f472b6", "#c084fc", "#fb923c"];
 
     function mountWidget(containerId, scriptUrl, config) {
       const host = document.getElementById(containerId);
@@ -1595,50 +2200,144 @@ def build_terminal_html(
       host.appendChild(wrapper);
     }
 
+    function renderCompareChart() {
+      if (!COMPARE_DATA.length || typeof Chart === "undefined") return;
+      const picked = COMPARE_DATA.filter((s) => compareSelected.has(s.name));
+      const allDatesSet = new Set();
+      let maxDateStr = "";
+      COMPARE_DATA.forEach((s) => {
+        if (s.points.length) {
+          const lastD = s.points[s.points.length - 1].d;
+          if (lastD > maxDateStr) maxDateStr = lastD;
+        }
+      });
+      const maxDate = maxDateStr ? new Date(maxDateStr + "T00:00:00Z") : new Date();
+      const cutoff = new Date(maxDate.getTime() - compareRangeDays * 86400000);
+      const cutoffIso = cutoff.toISOString().slice(0, 10);
+
+      picked.forEach((s) => {
+        s.points.forEach((pt) => {
+          if (pt.d >= cutoffIso) allDatesSet.add(pt.d);
+        });
+      });
+      const labels = Array.from(allDatesSet).sort();
+
+      const datasets = picked.map((s, i) => {
+        const filtered = s.points.filter((pt) => pt.d >= cutoffIso);
+        const byDate = Object.fromEntries(filtered.map((pt) => [pt.d, pt.p]));
+        const base = filtered.length ? filtered[0].p : null;
+        const data = labels.map((d) => (base && byDate[d] !== undefined ? Number(((byDate[d] / base) * 100).toFixed(2)) : null));
+        const color = PALETTE[i % PALETTE.length];
+        return {
+          label: s.name,
+          data,
+          borderColor: color,
+          backgroundColor: color,
+          borderWidth: 2.2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          spanGaps: true,
+          tension: 0.15
+        };
+      });
+
+      const ctx = document.getElementById("cmp-canvas").getContext("2d");
+      if (compareChart) compareChart.destroy();
+      compareChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: labels.map((d) => d.slice(8, 10) + "/" + d.slice(5, 7)),
+          datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { labels: { color: "#e2e8f0", font: { weight: "bold" } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const v = ctx.parsed.y;
+                  if (v === null) return "";
+                  const diff = (v - 100).toFixed(2);
+                  return `${ctx.dataset.label} : ${v.toFixed(2)} (${diff >= 0 ? "+" : ""}${diff}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: "#94a3b8", maxTicksLimit: 10 }, grid: { color: "rgba(148,163,184,0.08)" } },
+            y: {
+              ticks: { color: "#cbd5e1" },
+              grid: { color: (c) => (c.tick && c.tick.value === 100 ? "rgba(250,204,21,0.45)" : "rgba(148,163,184,0.08)") }
+            }
+          }
+        }
+      });
+    }
+
+    function initCompareUI() {
+      const chipsHost = document.getElementById("cmp-chips");
+      if (!chipsHost.children.length) {
+        const availableNames = new Set(COMPARE_DATA.map((s) => s.name));
+        for (const k of Array.from(compareSelected)) {
+          if (!availableNames.has(k)) compareSelected.delete(k);
+        }
+        if (compareSelected.size === 0 && COMPARE_DATA.length) {
+          COMPARE_DATA.slice(0, 3).forEach((s) => compareSelected.add(s.name));
+        }
+
+        COMPARE_DATA.forEach((s) => {
+          const btn = document.createElement("button");
+          btn.className = "cmp-chip" + (compareSelected.has(s.name) ? " active" : "");
+          btn.textContent = s.name;
+          btn.addEventListener("click", () => {
+            if (compareSelected.has(s.name)) {
+              if (compareSelected.size > 1) compareSelected.delete(s.name);
+            } else {
+              if (compareSelected.size >= 6) return;
+              compareSelected.add(s.name);
+            }
+            btn.classList.toggle("active", compareSelected.has(s.name));
+            renderCompareChart();
+          });
+          chipsHost.appendChild(btn);
+        });
+
+        document.querySelectorAll("#cmp-ranges .flt-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            compareRangeDays = parseInt(b.dataset.days, 10);
+            document.querySelectorAll("#cmp-ranges .flt-btn").forEach((x) => x.classList.toggle("active", x === b));
+            renderCompareChart();
+          });
+        });
+      }
+      renderCompareChart();
+    }
+
     function activateTab(tabId) {
       document.querySelectorAll(".tv-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === tabId));
 
       if (tabId === "pane-heatmap" && !heatmapMounted) {
         heatmapMounted = true;
-        mountWidget(
-          "tv-heatmap",
-          "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js",
-          {
-            exchanges: [],
-            dataSource: "SPX500",
-            grouping: "sector",
-            blockSize: "market_cap_basic",
-            blockColor: "change",
-            locale: "fr",
-            symbolUrl: "",
-            colorTheme: "dark",
-            hasTopBar: true,
-            isDataSetEnabled: false,
-            isZoomEnabled: true,
-            hasSymbolTooltip: true,
-            isMonoSize: false,
-            width: "100%",
-            height: "100%"
-          }
-        );
+        mountWidget("tv-heatmap", "[https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js](https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js)", {
+          exchanges: [], dataSource: "SPX500", grouping: "sector", blockSize: "market_cap_basic",
+          blockColor: "change", locale: "fr", symbolUrl: "", colorTheme: "dark", hasTopBar: true,
+          isDataSetEnabled: false, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false,
+          width: "100%", height: "100%"
+        });
       }
-
       if (tabId === "pane-calendar" && !calendarMounted) {
         calendarMounted = true;
-        mountWidget(
-          "tv-calendar",
-          "https://s3.tradingview.com/external-embedding/embed-widget-events.js",
-          {
-            colorTheme: "dark",
-            isTransparent: true,
-            width: "100%",
-            height: "100%",
-            locale: "fr",
-            importanceFilter: "0,1",
-            countryFilter: "us,eu,fr,de,cn,jp"
-          }
-        );
+        mountWidget("tv-calendar", "[https://s3.tradingview.com/external-embedding/embed-widget-events.js](https://s3.tradingview.com/external-embedding/embed-widget-events.js)", {
+          colorTheme: "dark", isTransparent: true, width: "100%", height: "100%",
+          locale: "fr", importanceFilter: "0,1", countryFilter: "us,eu,fr,de,cn,jp"
+        });
+      }
+      if (tabId === "pane-compare") {
+        initCompareUI();
       }
     }
 
@@ -1650,47 +2349,18 @@ def build_terminal_html(
       activateTab("pane-cockpit");
       document.getElementById("active-chart-label").textContent = label + " (" + tvSymbol + ")";
       document.getElementById("active-ta-label").textContent = tvSymbol;
+      document.querySelectorAll(".pill").forEach((btn) => btn.classList.toggle("active", btn.dataset.tv === tvSymbol));
 
-      document.querySelectorAll(".pill").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tv === tvSymbol);
+      mountWidget("tv-chart", "[https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js](https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js)", {
+        autosize: true, symbol: tvSymbol, interval: "D", timezone: "Europe/Paris", theme: "dark",
+        style: "1", locale: "fr", backgroundColor: "rgba(7, 17, 31, 1)", gridColor: "rgba(250, 204, 21, 0.08)",
+        allow_symbol_change: true, calendar: false, hide_top_toolbar: false, hide_side_toolbar: false,
+        support_host: "[https://www.tradingview.com](https://www.tradingview.com)"
       });
-
-      mountWidget(
-        "tv-chart",
-        "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
-        {
-          autosize: true,
-          symbol: tvSymbol,
-          interval: "D",
-          timezone: "Europe/Paris",
-          theme: "dark",
-          style: "1",
-          locale: "fr",
-          backgroundColor: "rgba(7, 17, 31, 1)",
-          gridColor: "rgba(250, 204, 21, 0.08)",
-          allow_symbol_change: true,
-          calendar: false,
-          hide_top_toolbar: false,
-          hide_side_toolbar: false,
-          support_host: "https://www.tradingview.com"
-        }
-      );
-
-      mountWidget(
-        "tv-ta",
-        "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js",
-        {
-          interval: "1D",
-          width: "100%",
-          isTransparent: true,
-          height: "100%",
-          symbol: tvSymbol,
-          showIntervalTabs: true,
-          displayMode: "single",
-          locale: "fr",
-          colorTheme: "dark"
-        }
-      );
+      mountWidget("tv-ta", "[https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js](https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js)", {
+        interval: "1D", width: "100%", isTransparent: true, height: "100%", symbol: tvSymbol,
+        showIntervalTabs: true, displayMode: "single", locale: "fr", colorTheme: "dark"
+      });
     }
 
     const switcher = document.getElementById("switcher");
@@ -1709,7 +2379,7 @@ def build_terminal_html(
       switcher.appendChild(btn);
     });
 
-    document.querySelectorAll(".load-chart-btn").forEach((btn) => {
+    document.querySelectorAll(".load-chart-btn, .mini-tv-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectSymbol(btn.dataset.tv, btn.dataset.name);
         document.getElementById("pane-cockpit").scrollIntoView({ behavior: "smooth" });
@@ -1724,39 +2394,94 @@ def build_terminal_html(
       selectSymbol(initial.tv, initial.name);
     }
 
-    // Filtres, recherche et tri instantanés
+    // Bascule Vue Cartes / Mode Screener
+    const cardsGrid = document.getElementById("cards-grid");
+    const screenerPanel = document.getElementById("screener-panel");
+    const viewCardsBtn = document.getElementById("view-cards-btn");
+    const viewScreenerBtn = document.getElementById("view-screener-btn");
+
+    viewCardsBtn.addEventListener("click", () => {
+      viewCardsBtn.classList.add("active");
+      viewScreenerBtn.classList.remove("active");
+      cardsGrid.classList.remove("hidden-view");
+      screenerPanel.classList.remove("active");
+    });
+    viewScreenerBtn.addEventListener("click", () => {
+      viewScreenerBtn.classList.add("active");
+      viewCardsBtn.classList.remove("active");
+      cardsGrid.classList.add("hidden-view");
+      screenerPanel.classList.add("active");
+    });
+
+    // Filtres, recherche et tri synchronisés (Cartes + Screener)
     let activeAction = "all";
     let activeSector = "all";
-    const grid = document.getElementById("cards-grid");
+    const screenerTbody = document.getElementById("screener-tbody");
     const searchInput = document.getElementById("search-input");
     const sortSelect = document.getElementById("sort-select");
     const countLbl = document.getElementById("count-lbl");
 
     function applyFiltersAndSort() {
       const q = searchInput.value.trim().toLowerCase();
-      const cards = Array.from(grid.querySelectorAll(".card"));
       const mode = sortSelect.value;
+      const cards = Array.from(cardsGrid.querySelectorAll(".card"));
+      const rows = Array.from(screenerTbody.querySelectorAll(".scr-row"));
 
-      cards.sort((a, b) => {
+      const cmp = (a, b) => {
         if (mode === "day-desc") return parseFloat(b.dataset.daypct) - parseFloat(a.dataset.daypct);
         if (mode === "day-asc") return parseFloat(a.dataset.daypct) - parseFloat(b.dataset.daypct);
         if (mode === "rsi-asc") return parseFloat(a.dataset.rsi) - parseFloat(b.dataset.rsi);
         if (mode === "rsi-desc") return parseFloat(b.dataset.rsi) - parseFloat(a.dataset.rsi);
+        if (mode === "upside-desc") return parseFloat(b.dataset.upside) - parseFloat(a.dataset.upside);
         return parseInt(a.dataset.index, 10) - parseInt(b.dataset.index, 10);
-      });
+      };
+
+      cards.sort(cmp);
+      rows.sort(cmp);
 
       let visible = 0;
       cards.forEach((card) => {
-        const matchAction = activeAction === "all" || card.dataset.action === activeAction;
-        const matchSector = activeSector === "all" || card.dataset.sector === activeSector;
-        const matchQuery = !q || card.dataset.name.includes(q);
-        const show = matchAction && matchSector && matchQuery;
+        const show =
+          (activeAction === "all" || card.dataset.action === activeAction) &&
+          (activeSector === "all" || card.dataset.sector === activeSector) &&
+          (!q || card.dataset.name.includes(q));
         card.classList.toggle("hidden", !show);
         if (show) visible++;
-        grid.appendChild(card);
+        cardsGrid.appendChild(card);
       });
+
+      rows.forEach((row) => {
+        const show =
+          (activeAction === "all" || row.dataset.action === activeAction) &&
+          (activeSector === "all" || row.dataset.sector === activeSector) &&
+          (!q || row.dataset.name.includes(q));
+        row.classList.toggle("hidden", !show);
+        screenerTbody.appendChild(row);
+      });
+
       countLbl.textContent = `${visible} / ${cards.length} valeurs`;
     }
+
+    // Tri par clic sur les colonnes du Screener
+    let scrSortKey = "";
+    let scrSortAsc = false;
+    document.querySelectorAll("#screener-table th.sortable").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.key;
+        scrSortAsc = (scrSortKey === key) ? !scrSortAsc : (key === "name" || key === "pe" || key === "rsi");
+        scrSortKey = key;
+        const rows = Array.from(screenerTbody.querySelectorAll(".scr-row"));
+        rows.sort((a, b) => {
+          if (key === "name") {
+            return scrSortAsc ? a.dataset.name.localeCompare(b.dataset.name) : b.dataset.name.localeCompare(a.dataset.name);
+          }
+          const va = parseFloat(a.dataset[key]);
+          const vb = parseFloat(b.dataset[key]);
+          return scrSortAsc ? va - vb : vb - va;
+        });
+        rows.forEach((r) => screenerTbody.appendChild(r));
+      });
+    });
 
     document.querySelectorAll("#action-filters .flt-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1787,10 +2512,14 @@ def build_terminal_html(
         .replace("__TICKER_CONFIG__", ticker_config)
         .replace("__UPDATED__", html.escape(updated_str))
         .replace("__THERMO_BAR__", thermo_bar_html)
+        .replace("__SECTOR_BAR__", sector_bar_html)
         .replace("__MACRO_BOX__", macro_box_html)
+        .replace("__TRACK_RECORD_PANE__", track_record_pane_html)
         .replace("__SECTOR_BTNS__", sector_btns)
+        .replace("__SCREENER_ROWS__", screener_rows_html)
         .replace("__CARDS_HTML__", cards_html)
         .replace("__ASSETS_JSON__", assets_json)
+        .replace("__COMPARE_JSON__", compare_json)
     )
 
 
@@ -1803,7 +2532,7 @@ def send_email(html_content: str, date_str: str):
     }).encode("utf-8")
 
     req = urllib.request.Request(
-        "https://api.brevo.com/v3/smtp/email",
+        "[https://api.brevo.com/v3/smtp/email](https://api.brevo.com/v3/smtp/email)",
         data=payload,
         headers={
             "accept": "application/json",
@@ -1822,7 +2551,7 @@ if __name__ == "__main__":
     iso_date = now.strftime("%Y-%m-%d")
     updated_str = now.strftime("%d/%m/%Y à %Hh%M")
 
-    print("Récupération du thermomètre macro, des actualités (macro/géopo/science) et des données quantitatives...")
+    print("Récupération Cross-Asset, actualités (macro/géopo/science), quantitatif & fondamentaux...")
     thermometer = fetch_macro_thermometer()
     macro_news = fetch_macro_news()
     news_by_company = {
@@ -1833,27 +2562,43 @@ if __name__ == "__main__":
         company: fetch_stock_data(cfg.get("yf", ""), now.date())
         for company, cfg in WATCHLIST.items()
     }
+    enrich_relative_strength(market_data)
+    sector_pulse = compute_sector_pulse(market_data)
 
-    print("Synthèse quantitative, macro, géopolitique et scientifique par l'IA...")
+    print("Synthèse quantitative, fondamentale, macro, géopolitique et scientifique par l'IA...")
     ai_result = summarize_all(news_by_company, market_data, macro_news, thermometer)
     market_overview = ai_result["market_overview"]
     macro_highlights = ai_result["macro_highlights"]
     structured_news = ai_result["watchlist"]
 
-    print("Archivage des signaux IA pour le Track Record...")
-    record_ai_signals(structured_news, market_data, iso_date)
+    print("Archivage et évaluation du Track Record IA...")
+    history = record_ai_signals(structured_news, market_data, iso_date)
+    track_record = evaluate_live_track_record(history, market_data, now.date())
 
     print("Génération du Terminal Web Pro (sans données privées)...")
     os.makedirs("site", exist_ok=True)
     terminal_html = build_terminal_html(
-        structured_news, market_overview, macro_highlights, thermometer, market_data, updated_str
+        structured_news,
+        market_overview,
+        macro_highlights,
+        thermometer,
+        sector_pulse,
+        track_record,
+        market_data,
+        updated_str,
     )
     with open("site/index.html", "w", encoding="utf-8") as f:
         f.write(terminal_html)
 
     print("Génération et envoi de l'e-mail privé...")
     newsletter_html = build_newsletter_html(
-        structured_news, market_overview, macro_highlights, thermometer, market_data, date_str
+        structured_news,
+        market_overview,
+        macro_highlights,
+        thermometer,
+        sector_pulse,
+        market_data,
+        date_str,
     )
     send_email(newsletter_html, date_str)
     print("Terminé avec succès !")
