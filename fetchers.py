@@ -45,19 +45,23 @@ def fetch_recent_news(company: str, cfg: dict, hours: int = 24) -> list[dict]:
         return _parse_rss_feed(url, cutoff, limit=8)
 
     feeds_to_fetch = []
+    is_crypto = "crypto" in str(cfg.get("sector", "")).lower() or str(cfg.get("yf", "")).upper().endswith("-USD")
+    fr_kw = "(crypto OR cours OR blockchain OR ETF OR analyse OR marché)" if is_crypto else "(bourse OR action OR investissement OR résultats OR contrat OR analyse)"
+    en_kw = "(crypto OR price OR ETF OR blockchain OR market OR regulation)" if is_crypto else "(stock OR shares OR earnings OR contract OR guidance OR analyst)"
+
+    feeds_to_fetch = []
     if lang in ("fr", "both"):
-        q_fr = quote(f'"{company}" (bourse OR action OR investissement OR résultats OR contrat OR analyse)')
+        q_fr = quote(f'"{company}" {fr_kw}')
         feeds_to_fetch.append((
-            f"https://news.google.com/rss/search?q={q_fr}&hl=fr&gl=FR&ceid=FR:fr",
+            f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_fr}&hl=fr&gl=FR&ceid=FR:fr",
             5 if lang == "both" else 8,
         ))
     if lang in ("en", "both"):
-        q_en = quote(f'"{company}" (stock OR shares OR earnings OR contract OR guidance OR analyst)')
+        q_en = quote(f'"{company}" {en_kw}')
         feeds_to_fetch.append((
-            f"https://news.google.com/rss/search?q={q_en}&hl=en-US&gl=US&ceid=US:en",
+            f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_en}&hl=en-US&gl=US&ceid=US:en",
             5 if lang == "both" else 8,
         ))
-
     seen = set()
     articles = []
     for url, lim in feeds_to_fetch:
