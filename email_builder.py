@@ -297,7 +297,7 @@ def build_morning_email_html(
         terminal_cta = f"""
         <div style="margin-top: 16px;">
           <a href="{safe_url}" style="display: inline-block; background-color: #facc15; color: #071221; text-decoration: none; font-weight: 800; font-size: 13px; padding: 10px 16px; border-radius: 8px; letter-spacing: 0.2px;">
-            🖥️ Ouvrir le Terminal Pro (Corrélations, Radar X &amp; Track Record) →
+            🖥️ Ouvrir le Terminal  (Corrélations, Radar X &amp; Track Record) →
           </a>
         </div>
         """
