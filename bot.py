@@ -2003,9 +2003,44 @@ def build_terminal_html(
     .load-chart-btn { background: rgba(250, 204, 21, 0.1); color: var(--yellow); border: 1px solid var(--yellow-dim); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
     .load-chart-btn:hover { background: var(--yellow); color: #071221; border-color: var(--yellow); }
     footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; line-height: 1.6; }
+  </style>#bg-curves {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .ticker-bar, .container { position: relative; z-index: 1; }
+    .card, .thermo-card, .sector-pulse, .toolbar {
+      background-color: rgba(12, 22, 38, 0.88);
+      backdrop-filter: blur(3px);
+    }
+    .bg-toggle-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      background: rgba(12, 22, 38, 0.88);
+      color: var(--yellow);
+      border: 1px solid var(--yellow-dim);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.15s ease;
+    }
+    .bg-toggle-btn:hover { border-color: var(--yellow); transform: translateY(-1px); }
+ .bg-toggle-btn.off { color: var(--muted); border-color: var(--border); }
   </style>
 </head>
 <body>
+  <canvas id="bg-curves" aria-hidden="true"></canvas>
+  <button id="bg-toggle" class="bg-toggle-btn" title="Activer ou couper les courbes en arrière-plan">✨ Courbes : ON</button>
   <div class="ticker-bar">
     <div class="tradingview-widget-container">
       <div class="tradingview-widget-container__widget"></div>
@@ -2502,6 +2537,189 @@ def build_terminal_html(
     searchInput.addEventListener("input", applyFiltersAndSort);
     sortSelect.addEventListener("change", applyFiltersAndSort);
     applyFiltersAndSort();
+    (() => {
+      const canvas = document.getElementById("bg-curves");
+      const toggleBtn = document.getElementById("bg-toggle");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      let w = 0, h = 0, rafId = null;
+      let enabled = localStorage.getItem("theo_bg_curves") !== "off";
+
+      const curves = [
+        {
+          stroke: "rgba(250, 204, 21, 0.24)",
+          fillTop: "rgba(250, 204, 21, 0.075)",
+          glow: "rgba(250, 204, 21, 0.55)",
+          dash: "rgba(250, 204, 21, 0.085)",
+          baseY: 0.44,
+          amp: 0.125,
+          speed: 0.20,
+          freq1: 0.0028,
+          freq2: 0.0067,
+          freq3: 0.0135,
+          phase: 0.4,
+          lineWidth: 1.5
+        },
+        {
+          stroke: "rgba(74, 222, 128, 0.19)",
+          fillTop: "rgba(74, 222, 128, 0.055)",
+          glow: "rgba(74, 222, 128, 0.45)",
+          dash: "rgba(74, 222, 128, 0.065)",
+          baseY: 0.63,
+          amp: 0.105,
+          speed: 0.14,
+          freq1: 0.0024,
+          freq2: 0.0059,
+          freq3: 0.0112,
+          phase: 2.3,
+          lineWidth: 1.35
+        },
+        {
+          stroke: "rgba(56, 189, 248, 0.13)",
+          fillTop: "rgba(56, 189, 248, 0.038)",
+          glow: "rgba(56, 189, 248, 0.35)",
+          dash: null,
+          baseY: 0.28,
+          amp: 0.075,
+          speed: 0.10,
+          freq1: 0.0033,
+          freq2: 0.0074,
+          freq3: 0.0150,
+          phase: 4.5,
+          lineWidth: 1.1
+        }
+      ];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function curveY(c, x, t) {
+        const s = x + t * c.speed * 180;
+        const wave =
+          Math.sin(s * c.freq1 + c.phase) * 0.52 +
+          Math.sin(s * c.freq2 - c.phase * 1.3) * 0.30 +
+          Math.sin(s * c.freq3 + c.phase * 0.7) * 0.18;
+        const slope = ((x / Math.max(w, 1)) - 0.5) * -0.14;
+        return h * (c.baseY + slope) - wave * h * c.amp;
+      }
+
+      function drawFrame(now) {
+        ctx.clearRect(0, 0, w, h);
+        const t = now * 0.001;
+        const step = Math.max(10, Math.floor(w / 130));
+
+        curves.forEach((c) => {
+          if (c.dash) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([5, 7]);
+            ctx.strokeStyle = c.dash;
+            ctx.lineWidth = 1;
+            const refY = Math.round(h * c.baseY) + 0.5;
+            ctx.moveTo(0, refY);
+            ctx.lineTo(w, refY);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          const pts = [];
+          for (let x = 0; x <= w + step; x += step) {
+            pts.push({ x, y: curveY(c, x, t) });
+          }
+
+          ctx.beginPath();
+          pts.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+
+          ctx.save();
+          ctx.strokeStyle = c.stroke;
+          ctx.lineWidth = c.lineWidth;
+          ctx.shadowColor = c.glow;
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.lineTo(w + step, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          const grad = ctx.createLinearGradient(0, h * (c.baseY - c.amp - 0.1), 0, h);
+          grad.addColorStop(0, c.fillTop);
+          grad.addColorStop(1, "rgba(7, 18, 33, 0)");
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          if (c.dash) {
+            for (let i = 2; i < pts.length - 2; i++) {
+              const p = pts[i];
+              if (p.y < pts[i - 1].y && p.y <= pts[i + 1].y && p.y < pts[i - 2].y && p.y <= pts[i + 2].y) {
+                const edgeFade = Math.min(p.x / 100, (w - p.x) / 100, 1);
+                if (edgeFade <= 0.1) continue;
+                ctx.save();
+                ctx.globalAlpha = edgeFade;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+                ctx.fillStyle = c.glow;
+                ctx.shadowColor = c.glow;
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.restore();
+              }
+            }
+          }
+        });
+
+        if (enabled) {
+          rafId = requestAnimationFrame(drawFrame);
+        }
+      }
+
+      function updateState() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        canvas.style.opacity = enabled ? "1" : "0";
+        if (toggleBtn) {
+          toggleBtn.textContent = enabled ? "✨ Courbes : ON" : "✨ Courbes : OFF";
+          toggleBtn.classList.toggle("off", !enabled);
+        }
+        if (enabled) {
+          rafId = requestAnimationFrame(drawFrame);
+        } else {
+          ctx.clearRect(0, 0, w, h);
+        }
+      }
+
+      window.addEventListener("resize", resize);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!document.hidden && enabled && !rafId) {
+          rafId = requestAnimationFrame(drawFrame);
+        }
+      });
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          enabled = !enabled;
+          localStorage.setItem("theo_bg_curves", enabled ? "on" : "off");
+          updateState();
+        });
+      }
+
+      resize();
+      updateState();
+    })();
   </script>
 </body>
 </html>
