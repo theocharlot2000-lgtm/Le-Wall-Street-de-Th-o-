@@ -51,12 +51,8 @@ def save_cache(
 def _has_valid_market_entry(entry: dict) -> bool:
     if not isinstance(entry, dict) or not entry:
         return False
-    for k in ("price", "last_price", "current_price", "close", "last"):
-        v = entry.get(k)
-        if isinstance(v, (int, float)) and not math.isnan(v) and v > 0:
-            return True
-    nums = [v for v in entry.values() if isinstance(v, (int, float)) and not math.isnan(v)]
-    return len(nums) >= 2
+    val = entry.get("last_price")
+    return isinstance(val, (int, float)) and not math.isnan(val) and val > 0
 
 
 def merge_market_data(current: dict, cache: dict) -> tuple[dict, int]:
@@ -80,11 +76,7 @@ def merge_market_data(current: dict, cache: dict) -> tuple[dict, int]:
 
 
 def _thermo_valid(item: dict) -> bool:
-    for k in ("value", "price", "val", "display"):
-        v = item.get(k)
-        if v not in (None, "", "—", "-", "N/A"):
-            return True
-    return False
+    return bool(isinstance(item, dict) and item.get("value_str") not in (None, "", "—", "-"))
 
 
 def merge_thermometer(current: list[dict], cache: dict) -> tuple[list[dict], int]:
@@ -92,24 +84,17 @@ def merge_thermometer(current: list[dict], cache: dict) -> tuple[list[dict], int
     if not isinstance(cached_list, list):
         return current, 0
 
-    cached_map = {
-        str(x.get("label") or x.get("name") or x.get("symbol") or ""): x
-        for x in cached_list
-        if isinstance(x, dict)
-    }
-    merged = []
+    cur_map = {str(x.get("label", "")): x for x in current if _thermo_valid(x)}
+    merged = list(cur_map.values())
     recovered = 0
-    for item in current:
-        key = str(item.get("label") or item.get("name") or item.get("symbol") or "")
-        if _thermo_valid(item):
-            merged.append(item)
-        elif key in cached_map and _thermo_valid(cached_map[key]):
-            fallback = dict(cached_map[key])
+
+    for old in cached_list:
+        lbl = str(old.get("label", ""))
+        if lbl and lbl not in cur_map and _thermo_valid(old):
+            fallback = dict(old)
             fallback["_from_cache"] = True
             merged.append(fallback)
             recovered += 1
-        else:
-            merged.append(item)
     return merged, recovered
 
 
