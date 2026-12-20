@@ -97,34 +97,10 @@
   },
   {
     "date": "2026-12-20",
-    "company": "SK Hynix",
-    "ticker": "000660.KS",
-    "action": "vendre",
-    "price": 1225000.0,
-    "currency": " KRW"
-  },
-  {
-    "date": "2026-12-20",
-    "company": "BYD",
-    "ticker": "1211.HK",
-    "action": "acheter",
-    "price": 54.95,
-    "currency": " HKD"
-  },
-  {
-    "date": "2026-12-20",
     "company": "Exail Technologies",
     "ticker": "EXA.PA",
     "action": "acheter",
     "price": 128.5,
     "currency": " €"
-  },
-  {
-    "date": "2026-12-20",
-    "company": "Samsung Electronics",
-    "ticker": "005930.KS",
-    "action": "vendre",
-    "price": 178100.0,
-    "currency": " KRW"
   }
 ]
