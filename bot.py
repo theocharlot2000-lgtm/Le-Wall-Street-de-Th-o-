@@ -1748,7 +1748,7 @@ def build_terminal_html(
       --green: #4ade80;
       --red: #f87171;
     }
-    * { box-sizing: border-box; }
+ * { box-sizing: border-box; }
     body {
       margin: 0;
       color: var(--text);
@@ -2355,7 +2355,7 @@ def build_terminal_html(
         autosize: true, symbol: tvSymbol, interval: "D", timezone: "Europe/Paris", theme: "dark",
         style: "1", locale: "fr", backgroundColor: "rgba(7, 17, 31, 1)", gridColor: "rgba(250, 204, 21, 0.08)",
         allow_symbol_change: true, calendar: false, hide_top_toolbar: false, hide_side_toolbar: false,
-        support_host: "https://www.tradingview.com](https://www.tradingview.com"
+        support_host: "https://www.tradingview.com"
       });
       mountWidget("tv-ta", "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js", {
         interval: "1D", width: "100%", isTransparent: true, height: "100%", symbol: tvSymbol,
@@ -2532,7 +2532,7 @@ def send_email(html_content: str, date_str: str):
     }).encode("utf-8")
 
     req = urllib.request.Request(
-        "https://api.brevo.com/v3/smtp/email](https://api.brevo.com/v3/smtp/email",
+        "https://api.brevo.com/v3/smtp/email",
         data=payload,
         headers={
             "accept": "application/json",
