@@ -1734,7 +1734,7 @@ def build_terminal_html(
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Le Terminal de Théo — Wall Street Pro</title>
-  <script src="[https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js](https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js)"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #071221;
@@ -2009,7 +2009,7 @@ def build_terminal_html(
   <div class="ticker-bar">
     <div class="tradingview-widget-container">
       <div class="tradingview-widget-container__widget"></div>
-      <script type="text/javascript" src="[https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js](https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js)" async>__TICKER_CONFIG__</script>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>__TICKER_CONFIG__</script>
     </div>
   </div>
 
@@ -2322,7 +2322,7 @@ def build_terminal_html(
 
       if (tabId === "pane-heatmap" && !heatmapMounted) {
         heatmapMounted = true;
-        mountWidget("tv-heatmap", "[https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js](https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js)", {
+        mountWidget("tv-heatmap", "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js", {
           exchanges: [], dataSource: "SPX500", grouping: "sector", blockSize: "market_cap_basic",
           blockColor: "change", locale: "fr", symbolUrl: "", colorTheme: "dark", hasTopBar: true,
           isDataSetEnabled: false, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false,
@@ -2331,7 +2331,7 @@ def build_terminal_html(
       }
       if (tabId === "pane-calendar" && !calendarMounted) {
         calendarMounted = true;
-        mountWidget("tv-calendar", "[https://s3.tradingview.com/external-embedding/embed-widget-events.js](https://s3.tradingview.com/external-embedding/embed-widget-events.js)", {
+        mountWidget("tv-calendar", "https://s3.tradingview.com/external-embedding/embed-widget-events.js", {
           colorTheme: "dark", isTransparent: true, width: "100%", height: "100%",
           locale: "fr", importanceFilter: "0,1", countryFilter: "us,eu,fr,de,cn,jp"
         });
@@ -2351,13 +2351,13 @@ def build_terminal_html(
       document.getElementById("active-ta-label").textContent = tvSymbol;
       document.querySelectorAll(".pill").forEach((btn) => btn.classList.toggle("active", btn.dataset.tv === tvSymbol));
 
-      mountWidget("tv-chart", "[https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js](https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js)", {
+      mountWidget("tv-chart", "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js", {
         autosize: true, symbol: tvSymbol, interval: "D", timezone: "Europe/Paris", theme: "dark",
         style: "1", locale: "fr", backgroundColor: "rgba(7, 17, 31, 1)", gridColor: "rgba(250, 204, 21, 0.08)",
         allow_symbol_change: true, calendar: false, hide_top_toolbar: false, hide_side_toolbar: false,
-        support_host: "[https://www.tradingview.com](https://www.tradingview.com)"
+        support_host: "https://www.tradingview.com](https://www.tradingview.com"
       });
-      mountWidget("tv-ta", "[https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js](https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js)", {
+      mountWidget("tv-ta", "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js", {
         interval: "1D", width: "100%", isTransparent: true, height: "100%", symbol: tvSymbol,
         showIntervalTabs: true, displayMode: "single", locale: "fr", colorTheme: "dark"
       });
@@ -2532,7 +2532,7 @@ def send_email(html_content: str, date_str: str):
     }).encode("utf-8")
 
     req = urllib.request.Request(
-        "[https://api.brevo.com/v3/smtp/email](https://api.brevo.com/v3/smtp/email)",
+        "https://api.brevo.com/v3/smtp/email](https://api.brevo.com/v3/smtp/email",
         data=payload,
         headers={
             "accept": "application/json",
