@@ -89,19 +89,19 @@
   },
   {
     "date": "2026-12-20",
-    "company": "Thales",
-    "ticker": "HO.PA",
-    "action": "acheter",
-    "price": 268.7,
-    "currency": " €"
-  },
-  {
-    "date": "2026-12-20",
     "company": "SK Hynix",
     "ticker": "000660.KS",
     "action": "vendre",
     "price": 1225000.0,
     "currency": " KRW"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "BYD",
+    "ticker": "1211.HK",
+    "action": "vendre",
+    "price": 54.95,
+    "currency": " HKD"
   },
   {
     "date": "2026-12-20",
