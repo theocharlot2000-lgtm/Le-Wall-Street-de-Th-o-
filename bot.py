@@ -2003,7 +2003,7 @@ def build_terminal_html(
     .load-chart-btn { background: rgba(250, 204, 21, 0.1); color: var(--yellow); border: 1px solid var(--yellow-dim); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
     .load-chart-btn:hover { background: var(--yellow); color: #071221; border-color: var(--yellow); }
     footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; line-height: 1.6; }
-  </style>#bg-curves {
+  #bg-curves {
       position: fixed;
       inset: 0;
       width: 100%;
