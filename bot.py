@@ -13,6 +13,14 @@ from cache_manager import (
     merge_thermometer,
     merge_radar_x,
 )
+from analytics import (
+    compute_market_regime,
+    compute_correlation_matrix,
+    detect_conditional_alerts,
+    build_regime_banner_html,
+    build_correlation_pane_html,
+)
+from email_builder import build_morning_email_html, send_brevo_email
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -1505,6 +1513,8 @@ def build_terminal_html(
     sector_pulse: list[dict],
     track_record: dict,
     radar_x: list[dict],
+    regime: dict,
+    corr_data: dict,
     market_data: dict,
     updated_str: str,
 ) -> str:
@@ -1860,6 +1870,8 @@ def build_terminal_html(
 
     track_record_pane_html = build_track_record_pane_html(track_record)
     radar_x_pane_html = build_radar_x_pane_html(radar_x)
+    regime_bar_html = build_regime_banner_html(regime)
+    corr_pane_html = build_correlation_pane_html(corr_data)
 
     template = """<!DOCTYPE html>
 <html lang="fr">
@@ -2197,6 +2209,46 @@ def build_terminal_html(
     .radar-effect { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55; }
     .radar-effect a { color: var(--yellow); text-decoration: none; font-weight: 600; margin-left: 4px; white-space: nowrap; }
     .radar-effect a:hover { text-decoration: underline; }
+    .regime-box {
+      background: var(--card); border: 1px solid var(--yellow-dim); border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 12px; display: grid;
+      grid-template-columns: minmax(190px, 1.1fr) minmax(200px, 1.4fr) auto;
+      align-items: center; gap: 16px;
+    }
+    @media (max-width: 960px) { .regime-box { grid-template-columns: 1fr; gap: 10px; } }
+    .regime-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .regime-kicker { font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    .regime-mode { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 800; padding: 2px 7px; border: 1px solid; border-radius: 4px; }
+    .regime-score-row { display: flex; align-items: baseline; gap: 10px; }
+    .regime-score { font-family: ui-monospace, monospace; font-size: 24px; font-weight: 900; line-height: 1; }
+    .regime-score small { font-size: 12px; color: var(--muted); }
+    .regime-label { font-size: 14px; font-weight: 700; color: var(--text); }
+    .regime-track {
+      position: relative; height: 10px; border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f97316 30%, #facc15 52%, #4ade80 78%, #38bdf8 100%);
+    }
+    .regime-pin {
+      position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%;
+      background: #f8fafc; border: 3px solid #071221; box-shadow: 0 0 0 2px var(--yellow);
+      transform: translate(-50%, -50%);
+    }
+    .regime-scale { display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 10px; color: var(--muted); margin-top: 5px; }
+    .regime-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .r-stat { background: var(--panel); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; display: flex; flex-direction: column; min-width: 72px; }
+    .r-stat span { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .r-stat b { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text); margin-top: 2px; }
+
+    .corr-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .corr-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .corr-sub-lbl { display: block; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .corr-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .corr-pill { font-size: 12px; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border); font-family: ui-monospace, monospace; }
+    .corr-hot { background: rgba(127, 29, 29, 0.45); color: #fecaca; border-color: #991b1b; }
+    .corr-cool { background: rgba(8, 51, 68, 0.55); color: #a5f3fc; border-color: #0e7490; }
+    .corr-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--muted); }
+    .corr-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: middle; margin-right: 5px; border: 1px solid var(--border); }
+    .corr-table th, .corr-table td { text-align: center; padding: 7px 6px; font-size: 11.5px; }
+    .corr-table th:first-child, .corr-table td.corr-row-lbl { text-align: left; font-weight: 700; color: var(--text); background: #091526; position: sticky; left: 0; z-index: 2; }
  @media (max-width: 768px) {
       body { overflow-x: hidden; }
       .container { padding: 12px 10px 72px; }
@@ -2321,6 +2373,7 @@ def build_terminal_html(
     </header>
 
     __THERMO_BAR__
+    __REGIME_BAR__
     __SECTOR_BAR__
     __MACRO_BOX__
 
@@ -2331,8 +2384,13 @@ def build_terminal_html(
       <button class="tv-tab" data-tab="pane-compare">📊 Comparateur Base 100</button>
       <button class="tv-tab" data-tab="pane-track">🎯 Track Record IA</button>
       <button class="tv-tab" data-tab="pane-radar">𝕏 Radar Influence</button>
+      <button class="tv-tab" data-tab="pane-corr">🧬 Corrélations</button>
     </div>
-
+    
+    <div id="pane-corr" class="tab-pane">
+      __CORR_PANE__
+    </div>
+    
     <div id="pane-cockpit" class="tab-pane active">
       <div id="switcher" class="switcher"></div>
       <section class="cockpit" id="cockpit">
@@ -3003,6 +3061,8 @@ def build_terminal_html(
         .replace("__MACRO_BOX__", macro_box_html)
         .replace("__TRACK_RECORD_PANE__", track_record_pane_html)
         .replace("__RADAR_X_PANE__", radar_x_pane_html)
+        .replace("__REGIME_BAR__", regime_bar_html)
+        .replace("__CORR_PANE__", corr_pane_html)
         .replace("__SECTOR_BTNS__", sector_btns)
         .replace("__SCREENER_ROWS__", screener_rows_html)
         .replace("__CARDS_HTML__", cards_html)
@@ -3068,11 +3128,17 @@ if __name__ == "__main__":
     save_cache(thermometer, market_data, radar_x, updated_str)
     structured_news = ai_result["watchlist"]
 
+    print("Calcul du régime de marché, matrice de corrélation et alertes...")
+    regime = compute_market_regime(thermometer, market_data)
+    corr_data = compute_correlation_matrix(market_data)
+    alerts = detect_conditional_alerts(thermometer, market_data, radar_x, WATCHLIST)
+    print(f"Régime : {regime['score']}/100 ({regime['label']}) | Alertes détectées : {len(alerts)}")
+
     print("Archivage et évaluation du Track Record IA...")
     history = record_ai_signals(structured_news, market_data, iso_date)
     track_record = evaluate_live_track_record(history, market_data, now.date())
 
-    print("Génération du Terminal Web Pro (sans données privées)...")
+    print("Génération du Terminal Web (sans données privées)...")
     os.makedirs("site", exist_ok=True)
     generate_pwa_assets("site")
     terminal_html = build_terminal_html(
@@ -3083,6 +3149,8 @@ if __name__ == "__main__":
         sector_pulse,
         track_record,
         radar_x,
+        regime,
+        corr_data,
         market_data,
         updated_str,
     )
@@ -3090,7 +3158,7 @@ if __name__ == "__main__":
         f.write(terminal_html)
 
     print("Génération et envoi de l'e-mail privé...")
-    newsletter_html = build_newsletter_html(
+    newsletter_html = build_morning_email_html(
         structured_news,
         market_overview,
         macro_highlights,
@@ -3098,6 +3166,12 @@ if __name__ == "__main__":
         sector_pulse,
         market_data,
         date_str,
+        WATCHLIST,
+        regime=regime,
+        radar_x=radar_x,
+        alerts=alerts,
+        terminal_url=TERMINAL_URL,
+        portfolio_raw=PORTFOLIO_RAW,
     )
-    send_email(newsletter_html, date_str)
+    send_brevo_email(newsletter_html, date_str, GMAIL_USER, BREVO_API_KEY, alerts=alerts)
     print("Terminé avec succès !")
