@@ -81,14 +81,6 @@
   },
   {
     "date": "2026-12-20",
-    "company": "S&P 500",
-    "ticker": "^GSPC",
-    "action": "acheter",
-    "price": 7301.33,
-    "currency": ""
-  },
-  {
-    "date": "2026-12-20",
     "company": "Micron Technology",
     "ticker": "MU",
     "action": "vendre",
@@ -107,7 +99,7 @@
     "date": "2026-12-20",
     "company": "BYD",
     "ticker": "1211.HK",
-    "action": "vendre",
+    "action": "acheter",
     "price": 54.95,
     "currency": " HKD"
   },
@@ -118,5 +110,13 @@
     "action": "acheter",
     "price": 128.5,
     "currency": " €"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "Samsung Electronics",
+    "ticker": "005930.KS",
+    "action": "acheter",
+    "price": 178100.0,
+    "currency": " KRW"
   }
 ]
