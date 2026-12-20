@@ -233,6 +233,8 @@ def build_terminal_html(
 
     assets_json = json.dumps(assets_list, ensure_ascii=False).replace("</", "<\\/")
     compare_json = json.dumps(compare_series, ensure_ascii=False).replace("</", "<\\/")
+    watchlist_json = json.dumps(list(WATCHLIST.values()), ensure_ascii=False).replace("</", "<\\/")
+    gh_repo_json = json.dumps(GH_REPO, ensure_ascii=False)
 
     thermo_bar_html = ""
     if thermometer:
@@ -562,4 +564,6 @@ def build_terminal_html(
         .replace("__CARDS_HTML__", cards_html)
         .replace("__ASSETS_JSON__", assets_json)
         .replace("__COMPARE_JSON__", compare_json)
+        .replace("__WATCHLIST_JSON__", watchlist_json)
+        .replace("__GH_REPO_JSON__", gh_repo_json)
     )
