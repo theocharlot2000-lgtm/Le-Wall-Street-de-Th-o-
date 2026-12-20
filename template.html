@@ -48,9 +48,15 @@ __STYLE_CSS__
       <button class="tv-tab" data-tab="pane-track">🎯 Track Record IA</button>
       <button class="tv-tab" data-tab="pane-radar">𝕏 Radar Influence</button>
       <button class="tv-tab" data-tab="pane-corr">🧬 Corrélations</button>
+      <button class="tv-tab" data-tab="pane-watchlist">⚙️ Ma Watchlist</button>
     </div>
 
     <div id="pane-cockpit" class="tab-pane active">
+      <div class="quick-bar">
+        <input type="text" id="quick-sym-input" class="search-input" placeholder="⚡ Aperçu direct TradingView (ex: BINANCE:BTCUSDT, NASDAQ:PLTR, EURONEXT:MC)..." />
+        <button type="button" id="quick-view-btn" class="flt-btn active">👁️ Voir en direct</button>
+        <button type="button" id="quick-pin-btn" class="flt-btn">⭐ Épingler ici</button>
+      </div>
       <div id="switcher" class="switcher"></div>
       <section class="cockpit" id="cockpit">
         <div class="panel">
@@ -123,6 +129,101 @@ __STYLE_CSS__
 
     <div id="pane-corr" class="tab-pane">
       __CORR_PANE__
+    </div>
+
+    <div id="pane-watchlist" class="tab-pane">
+      <div class="panel">
+        <div class="panel-bar">
+          <span>⚙️ Ma Watchlist — Actions, ETF &amp; Cryptos (Sync GitHub)</span>
+          <span class="sym" id="wl-count-badge">0 actifs</span>
+        </div>
+        <div class="wl-body">
+          <div class="wl-auth">
+            <div class="wl-auth-inputs">
+              <input type="text" id="wl-repo-input" class="search-input" placeholder="Dépôt GitHub (ex: Pseudo/Le-Wall-Street-de-Th-o-)" />
+              <input type="password" id="wl-token-input" class="search-input" placeholder="Token GitHub Fine-Grained (stocké uniquement sur cet appareil)" />
+              <button type="button" id="wl-token-save" class="flt-btn active">🔐 Enregistrer clé</button>
+              <button type="button" id="wl-token-clear" class="flt-btn">Effacer</button>
+            </div>
+            <span class="wl-badge ko" id="wl-auth-badge">🔒 Non connecté</span>
+          </div>
+
+          <form class="wl-form" id="wl-add-form">
+            <div class="wl-field">
+              <label>Nom de l'actif *</label>
+              <input type="text" id="wl-name" placeholder="ex: Solana, Palantir, LVMH..." required />
+            </div>
+            <div class="wl-field">
+              <label>Secteur / Catégorie</label>
+              <select id="wl-sector">
+                <option value="Tech & IA">Tech &amp; IA</option>
+                <option value="Semi-conducteurs">Semi-conducteurs</option>
+                <option value="Crypto">Crypto</option>
+                <option value="Défense & Aéro">Défense &amp; Aéro</option>
+                <option value="Finance">Finance</option>
+                <option value="Énergie & Matières">Énergie &amp; Matières</option>
+                <option value="Luxe & Conso">Luxe &amp; Conso</option>
+                <option value="Indices & Macro">Indices &amp; Macro</option>
+                <option value="ETF">ETF</option>
+                <option value="Autres">Autres</option>
+              </select>
+            </div>
+            <div class="wl-field">
+              <label>Actus (langue)</label>
+              <select id="wl-lang">
+                <option value="both">FR + EN</option>
+                <option value="en">EN uniquement</option>
+                <option value="fr">FR uniquement</option>
+              </select>
+            </div>
+            <div class="wl-field">
+              <label>Ticker Yahoo (optionnel)</label>
+              <input type="text" id="wl-yf" placeholder="Vide = auto-détecté" />
+            </div>
+            <div class="wl-field">
+              <label>Ticker TradingView (opt.)</label>
+              <input type="text" id="wl-tv" placeholder="Vide = auto-détecté" />
+            </div>
+            <div class="wl-field">
+              <label>Alerte Achat ≤</label>
+              <input type="number" step="any" id="wl-buy" placeholder="ex: 120" />
+            </div>
+            <div class="wl-field">
+              <label>Alerte Vente ≥</label>
+              <input type="number" step="any" id="wl-sell" placeholder="ex: 180" />
+            </div>
+            <div class="wl-field">
+              <button type="submit" class="wl-save-btn">+ Ajouter</button>
+            </div>
+          </form>
+
+          <div class="wl-actions-bar">
+            <div class="flt-group">
+              <button type="button" id="wl-push-btn" class="wl-save-btn">💾 Sauvegarder sur GitHub &amp; Actualiser (~2 min)</button>
+              <button type="button" id="wl-copy-btn" class="flt-btn">📋 Copier le JSON</button>
+            </div>
+            <span class="wl-status" id="wl-status">Modifie ta liste puis clique sur Sauvegarder.</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="pro-table">
+              <thead>
+                <tr>
+                  <th>Actif</th>
+                  <th>Secteur</th>
+                  <th>Yahoo</th>
+                  <th>TradingView</th>
+                  <th>Langue</th>
+                  <th class="num">Achat ≤</th>
+                  <th class="num">Vente ≥</th>
+                  <th class="num">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="wl-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="section-head">
@@ -712,6 +813,267 @@ __STYLE_CSS__
 
       resize();
       updateState();
+    })();
+    // === Aperçu instantané TradingView + Favoris épinglés (localStorage) ===
+    (() => {
+      const quickInput = document.getElementById("quick-sym-input");
+      const quickViewBtn = document.getElementById("quick-view-btn");
+      const quickPinBtn = document.getElementById("quick-pin-btn");
+      if (!quickInput || !switcher) return;
+
+      function loadPins() {
+        try { return JSON.parse(localStorage.getItem("theo_quick_pins") || "[]"); }
+        catch { return []; }
+      }
+      function savePins(pins) {
+        localStorage.setItem("theo_quick_pins", JSON.stringify(pins));
+      }
+      function normalizeTvInput(raw) {
+        const v = raw.trim().toUpperCase();
+        if (!v) return "";
+        if (v.includes(":")) return v;
+        const cryptoShort = { BTC: "BINANCE:BTCUSDT", ETH: "BINANCE:ETHUSDT", SOL: "BINANCE:SOLUSDT", XRP: "BINANCE:XRPUSDT", DOGE: "BINANCE:DOGEUSDT", BNB: "BINANCE:BNBUSDT" };
+        return cryptoShort[v] || v;
+      }
+      function renderPins() {
+        switcher.querySelectorAll(".pill.pinned").forEach((el) => el.remove());
+        loadPins().forEach((sym) => {
+          const btn = document.createElement("button");
+          btn.className = "pill pinned";
+          btn.dataset.tv = sym;
+          const shortLbl = sym.includes(":") ? sym.split(":")[1] : sym;
+          btn.innerHTML = `<span>⭐ ${shortLbl}</span><span class="unpin-x" title="Retirer">×</span>`;
+          btn.addEventListener("click", (e) => {
+            if (e.target.classList.contains("unpin-x")) {
+              e.stopPropagation();
+              savePins(loadPins().filter((x) => x !== sym));
+              renderPins();
+              return;
+            }
+            selectSymbol(sym, shortLbl);
+          });
+          switcher.appendChild(btn);
+        });
+      }
+
+      function openQuick() {
+        const sym = normalizeTvInput(quickInput.value);
+        if (!sym) return;
+        const lbl = sym.includes(":") ? sym.split(":")[1] : sym;
+        selectSymbol(sym, lbl);
+      }
+
+      quickViewBtn.addEventListener("click", openQuick);
+      quickInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); openQuick(); }
+      });
+      quickPinBtn.addEventListener("click", () => {
+        const sym = normalizeTvInput(quickInput.value);
+        if (!sym) return;
+        const pins = loadPins();
+        if (!pins.includes(sym)) {
+          pins.push(sym);
+          savePins(pins);
+          renderPins();
+        }
+        const lbl = sym.includes(":") ? sym.split(":")[1] : sym;
+        selectSymbol(sym, lbl);
+        quickInput.value = "";
+      });
+      renderPins();
+    })();
+
+    // === Éditeur Ma Watchlist connecté à l'API GitHub ===
+    (() => {
+      const INITIAL_WATCHLIST = __WATCHLIST_JSON__;
+      const DEFAULT_REPO = __GH_REPO_JSON__;
+      let wlItems = Array.isArray(INITIAL_WATCHLIST) ? INITIAL_WATCHLIST.map((x) => ({ ...x })) : [];
+
+      const repoInput = document.getElementById("wl-repo-input");
+      const tokenInput = document.getElementById("wl-token-input");
+      const authBadge = document.getElementById("wl-auth-badge");
+      const tbody = document.getElementById("wl-tbody");
+      const countBadge = document.getElementById("wl-count-badge");
+      const statusEl = document.getElementById("wl-status");
+      const pushBtn = document.getElementById("wl-push-btn");
+      if (!tbody) return;
+
+      function esc(s) {
+        return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+      function setStatus(msg, cls = "") {
+        statusEl.textContent = msg;
+        statusEl.className = "wl-status" + (cls ? " " + cls : "");
+      }
+
+      function refreshAuthUI() {
+        const savedRepo = localStorage.getItem("theo_gh_repo") || DEFAULT_REPO || "";
+        const savedTok = localStorage.getItem("theo_gh_token") || "";
+        repoInput.value = savedRepo;
+        tokenInput.value = savedTok;
+        if (savedTok && savedRepo) {
+          authBadge.textContent = "✅ Connecté à GitHub";
+          authBadge.className = "wl-badge ok";
+        } else {
+          authBadge.textContent = "🔒 Clé GitHub requise";
+          authBadge.className = "wl-badge ko";
+        }
+      }
+
+      document.getElementById("wl-token-save").addEventListener("click", () => {
+        localStorage.setItem("theo_gh_repo", repoInput.value.trim());
+        localStorage.setItem("theo_gh_token", tokenInput.value.trim());
+        refreshAuthUI();
+        setStatus("Clé enregistrée localement sur cet appareil.", "ok");
+      });
+      document.getElementById("wl-token-clear").addEventListener("click", () => {
+        localStorage.removeItem("theo_gh_token");
+        refreshAuthUI();
+        setStatus("Clé effacée de cet appareil.");
+      });
+
+      function renderWatchlistTable() {
+        countBadge.textContent = `${wlItems.length} actifs`;
+        tbody.innerHTML = "";
+        wlItems.forEach((item, idx) => {
+          const tr = document.createElement("tr");
+          const buyVal = item.buy_below != null ? item.buy_below : "";
+          const sellVal = item.sell_above != null ? item.sell_above : "";
+          tr.innerHTML = `
+            <td><strong>${esc(item.name)}</strong></td>
+            <td class="muted">${esc(item.sector || "Autres")}</td>
+            <td class="mono">${esc(item.yf || "⚡ auto")}</td>
+            <td class="mono">${esc(item.tv || "⚡ auto")}</td>
+            <td class="mono muted">${esc(item.lang || "fr")}</td>
+            <td class="num"><input type="number" step="any" class="wl-num-input wl-buy-edit" value="${esc(buyVal)}" placeholder="—" /></td>
+            <td class="num"><input type="number" step="any" class="wl-num-input wl-sell-edit" value="${esc(sellVal)}" placeholder="—" /></td>
+            <td class="num">
+              ${item.tv ? `<button type="button" class="mini-tv-btn wl-view" title="Voir courbe">📈</button>` : ""}
+              <button type="button" class="wl-del-btn" title="Retirer de la watchlist">✕</button>
+            </td>
+          `;
+          tr.querySelector(".wl-buy-edit").addEventListener("change", (e) => {
+            const v = e.target.value.trim();
+            if (v === "") delete wlItems[idx].buy_below;
+            else wlItems[idx].buy_below = Number(v);
+          });
+          tr.querySelector(".wl-sell-edit").addEventListener("change", (e) => {
+            const v = e.target.value.trim();
+            if (v === "") delete wlItems[idx].sell_above;
+            else wlItems[idx].sell_above = Number(v);
+          });
+          const viewBtn = tr.querySelector(".wl-view");
+          if (viewBtn) {
+            viewBtn.addEventListener("click", () => {
+              selectSymbol(item.tv, item.name);
+              document.getElementById("pane-cockpit").scrollIntoView({ behavior: "smooth" });
+            });
+          }
+          tr.querySelector(".wl-del-btn").addEventListener("click", () => {
+            wlItems.splice(idx, 1);
+            renderWatchlistTable();
+            setStatus(`"${item.name}" retiré (clique sur Sauvegarder pour appliquer).`);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("wl-add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("wl-name").value.trim();
+        if (!name) return;
+        if (wlItems.some((x) => x.name.toLowerCase() === name.toLowerCase())) {
+          setStatus(`"${name}" est déjà dans ta watchlist.`, "err");
+          return;
+        }
+        const entry = {
+          name,
+          sector: document.getElementById("wl-sector").value,
+          lang: document.getElementById("wl-lang").value,
+          yf: document.getElementById("wl-yf").value.trim(),
+          tv: document.getElementById("wl-tv").value.trim(),
+        };
+        const buyRaw = document.getElementById("wl-buy").value.trim();
+        const sellRaw = document.getElementById("wl-sell").value.trim();
+        if (buyRaw !== "") entry.buy_below = Number(buyRaw);
+        if (sellRaw !== "") entry.sell_above = Number(sellRaw);
+
+        wlItems.push(entry);
+        renderWatchlistTable();
+        e.target.reset();
+        setStatus(`"${name}" ajouté ! Clique sur Sauvegarder pour synchroniser.`, "ok");
+      });
+
+      document.getElementById("wl-copy-btn").addEventListener("click", async () => {
+        const txt = JSON.stringify(wlItems, null, 2);
+        try {
+          await navigator.clipboard.writeText(txt);
+          setStatus("watchlist.json copié dans le presse-papiers.", "ok");
+        } catch {
+          setStatus("Copie refusée par le navigateur.", "err");
+        }
+      });
+
+      pushBtn.addEventListener("click", async () => {
+        const repo = (localStorage.getItem("theo_gh_repo") || repoInput.value || "").trim();
+        const token = (localStorage.getItem("theo_gh_token") || tokenInput.value || "").trim();
+        if (!repo || !token) {
+          setStatus("Entre d'abord ton dépôt et ta clé GitHub ci-dessus.", "err");
+          return;
+        }
+
+        pushBtn.disabled = true;
+        setStatus("Envoi de watchlist.json vers GitHub...");
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        };
+
+        try {
+          const fileUrl = `[https://api.github.com/repos/$](https://api.github.com/repos/$){repo}/contents/watchlist.json`;
+          const getResp = await fetch(fileUrl, { headers });
+          if (!getResp.ok) throw new Error(`Lecture impossible (${getResp.status}) — vérifie le token et le dépôt.`);
+          const fileMeta = await getResp.json();
+
+          const contentJson = JSON.stringify(wlItems, null, 2) + "\n";
+          const putResp = await fetch(fileUrl, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({
+              message: "chore: update watchlist from Terminal",
+              content: utf8ToBase64(contentJson),
+              sha: fileMeta.sha,
+            }),
+          });
+          if (!putResp.ok) throw new Error(`Écriture refusée (${putResp.status}) — vérifie la permission Contents: Read & write.`);
+
+          setStatus("Watchlist enregistrée ! Lancement de la mise à jour du Terminal...");
+          const runResp = await fetch(`[https://api.github.com/repos/$](https://api.github.com/repos/$){repo}/actions/workflows/main.yml/dispatches`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ ref: "main" }),
+          });
+          if (!runResp.ok) {
+            setStatus("✅ Watchlist sauvée sur GitHub, mais lancement auto refusé (vérifie Actions: Read & write).", "err");
+          } else {
+            setStatus("✅ Synchronisé ! GitHub Actions reconstruit ton Terminal (~2 min, puis fais F5).", "ok");
+          }
+        } catch (err) {
+          setStatus(`Erreur : ${err.message}`, "err");
+        } finally {
+          pushBtn.disabled = false;
+        }
+      });
+
+      refreshAuthUI();
+      renderWatchlistTable();
     })();
   </script>
 </body>
