@@ -371,6 +371,64 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
 .corr-table th, .corr-table td { text-align: center; padding: 7px 6px; font-size: 11.5px; }
 .corr-table th:first-child, .corr-table td.corr-row-lbl { text-align: left; font-weight: 700; color: var(--text); background: #091526; position: sticky; left: 0; z-index: 2; }
 
+/* Barre aperçu instantané Cockpit */
+.quick-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+  padding: 10px 12px; margin-bottom: 12px;
+}
+.quick-bar .search-input { flex: 1; min-width: 240px; }
+.pill.pinned { border-style: dashed; border-color: #38bdf8; }
+.pill .unpin-x { margin-left: 4px; color: var(--muted); font-weight: 800; }
+.pill .unpin-x:hover { color: var(--red); }
+
+/* Onglet Ma Watchlist */
+.wl-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.wl-auth {
+  background: var(--card); border: 1px solid var(--yellow-dim); border-radius: 9px;
+  padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+}
+.wl-auth-inputs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; align-items: center; }
+.wl-auth-inputs input { flex: 1; min-width: 190px; }
+.wl-badge { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; }
+.wl-badge.ok { background: #052e16; color: #4ade80; border: 1px solid #166534; }
+.wl-badge.ko { background: #422006; color: #fde047; border: 1px solid #a16207; }
+
+.wl-form {
+  background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+  padding: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; align-items: end;
+}
+.wl-field { display: flex; flex-direction: column; gap: 4px; }
+.wl-field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.wl-field input, .wl-field select {
+  background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 10px; font-size: 13px; outline: none; width: 100%;
+}
+.wl-field input:focus, .wl-field select:focus { border-color: var(--yellow); }
+
+.wl-actions-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  background: #091526; border: 1px solid var(--yellow-dim); border-radius: 9px; padding: 12px 14px;
+}
+.wl-save-btn {
+  background: var(--yellow); color: #071221; border: 0; border-radius: 8px;
+  padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.wl-save-btn:hover { filter: brightness(1.08); }
+.wl-save-btn:disabled { opacity: 0.55; cursor: wait; }
+.wl-status { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }
+.wl-status.ok { color: var(--green); }
+.wl-status.err { color: var(--red); }
+
+.wl-num-input {
+  width: 82px; background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  border-radius: 5px; padding: 4px 6px; font-family: ui-monospace, monospace; font-size: 12px; text-align: right;
+}
+.wl-del-btn {
+  background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid #991b1b;
+  border-radius: 5px; padding: 4px 8px; cursor: pointer; font-weight: 800; font-size: 12px;
+}
+.wl-del-btn:hover { background: #dc2626; color: #ffffff; }
 /* Responsive Mobile */
 @media (max-width: 768px) {
   body { overflow-x: hidden; }
