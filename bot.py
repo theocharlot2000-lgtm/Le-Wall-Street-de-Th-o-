@@ -1,5 +1,6 @@
 import os
 
+from watchlist_resolver import resolve_and_save_watchlist
 from ai_engine import evaluate_live_track_record, record_ai_signals, summarize_all
 from analytics import (
     compute_correlation_matrix,
@@ -40,7 +41,8 @@ def main() -> None:
     date_str = now.strftime("%d/%m/%Y")
     iso_date = now.strftime("%Y-%m-%d")
     updated_str = now.strftime("%d/%m/%Y à %Hh%M")
-
+    
+    resolve_and_save_watchlist(WATCHLIST)
     print("Récupération Cross-Asset, actualités (macro/géopo/science), quantitatif & fondamentaux...")
     prev_cache = load_cache()
     thermometer = fetch_macro_thermometer()
