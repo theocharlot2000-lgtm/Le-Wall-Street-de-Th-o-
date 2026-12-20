@@ -696,7 +696,7 @@ def summarize_watchlist_batch(
     return parsed
 
 
-   def summarize_radar_x(client: genai.Client, radar_news: dict[str, list[dict]]) -> list[dict]:
+def summarize_radar_x(client: genai.Client, radar_news: dict[str, list[dict]]) -> list[dict]:
     if not any(radar_news.values()):
         return []
 
