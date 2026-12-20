@@ -105,34 +105,10 @@
   },
   {
     "date": "2026-12-20",
-    "company": "AMD",
-    "ticker": "AMD",
-    "action": "acheter",
-    "price": 512.84,
-    "currency": " $"
-  },
-  {
-    "date": "2026-12-20",
     "company": "Exail Technologies",
     "ticker": "EXA.PA",
     "action": "acheter",
     "price": 128.5,
     "currency": " €"
-  },
-  {
-    "date": "2026-12-20",
-    "company": "Astera Labs",
-    "ticker": "ALAB",
-    "action": "acheter",
-    "price": 240.62,
-    "currency": " $"
-  },
-  {
-    "date": "2026-12-20",
-    "company": "Samsung Electronics",
-    "ticker": "005930.KS",
-    "action": "vendre",
-    "price": 178100.0,
-    "currency": " KRW"
   }
 ]
