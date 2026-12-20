@@ -62,5 +62,77 @@
     "action": "acheter",
     "price": 179000.0,
     "currency": " KRW"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "Air Liquide",
+    "ticker": "AI.PA",
+    "action": "acheter",
+    "price": 182.18,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "SpaceX",
+    "ticker": "SPCX",
+    "action": "acheter",
+    "price": 154.0,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "S&P 500",
+    "ticker": "^GSPC",
+    "action": "acheter",
+    "price": 7301.33,
+    "currency": ""
+  },
+  {
+    "date": "2026-12-20",
+    "company": "Micron Technology",
+    "ticker": "MU",
+    "action": "vendre",
+    "price": 806.37,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "SK Hynix",
+    "ticker": "000660.KS",
+    "action": "vendre",
+    "price": 1225000.0,
+    "currency": " KRW"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "AMD",
+    "ticker": "AMD",
+    "action": "acheter",
+    "price": 512.84,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "Exail Technologies",
+    "ticker": "EXA.PA",
+    "action": "acheter",
+    "price": 128.5,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "Astera Labs",
+    "ticker": "ALAB",
+    "action": "acheter",
+    "price": 240.62,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-20",
+    "company": "Samsung Electronics",
+    "ticker": "005930.KS",
+    "action": "vendre",
+    "price": 178100.0,
+    "currency": " KRW"
   }
 ]
