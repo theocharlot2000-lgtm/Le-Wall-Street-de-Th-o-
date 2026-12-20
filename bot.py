@@ -110,16 +110,10 @@ def fetch_recent_news(company: str, cfg: dict, hours: int = 24) -> list[dict]:
     return articles[:8]
 
 
-def fetch_macro_news(hours: int = 24) -> list[dict]:
-    queries = [
-        ('(Fed OR BCE OR "banque centrale" OR inflation OR taux OR PIB) (bourse OR marchés OR finance OR économie)', "hl=fr&gl=FR&ceid=FR:fr"),
-        ('(géopolitique OR "droits de douane" OR sanctions OR budget OR gouvernement OR Chine OR "États-Unis") (bourse OR économie OR finance OR marchés)', "hl=fr&gl=FR&ceid=FR:fr"),
-        ('("Wall Street" OR "CAC 40" OR "semi-conducteurs" OR défense OR IA OR OPA OR rachat OR fusion) (bourse OR résultats OR milliards)', "hl=fr&gl=FR&ceid=FR:fr"),
-    ]
+def _collect_topic_feeds(queries: list[tuple[str, str]], hours: int, max_items: int) -> list[dict]:
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     seen_titles = set()
     articles = []
-
     for raw_q, locale_params in queries:
         url = f"https://news.google.com/rss/search?q={quote(raw_q)}&{locale_params}"
         for art in _parse_rss_feed(url, cutoff, limit=10):
@@ -127,7 +121,28 @@ def fetch_macro_news(hours: int = 24) -> list[dict]:
             if title_key not in seen_titles:
                 seen_titles.add(title_key)
                 articles.append(art)
-    return articles[:24]
+    return articles[:max_items]
+
+
+def fetch_macro_news(hours: int = 24) -> dict[str, list[dict]]:
+    finance_queries = [
+        ('(Fed OR BCE OR "banque centrale" OR inflation OR taux OR PIB OR budget) (bourse OR marchés OR finance OR économie)', "hl=fr&gl=FR&ceid=FR:fr"),
+        ('("Wall Street" OR "CAC 40" OR "semi-conducteurs" OR OPA OR rachat OR fusion) (bourse OR résultats OR milliards)', "hl=fr&gl=FR&ceid=FR:fr"),
+    ]
+    geopolitics_queries = [
+        ('(géopolitique OR diplomatie OR sanctions OR "droits de douane" OR OTAN OR Taïwan OR "Moyen-Orient" OR Ukraine) (Chine OR "États-Unis" OR Europe OR Russie OR défense)', "hl=fr&gl=FR&ceid=FR:fr"),
+        ('(geopolitics OR sanctions OR tariffs OR defense OR Taiwan OR NATO) (China OR US OR Europe OR energy OR trade)', "hl=en-US&gl=US&ceid=US:en"),
+    ]
+    science_queries = [
+        ('("avancée scientifique" OR découverte OR recherche OR "fusion nucléaire" OR quantique OR biotechnologie OR neurosciences OR spatial) (science OR laboratoire OR étude OR chercheurs)', "hl=fr&gl=FR&ceid=FR:fr"),
+        ('(breakthrough OR "scientific discovery" OR "nuclear fusion" OR "quantum computing" OR biotech OR neuroscience OR "AI research") (scientists OR researchers OR study)', "hl=en-US&gl=US&ceid=US:en"),
+    ]
+
+    return {
+        "finance_macro": _collect_topic_feeds(finance_queries, hours=hours, max_items=16),
+        "geopolitics": _collect_topic_feeds(geopolitics_queries, hours=max(hours, 36), max_items=12),
+        "science_research": _collect_topic_feeds(science_queries, hours=max(hours, 48), max_items=12),
+    }
 
 
 def fetch_macro_thermometer() -> list[dict]:
@@ -368,7 +383,12 @@ def call_gemini_json(client: genai.Client, prompt: str, label: str):
     return json.loads(text.strip())
 
 
-def summarize_macro(client: genai.Client, macro_news: list[dict], market_data: dict, thermometer: list[dict]) -> dict:
+def summarize_macro(
+    client: genai.Client,
+    macro_news: dict[str, list[dict]],
+    market_data: dict,
+    thermometer: list[dict],
+) -> dict:
     spx = market_data.get("S&P 500")
     spx_info = (
         f"S&P 500 : {spx['last_price']} ({spx['day_pct']:+.2f}% 24h, {spx['month_pct']:+.2f}% 1M)"
@@ -377,31 +397,43 @@ def summarize_macro(client: genai.Client, macro_news: list[dict], market_data: d
     thermo_info = ", ".join(f"{m['label']}: {m['value_str']} ({m['pct']:+.2f}%)" for m in thermometer)
 
     prompt = f"""
-    Tu es un stratégiste de marché senior qui rédige un briefing matinal riche et précis EN FRANÇAIS pour un investisseur exigeant.
-    À partir des repères cross-asset et des actualités des dernières 24h ci-dessous, produis :
+    Tu es un stratégiste de marché et veilleur technologique senior qui rédige un briefing matinal riche et précis EN FRANÇAIS pour un investisseur exigeant.
+    À partir des repères cross-asset et des 3 flux d'actualités ci-dessous (finance/macro, géopolitique, science/recherche), produis :
     1) "market_overview" : une synthèse globale de l'ambiance des marchés en 3 à 4 phrases fournies (mode Risk-On ou Risk-Off selon VIX/taux US 10Y/SOX, tendances Europe/US, risques géopolitiques ou politiques du jour).
-    2) "macro_highlights" : les 5 à 6 actualités majeures à retenir absolument (politique économique, géopolitique, décisions/déclarations de banques centrales, gros mouvements d'entreprises ou de secteurs).
+    2) "macro_highlights" : EXACTEMENT 8 cartes majeures à retenir absolument, afin de remplir une grille de 2 lignes x 4 colonnes sans espace vide.
+
+    Répartition OBLIGATOIRE des 8 cartes (dans cet ordre) :
+    - 5 cartes issues du flux "finance_macro" dans les catégories : "Banques centrales", "Politique", "Marchés", "Entreprises".
+    - 3 cartes dédiées aux thèmes stratégiques et scientifiques :
+      * 1 ou 2 cartes "Géopolitique" (issues du flux "geopolitics" : tensions internationales, sanctions, diplomatie, défense, commerce mondial et impact stratégique/économique).
+      * 1 ou 2 cartes "Science & Recherche" (issues du flux "science_research" : avancées scientifiques majeures, découvertes, fusion, quantique, biotech, IA, spatial et implications futures).
+      (Total des cartes Géopolitique + Science & Recherche = exactement 3, donc 5 + 3 = 8 cartes au total.)
 
     Renvoie UNIQUEMENT un objet JSON valide respectant strictement cette structure :
     {{
       "market_overview": "Paragraphe dense et fluide de 3 à 4 phrases.",
       "macro_highlights": [
         {{
-          "category": "Politique" | "Banques centrales" | "Entreprises" | "Marchés",
+          "category": "Banques centrales" | "Politique" | "Marchés" | "Entreprises" | "Géopolitique" | "Science & Recherche",
           "title": "Titre clair et informatif (max 14 mots)",
-          "impact": "Analyse détaillée en 2 à 3 phrases : ce qui s'est passé (avec chiffres ou faits précis présents dans les sources) ET les conséquences concrètes pour les marchés, les taux ou les secteurs concernés.",
+          "impact": "Analyse détaillée en 2 à 3 phrases : ce qui s'est passé (avec chiffres ou faits précis présents dans les sources) ET les conséquences concrètes pour les marchés, la géopolitique ou les secteurs d'avenir.",
           "url": "URL exacte de l'article"
         }}
       ]
     }}
 
+    Règles strictes :
+    - Traduis et synthétise TOUT en français naturel, même si les sources géopolitiques ou scientifiques sont en anglais.
+    - Renvoie bien exactement 8 éléments dans "macro_highlights", sans doublon.
+    - N'invente aucun fait ni aucune URL absente des articles fournis.
+
     Repères Cross-Asset : {spx_info} | {thermo_info}
     Articles bruts : {json.dumps(macro_news, ensure_ascii=False)}
     """
-    parsed = call_gemini_json(client, prompt, "Macro")
+    parsed = call_gemini_json(client, prompt, "Macro & Veille")
     return {
         "market_overview": parsed.get("market_overview", ""),
-        "macro_highlights": parsed.get("macro_highlights", []),
+        "macro_highlights": parsed.get("macro_highlights", [])[:8],
     }
 
 
@@ -472,7 +504,12 @@ def summarize_watchlist_batch(
     return parsed
 
 
-def summarize_all(raw_data: dict, market_data: dict, macro_news: list[dict], thermometer: list[dict]) -> dict:
+def summarize_all(
+    raw_data: dict,
+    market_data: dict,
+    macro_news: dict[str, list[dict]],
+    thermometer: list[dict],
+) -> dict:
     client = genai.Client(api_key=GEMINI_API_KEY)
 
     macro_result = summarize_macro(client, macro_news, market_data, thermometer)
@@ -507,7 +544,6 @@ def record_ai_signals(items: list[dict], market_data: dict, iso_date: str, path:
             history = []
 
     market_lookup = {k.strip().lower(): v for k, v in market_data.items()}
-    # Remplace d'éventuelles entrées déjà enregistrées aujourd'hui
     history = [h for h in history if h.get("date") != iso_date]
 
     added = 0
@@ -608,6 +644,36 @@ def build_private_portfolio_email_block(market_data: dict) -> str:
     """
 
 
+def resolve_cat_email_style(cat_raw: str) -> tuple[str, str, str]:
+    key = cat_raw.strip().lower()
+    if "géopolit" in key or "geopolit" in key:
+        return ("#450a0a", "#fca5a5", "#dc2626")
+    if "science" in key or "recherche" in key:
+        return ("#083344", "#67e8f9", "#06b6d4")
+    if "politique" in key:
+        return ("#3b0764", "#e9d5ff", "#9333ea")
+    if "banque" in key:
+        return ("#172554", "#93c5fd", "#2563eb")
+    if "entreprise" in key:
+        return ("#052e16", "#86efac", "#16a34a")
+    return ("#422006", "#fde047", "#ca8a04")
+
+
+def resolve_cat_css_class(cat_raw: str) -> str:
+    key = cat_raw.strip().lower()
+    if "géopolit" in key or "geopolit" in key:
+        return "cat-geo"
+    if "science" in key or "recherche" in key:
+        return "cat-sci"
+    if "politique" in key:
+        return "cat-pol"
+    if "banque" in key:
+        return "cat-cb"
+    if "entreprise" in key:
+        return "cat-corp"
+    return "cat-mkt"
+
+
 def build_newsletter_html(
     items: list[dict],
     market_overview: str,
@@ -626,12 +692,6 @@ def build_newsletter_html(
         "acheter": ("⚡ Acheter", "#064e3b", "#34d399", "#10b981"),
         "vendre": ("✕ Vendre", "#7f1d1d", "#fca5a5", "#ef4444"),
         "attendre": ("⏳ Attendre", "#422006", "#fde047", "#ca8a04"),
-    }
-    cat_styles = {
-        "politique": ("#3b0764", "#e9d5ff", "#9333ea"),
-        "banques centrales": ("#172554", "#93c5fd", "#2563eb"),
-        "entreprises": ("#052e16", "#86efac", "#16a34a"),
-        "marchés": ("#422006", "#fde047", "#ca8a04"),
     }
     market_lookup = {k.strip().lower(): v for k, v in market_data.items()}
     cfg_lookup = {k.strip().lower(): v for k, v in WATCHLIST.items()}
@@ -692,7 +752,7 @@ def build_newsletter_html(
         macro_rows = ""
         for idx, m in enumerate(macro_highlights):
             cat_raw = m.get("category", "Marchés").strip()
-            c_bg, c_txt, c_brd = cat_styles.get(cat_raw.lower(), ("#422006", "#fde047", "#ca8a04"))
+            c_bg, c_txt, c_brd = resolve_cat_email_style(cat_raw)
             m_title = html.escape(m.get("title", ""))
             m_impact = html.escape(m.get("impact", ""))
             m_url = html.escape(m.get("url", "#"), quote=True)
@@ -718,7 +778,7 @@ def build_newsletter_html(
           <td>
             <div style="background-color: #09172b; border: 1.5px solid #facc15; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px;">
               <div style="font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #facc15; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #a16207;">
-                ⚡ À retenir — Politique, Macro &amp; Grandes Entreprises
+                ⚡ À retenir — Macro, Politique, Géopolitique &amp; Science
               </div>
               {overview_html}
               <table width="100%" cellpadding="0" cellspacing="0">
@@ -898,7 +958,7 @@ def build_newsletter_html(
                       📈 Le Wall Street de Théo
                     </div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">
-                      Briefing Pro salle des marchés — Cross-Asset, indicateurs quantitatifs et analyses IA ({len(items)} valeurs)
+                      Briefing Pro salle des marchés — Cross-Asset, géopolitique, science et analyses IA ({len(items)} valeurs)
                     </div>
                     {terminal_cta}
                   </td>
@@ -941,12 +1001,6 @@ def build_terminal_html(
         "acheter": ("⚡ Acheter", "act-buy"),
         "vendre": ("✕ Vendre", "act-sell"),
         "attendre": ("⏳ Attendre", "act-hold"),
-    }
-    cat_classes = {
-        "politique": "cat-pol",
-        "banques centrales": "cat-cb",
-        "entreprises": "cat-corp",
-        "marchés": "cat-mkt",
     }
     market_lookup = {k.strip().lower(): v for k, v in market_data.items()}
     cfg_lookup = {k.strip().lower(): v for k, v in WATCHLIST.items()}
@@ -1010,7 +1064,7 @@ def build_terminal_html(
         macro_cards = ""
         for m in macro_highlights:
             cat_raw = m.get("category", "Marchés").strip()
-            cat_cls = cat_classes.get(cat_raw.lower(), "cat-mkt")
+            cat_cls = resolve_cat_css_class(cat_raw)
             m_title = html.escape(m.get("title", ""))
             m_impact = html.escape(m.get("impact", ""))
             m_url = html.escape(m.get("url", "#"), quote=True)
@@ -1026,8 +1080,8 @@ def build_terminal_html(
         macro_box_html = f"""
         <section class="macro-box">
           <div class="macro-bar">
-            <span>⚡ À retenir — Politique, Macro &amp; Grandes Entreprises</span>
-            <span class="macro-sub">Impact finance • 24h</span>
+            <span>⚡ À retenir — Macro, Politique, Géopolitique &amp; Science</span>
+            <span class="macro-sub">Veille globale • 24–48h</span>
           </div>
           {overview_block}
           <div class="macro-grid">{macro_cards}</div>
@@ -1256,8 +1310,10 @@ def build_terminal_html(
       text-transform: uppercase; letter-spacing: 0.9px; color: var(--yellow); margin-bottom: 5px;
     }
     .macro-overview p { margin: 0; font-size: 13.5px; line-height: 1.6; color: #e2e8f0; }
-    .macro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; padding: 14px 16px 16px; }
-    .macro-item { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 13px 15px; }
+    .macro-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 14px 16px 16px; }
+    @media (max-width: 1120px) { .macro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .macro-grid { grid-template-columns: 1fr; } }
+    .macro-item { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 13px 15px; display: flex; flex-direction: column; }
     .macro-item-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 7px; }
     .macro-item h4 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.35; }
     .macro-item p { margin: 0; font-size: 13px; line-height: 1.55; color: #cbd5e1; }
@@ -1268,6 +1324,8 @@ def build_terminal_html(
     .cat-cb { background: #172554; color: #93c5fd; border: 1px solid #2563eb; }
     .cat-corp { background: #052e16; color: #86efac; border: 1px solid #16a34a; }
     .cat-mkt { background: #422006; color: #fde047; border: 1px solid #ca8a04; }
+    .cat-geo { background: #450a0a; color: #fca5a5; border: 1px solid #dc2626; }
+    .cat-sci { background: #083344; color: #67e8f9; border: 1px solid #06b6d4; }
 
     /* Onglets TradingView */
     .tv-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -1421,7 +1479,7 @@ def build_terminal_html(
     <header class="hero">
       <div class="hero-tag">NYSE • NASDAQ • EURONEXT &nbsp;|&nbsp; SALLE DES MARCHÉS PRO</div>
       <h1>📈 Le Terminal de Théo</h1>
-      <p class="hero-sub">Cross-Asset, indicateurs quantitatifs (RSI / MM50 / MM200) &amp; briefing IA — Mis à jour le __UPDATED__</p>
+      <p class="hero-sub">Cross-Asset, géopolitique, science, indicateurs quantitatifs (RSI / MM50 / MM200) &amp; briefing IA — Mis à jour le __UPDATED__</p>
     </header>
 
     __THERMO_BAR__
@@ -1764,7 +1822,7 @@ if __name__ == "__main__":
     iso_date = now.strftime("%Y-%m-%d")
     updated_str = now.strftime("%d/%m/%Y à %Hh%M")
 
-    print("Récupération du thermomètre macro, des actualités et des données quantitatives...")
+    print("Récupération du thermomètre macro, des actualités (macro/géopo/science) et des données quantitatives...")
     thermometer = fetch_macro_thermometer()
     macro_news = fetch_macro_news()
     news_by_company = {
@@ -1776,7 +1834,7 @@ if __name__ == "__main__":
         for company, cfg in WATCHLIST.items()
     }
 
-    print("Synthèse quantitative et macro par l'IA...")
+    print("Synthèse quantitative, macro, géopolitique et scientifique par l'IA...")
     ai_result = summarize_all(news_by_company, market_data, macro_news, thermometer)
     market_overview = ai_result["market_overview"]
     macro_highlights = ai_result["macro_highlights"]
