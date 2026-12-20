@@ -45,7 +45,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           for f in signals_history.json last_good_cache.json watchlist.json; do
-          for f in signals_history.json last_good_cache.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git diff --staged --quiet || (git commit -m "chore: update AI signals history & cache" && git push)
