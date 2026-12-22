@@ -4,6 +4,8 @@ import re
 import urllib.request
 from urllib.parse import quote
 
+from cache_manager import stale_text
+
 
 MAX_EMAIL_BYTES = 95_000      # Gmail tronque au-delà de 102 Ko : on garde une marge
 MAX_DETAILED_CARDS = 8
@@ -27,7 +29,13 @@ def _portfolio_names(portfolio_raw: str) -> set[str]:
     return {str(k).strip().lower() for k in data} if isinstance(data, dict) else set()
 
 
-def _minify_html(page: str) -> str:
+def price_label(val: float, currency: str) -> str:
+    """Prix insécable (jamais coupé en deux lignes sur téléphone), sans centimes au-delà de 10 000."""
+    text = f"{_format_price(val, 0 if abs(val) >= 10_000 else 2)}{currency}"
+    return f'<span style="white-space: nowrap;">{html.escape(text)}</span>'
+
+
+def minify_html(page: str) -> str:
     """Retire l'indentation et les lignes vides : ~15 % du poids, aucun effet visuel."""
     return re.sub(r"\n\s+", "\n", page).strip()
 
@@ -44,7 +52,7 @@ def _build_compact_table(
 ) -> str:
     if not rest:
         return ""
-    cell = "padding: 6px 5px; border-top: 1px solid #1e293b; font-size: 12px; font-family: ui-monospace, monospace;"
+    cell = "padding: 6px 3px; border-top: 1px solid #1e293b; font-size: 11.5px; font-family: ui-monospace, monospace;"
     rows = ""
     for item in rest:
         name = str(item.get("company", ""))
@@ -60,7 +68,7 @@ def _build_compact_table(
 
         if stock:
             d, m = stock["day_pct"], stock["month_pct"]
-            price = f"{_format_price(stock['last_price'])}{stock['currency']}"
+            price = price_label(stock["last_price"], stock["currency"]) + stale_mark(stock)
             day = f'<span style="color: {"#4ade80" if d >= 0 else "#f87171"};">{d:+.2f}%</span>'
             month = f'<span style="color: {"#4ade80" if m >= 0 else "#f87171"};">{m:+.1f}%</span>'
         else:
@@ -70,11 +78,11 @@ def _build_compact_table(
             f'<td align="right" style="{cell} color: #facc15;">{price}</td>'
             f'<td align="right" style="{cell}">{day}</td>'
             f'<td align="right" style="{cell}">{month}</td>'
-            f'<td align="right" style="{cell} color: {act_color}; font-weight: 700;">{act_label}</td></tr>'
+            f'<td align="right" style="{cell} color: {act_color}; font-weight: 700; white-space: nowrap;">{act_label}</td></tr>'
         )
 
     title = "Le reste de la watchlist" if has_cards else "Ta watchlist"
-    th = "padding: 4px 5px; font-size: 10px; color: #64748b; text-transform: uppercase;"
+    th = "padding: 4px 3px; font-size: 10px; color: #64748b; text-transform: uppercase;"
     more = ""
     if terminal_url:
         more = f' • <a href="{html.escape(terminal_url, quote=True)}" style="color: #facc15; text-decoration: none;">analyses complètes sur le Terminal →</a>'
@@ -286,12 +294,20 @@ def _build_radar_x_block(radar_x: list[dict] | None) -> str:
     """
 
 
-def _signed_eur(val: float, decimals: int = 0) -> str:
+def stale_mark(entry: dict | None) -> str:
+    """« ⚠︎ Cours du 21/12 » sous un prix qui n'a pas pu être actualisé."""
+    text = stale_text(entry)
+    if not text:
+        return ""
+    return f'<div style="font-size: 10.5px; font-weight: 700; color: #fde047; font-family: Arial, sans-serif;">⚠︎ {html.escape(text)}</div>'
+
+
+def signed_eur(val: float, decimals: int = 0) -> str:
     sign = "+" if val >= 0 else "−"
     return f"{sign}{_format_price(abs(val), decimals)} €"
 
 
-def _color(val: float | None) -> str:
+def sign_color(val: float | None) -> str:
     if val is None:
         return "#64748b"
     return "#4ade80" if val >= 0 else "#f87171"
@@ -316,9 +332,9 @@ def _build_private_portfolio_block(summary: dict | None) -> str:
 
     kpis = (
         '<table width="100%" cellpadding="0" cellspacing="6" style="margin: 0 -6px;"><tr>'
-        + kpi("Valeur totale", f"{_format_price(summary['total_eur'], 0)} €", f"investi : {_format_price(summary['cost_eur'], 0)} €", "#f8fafc")
-        + kpi("Plus-value latente", _signed_eur(summary["pnl_eur"]), f"{summary['pnl_pct']:+.1f}%", _color(summary["pnl_eur"]))
-        + kpi("Dernière séance", _signed_eur(summary["day_eur"]), f"{summary['day_pct']:+.2f}%", _color(summary["day_eur"]))
+        + kpi("Valeur totale", f"{_format_price(summary['total_eur'], 0)} €", f'investi : <span style="white-space: nowrap;">{_format_price(summary["cost_eur"], 0)} €</span>', "#f8fafc")
+        + kpi("Plus-value latente", signed_eur(summary["pnl_eur"]), f"{summary['pnl_pct']:+.1f}%", sign_color(summary["pnl_eur"]))
+        + kpi("Dernière séance", signed_eur(summary["day_eur"]), f"{summary['day_pct']:+.2f}%", sign_color(summary["day_eur"]))
         + "</tr></table>"
     )
 
@@ -332,7 +348,7 @@ def _build_private_portfolio_block(summary: dict | None) -> str:
         for key in ("day_pct", "month_pct"):
             v = perf.get(key)
             txt = f"{v:+.2f}%" if v is not None else "—"
-            cells += f'<td align="right" style="{cell} color: {_color(v)}; font-weight: {weight};">{txt}</td>'
+            cells += f'<td align="right" style="{cell} color: {sign_color(v)}; font-weight: {weight};">{txt}</td>'
         bench_rows += f'<tr><td style="{cell} font-family: inherit; color: #f8fafc; font-weight: {weight};">{html.escape(name)}</td>{cells}</tr>'
     bench_html = ""
     if len(rows_def) > 1:
@@ -361,14 +377,13 @@ def _build_private_portfolio_block(summary: dict | None) -> str:
     # --- Lignes
     line_rows = ""
     for l in summary["lines"]:
-        stale = ' <span style="color: #fde047;" title="Cours de secours, pas mis à jour aujourd\'hui">⚠︎</span>' if l["stale"] else ""
+        stale = stale_mark(l)
         line_rows += (
-            f'<tr><td style="{cell} font-family: inherit; color: #f8fafc; font-weight: 600;">{html.escape(l["name"])}{stale}</td>'
-            f'<td align="right" style="{cell} color: #94a3b8;">{l["weight"]:.0f}%</td>'
-            f'<td align="right" style="{cell} color: #94a3b8;">{l["qty"]:g} × {_format_price(l["pru"])}{l["currency"]}</td>'
-            f'<td align="right" style="{cell} color: #facc15;">{_format_price(l["price"])}{l["currency"]}</td>'
-            f'<td align="right" style="{cell} color: {_color(l["day_pct"])};">{l["day_pct"]:+.2f}%</td>'
-            f'<td align="right" style="{cell} color: {_color(l["pnl_eur"])}; font-weight: 700;">{_signed_eur(l["pnl_eur"])}<br>'
+            f'<tr><td style="{cell} font-family: inherit; color: #f8fafc; font-weight: 600;">{html.escape(l["name"])}'
+            f'<div style="font-size: 11px; font-weight: 400; color: #94a3b8;">{l["weight"]:.0f}% du total<br>{l["qty"]:g} × {price_label(l["pru"], l["currency"])}</div>{stale}</td>'
+            f'<td align="right" style="{cell} color: #facc15;">{price_label(l["price"], l["currency"])}</td>'
+            f'<td align="right" style="{cell} color: {sign_color(l["day_pct"])};">{l["day_pct"]:+.2f}%</td>'
+            f'<td align="right" style="{cell} color: {sign_color(l["pnl_eur"])}; font-weight: 700; white-space: nowrap;">{signed_eur(l["pnl_eur"])}<br>'
             f'<span style="font-size: 11px; font-weight: 400;">{l["pnl_pct"]:+.1f}%</span></td></tr>'
         )
 
@@ -393,7 +408,7 @@ def _build_private_portfolio_block(summary: dict | None) -> str:
           {concentration}
           <div style="{box_title}">Lignes</div>
           <table width="100%" cellpadding="0" cellspacing="0">
-            <tr><th align="left" style="{th}">Ligne</th><th align="right" style="{th}">Poids</th><th align="right" style="{th}">Qté × PRU</th><th align="right" style="{th}">Cours</th><th align="right" style="{th}">24h</th><th align="right" style="{th}">+/- latente</th></tr>
+            <tr><th align="left" style="{th}">Ligne (qté × PRU)</th><th align="right" style="{th}">Cours</th><th align="right" style="{th}">24h</th><th align="right" style="{th}">+/- latente</th></tr>
             {line_rows}
           </table>
           {missing_html}
@@ -454,8 +469,9 @@ def build_morning_email_html(
             cells += f"""
             <td align="center" style="padding: 8px 4px; border-right: 1px solid #1e293b;">
               <div style="font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">{html.escape(m['label'])}</div>
-              <div style="font-size: 12.5px; font-weight: 800; color: #f8fafc; font-family: ui-monospace, monospace; margin-top: 2px;">{html.escape(m['value_str'])}</div>
+              <div style="font-size: 12.5px; font-weight: 800; color: #f8fafc; font-family: ui-monospace, monospace; margin-top: 2px; white-space: nowrap;">{html.escape(m['value_str'])}</div>
               <div style="font-size: 11px; font-weight: 700; color: {c}; font-family: ui-monospace, monospace;">{sign}{m['pct']:.2f}%</div>
+              {stale_mark(m)}
             </td>
             """
         thermo_html = f"""
@@ -582,6 +598,7 @@ def build_morning_email_html(
               <span style="color: {day_color}; font-weight: 700; margin-left: 6px;">{day_sign}{stock['day_pct']:.2f}% (24h)</span>
               <span style="color: #475569; margin: 0 4px;">|</span>
               <span style="color: {tm_color}; font-weight: 700;">{tm_sign}{stock['three_month_pct']:.2f}% (3M)</span>
+              {stale_mark(stock)}
             </div>
             """
 
@@ -781,7 +798,7 @@ def build_morning_email_html(
         rest = sorted((it for it in items if str(it.get("company", "")) not in focus_names), key=priority, reverse=True)
         cards_html = "".join(render_card(it) for it in focus)
         cards_html += _build_compact_table(rest, market_data, market_lookup, watchlist, cfg_lookup, action_badges, terminal_url, bool(focus))
-        page = _minify_html(render_page(cards_html))
+        page = minify_html(render_page(cards_html))
         size = len(page.encode("utf-8"))
         if size <= MAX_EMAIL_BYTES or n_detailed == 0:
             break

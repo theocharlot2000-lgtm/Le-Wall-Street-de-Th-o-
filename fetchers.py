@@ -135,6 +135,7 @@ def fetch_macro_thermometer() -> list[dict]:
                 "value_str": format_price(last_v, b["decimals"]) + b["unit"],
                 "pct": round(pct, 2),
                 "invert_color": b["invert_color"],
+                "date": closes.index[-1].strftime("%Y-%m-%d"),
             })
         except Exception as e:
             print(f"Thermomètre macro ({b['label']}) indisponible : {e}")
@@ -435,3 +436,72 @@ def fetch_fx_to_eur(codes: set[str]) -> dict[str, float]:
         else:
             print(f"Taux de change EUR/{code} indisponible : lignes en {code} exclues du total.")
     return rates
+
+
+def _as_date(raw) -> date | None:
+    if isinstance(raw, datetime):
+        return raw.date()
+    return raw if isinstance(raw, date) else None
+
+
+def extract_upcoming_events(calendar: dict | None, start: date, end: date) -> list[dict]:
+    """Résultats et dividendes entre deux dates, à partir du calendrier Yahoo d'une valeur.
+
+    Pour les résultats, Yahoo donne une date ou une fourchette (deux dates), parfois estimée.
+    """
+    if not isinstance(calendar, dict):
+        return []
+    events = []
+
+    raw = calendar.get("Earnings Date")
+    raw = raw if isinstance(raw, (list, tuple)) else [raw]
+    days = sorted(d for d in map(_as_date, raw) if d)
+    if days and days[0] <= end and days[-1] >= start:
+        events.append({
+            "kind": "earnings",
+            "date": max(days[0], start),
+            "range": (days[0], days[-1]) if days[0] != days[-1] else None,
+            "estimate": bool(calendar.get("Is Earnings Date Estimate")),
+        })
+
+    for key, kind in (("Ex-Dividend Date", "ex_dividend"), ("Dividend Date", "dividend")):
+        day = _as_date(calendar.get(key))
+        if day and start <= day <= end:
+            events.append({"kind": kind, "date": day, "range": None, "estimate": False})
+    return events
+
+
+def fetch_weekly_quote(ticker: str, start: date, end: date) -> dict | None:
+    """Pour le bilan du dimanche : clôtures sur 1 an, devise, résultats et dividendes à venir."""
+    try:
+        t = yf.Ticker(ticker)
+        closes = t.history(period="1y", interval="1d")["Close"].dropna()
+        points = [(d.date(), float(p)) for d, p in closes.items() if math.isfinite(float(p)) and p > 0]
+    except Exception as e:
+        print(f"Cours hebdo indisponibles pour {ticker} : {e}")
+        return None
+    if len(points) < 2:
+        return None
+
+    code, asset_type, calendar = "", "INDEX", {}
+    if not ticker.startswith("^"):
+        try:
+            meta = t.history_metadata or {}
+        except Exception:
+            meta = {}
+        code = meta.get("currency") or ("EUR" if ticker.endswith((".PA", ".AS")) else "USD")
+        asset_type = meta.get("instrumentType") or "EQUITY"
+        try:
+            calendar = t.calendar or {}
+        except Exception as e:
+            print(f"Calendrier indisponible pour {ticker} : {type(e).__name__}")
+
+    return {
+        "ticker": ticker,
+        "points": points,
+        "currency": CURRENCY_SYMBOLS.get(code, f" {code}") if code else "",
+        "currency_code": code,
+        "events": extract_upcoming_events(calendar, start, end),
+        # Yahoo n'a pas de calendrier pour certaines actions : on le dit au lieu de laisser croire à une semaine vide
+        "no_calendar": asset_type == "EQUITY" and not calendar,
+    }

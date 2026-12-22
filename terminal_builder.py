@@ -3,6 +3,7 @@ import json
 import os
 
 from analytics import build_correlation_pane_html, build_regime_banner_html
+from cache_manager import stale_text
 from config import GH_REPO, WATCHLIST, format_price
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +18,32 @@ def _source_link(url: str | None, attrs: str, label: str) -> str:
 
 
 NEW_TAB_ATTRS = 'target="_blank" rel="noopener"'
+
+
+def _stale_tag(entry: dict | None) -> str:
+    """Badge « ⚠︎ Cours du 21/12 » quand le cours affiché n'a pas pu être actualisé."""
+    text = stale_text(entry)
+    if not text:
+        return ""
+    return f'<span class="stale-tag" title="Yahoo Finance n\'a pas renvoyé de cours plus récent">⚠︎ {html.escape(text)}</span>'
+
+
+def _stale_notice(market_data: dict, thermometer: list[dict]) -> str:
+    """Bandeau en haut de page : quels cours ne sont pas à jour."""
+    stocks = [name for name, st in market_data.items() if st]
+    stale = [name for name in stocks if market_data[name].get("stale")]
+    names = stale + [str(m.get("label", "")) for m in thermometer if m.get("stale")]
+    if not names:
+        return ""
+    if stale and len(stale) == len(stocks):
+        lead = "Aucun cours de la watchlist n'a pu être actualisé."
+    else:
+        shown = ", ".join(names[:8]) + (f" + {len(names) - 8} autre(s)" if len(names) > 8 else "")
+        lead = f"Cours non actualisés : {shown}."
+    return (
+        f'<section class="stale-notice">⚠︎ <b>{html.escape(lead)}</b> '
+        "Yahoo Finance n'a pas renvoyé de données récentes : le dernier cours connu est affiché, avec sa date.</section>"
+    )
 
 
 def resolve_cat_css_class(cat_raw: str) -> str:
@@ -243,6 +270,7 @@ def build_terminal_html(
                 "tv": tv_sym,
                 "price": format_price(stock["last_price"]) + stock["currency"] if stock else "",
                 "dayPct": round(stock["day_pct"], 2) if stock else None,
+                "stale": stock.get("stale") if stock else None,
             })
         if stock and stock.get("series_1y"):
             compare_series.append({
@@ -277,6 +305,7 @@ def build_terminal_html(
               <span class="thermo-lbl">{html.escape(m['label'])}</span>
               <span class="thermo-val">{html.escape(m['value_str'])}</span>
               <span class="thermo-pct {cls}">{sign}{m['pct']:.2f}%</span>
+              {_stale_tag(m)}
             </div>
             """
         thermo_bar_html = f'<section class="thermo-bar">{t_items}</section>'
@@ -412,6 +441,7 @@ def build_terminal_html(
             price_html = (
                 f'<div class="card-price">'
                 f'<span class="price-val">{price_display}</span>'
+                f'{_stale_tag(stock)}'
                 f'<span class="{day_cls}">{day_display} (24h)</span>'
                 f'<span class="sep">•</span>'
                 f'<span class="{m_cls}">{m_display} (1M)</span>'
@@ -550,7 +580,7 @@ def build_terminal_html(
             data-upside="{upside_val:.2f}">
           <td><strong>{company}</strong> {earnings_tag}</td>
           <td class="muted">{html.escape(sector)}</td>
-          <td class="mono num price-val">{price_display}</td>
+          <td class="mono num price-val">{price_display}{_stale_tag(stock)}</td>
           <td class="mono num {day_cls}">{day_display}</td>
           <td class="mono num {m_cls}">{m_display}</td>
           <td class="mono num {alpha_cls}">{alpha_display}</td>
@@ -581,6 +611,7 @@ def build_terminal_html(
         .replace("__STYLE_CSS__", style_css)
         .replace("__TICKER_CONFIG__", ticker_config)
         .replace("__UPDATED__", html.escape(updated_str))
+        .replace("__STALE_NOTICE__", _stale_notice(market_data, thermometer))
         .replace("__THERMO_BAR__", thermo_bar_html)
         .replace("__REGIME_BAR__", regime_bar_html)
         .replace("__SECTOR_BAR__", sector_bar_html)

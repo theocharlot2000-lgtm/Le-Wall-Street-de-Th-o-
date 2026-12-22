@@ -3,7 +3,7 @@ import json
 import math
 import os
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 GMAIL_USER = os.environ["GMAIL_USER"]
@@ -85,6 +85,16 @@ def safe_float(val) -> float | None:
         return f if math.isfinite(f) else None
     except Exception:
         return None
+
+
+def close_on_or_before(points: list[tuple[date, float]], day: date) -> float | None:
+    """Dernière clôture connue à cette date (points triés du plus ancien au plus récent)."""
+    price = None
+    for d, p in points:
+        if d > day:
+            break
+        price = p
+    return price
 
 
 def format_price(val: float, decimals: int = 2) -> str:

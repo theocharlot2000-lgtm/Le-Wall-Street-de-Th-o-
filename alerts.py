@@ -7,6 +7,8 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 import yfinance as yf
 
+from notify import send_push
+
 GMAIL_USER = os.environ["GMAIL_USER"]
 BREVO_API_KEY = os.environ["BREVO_API_KEY"]
 TEST_MODE = os.environ.get("TEST_MODE", "false").lower() == "true"
@@ -22,6 +24,7 @@ STATE_PATH = "alerts_state.json"
 DEFAULT_ALERT_PCT = 5.0   # seuil si "alert_pct" est absent ; 0 ou null = alertes de variation coupées
 MAX_BAR_AGE_DAYS = 4      # au-delà, la dernière séance est trop vieille (valeur suspendue, ticker mort…)
 STATE_KEEP_DAYS = 14
+PUSH_MAX_ALERTS = 5       # au-delà, la notification du téléphone renvoie vers l'e-mail
 
 CURRENCY_SYMBOLS = {
     "EUR": " €",
@@ -299,7 +302,7 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
         """
 
     test_banner = (
-        '<div style="background-color: #422006; border: 1px solid #facc15; color: #fde047; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 14px;">MODE TEST : aperçu des 3 plus gros mouvements récents, rien n\'est mémorisé.</div>'
+        '<div style="background-color: #422006; border: 1px solid #facc15; color: #fde047; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 14px;">MODE TEST : simple aperçu, rien n\'est mémorisé.</div>'
         if is_test else ""
     )
 
@@ -355,6 +358,41 @@ def build_subject(alerts: list[dict], is_test: bool) -> str:
     return subject
 
 
+def build_push(alerts: list[dict], is_test: bool) -> tuple[str, str, str]:
+    """Titre, texte et lien de la notification téléphone : l'essentiel tient sur un écran verrouillé."""
+    def level(a: dict) -> str:
+        return f"{format_level(a['threshold'])}{a['currency']}"
+
+    top = alerts[0]
+    others = len(alerts) - 1
+    if top["kind"] == "buy":
+        title = f"🎯 {top['name']} sous {level(top)}"
+    elif top["kind"] == "sell":
+        title = f"🎯 {top['name']} au-dessus de {level(top)}"
+    else:
+        title = f"{'🚀' if top['day_pct'] >= 0 else '🔻'} {top['name']} {top['day_pct']:+.1f}%"
+    if others:
+        title += f" (+{others} autre{'s' if others > 1 else ''})"
+    if is_test:
+        title = f"[TEST] {title}"
+
+    lines = []
+    for a in alerts[:PUSH_MAX_ALERTS]:
+        reason = {
+            "buy": f"sous ton seuil d'achat ({level(a)})",
+            "sell": f"au-dessus de ton objectif de vente ({level(a)})",
+        }.get(a["kind"], f"seuil ±{a['threshold']:g}%")
+        lines.append(f"{a['name']} {a['day_pct']:+.2f}% à {format_price(a['price'])}{a['currency']}, {reason}")
+        lines += [f"▸ {h['title']}" for h in a.get("headlines", [])[:1 if others else 2]]
+    if len(alerts) > PUSH_MAX_ALERTS:
+        lines.append(f"… et {len(alerts) - PUSH_MAX_ALERTS} autre(s), détail dans l'e-mail.")
+
+    click = TERMINAL_URL
+    if TERMINAL_URL and top["tv"]:
+        click = f"{TERMINAL_URL}?symbol={quote(top['tv'])}"  # ouvre directement le graphique de la valeur
+    return title, "\n".join(lines), click
+
+
 def send_email(subject: str, html_content: str):
     payload = json.dumps({
         "sender": {"name": "Alertes — Wall Street de Théo", "email": GMAIL_USER},
@@ -386,21 +424,19 @@ if __name__ == "__main__":
     print(f"Vérification des seuils ({time_str})...")
     triggered, all_moves, to_mark = check_watchlist(watchlist, now.date(), state, test_mode=TEST_MODE)
 
-    is_test_fallback = False
     if TEST_MODE:
         if not triggered:
             print("Mode test activé : envoi d'un aperçu avec les 3 plus gros écarts.")
             triggered = all_moves[:3]
-            is_test_fallback = True
         to_mark = {"moves": [], "levels": []}
 
     if not triggered:
-        print("Aucun seuil franchi (ou alerte déjà envoyée). Aucun e-mail envoyé.")
+        print("Aucun seuil franchi (ou alerte déjà envoyée). Ni e-mail ni notification.")
     else:
         for a in triggered[:6]:
             a["headlines"] = fetch_headlines(a["item"])
-        html_body = build_alert_html(triggered, time_str, is_test_fallback)
-        send_email(build_subject(triggered, is_test_fallback), html_body)
+        send_push(*build_push(triggered, TEST_MODE))  # ne bloque jamais l'e-mail
+        send_email(build_subject(triggered, TEST_MODE), build_alert_html(triggered, time_str, TEST_MODE))
         print("Alerte envoyée avec succès !")
         sent_at = now.isoformat(timespec="minutes")
         for key in to_mark["moves"]:

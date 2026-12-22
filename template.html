@@ -35,6 +35,7 @@ __STYLE_CSS__
       <p class="hero-sub">Cross-Asset, fondamentaux, insiders, comparateur Base 100 &amp; Track Record IA — Mis à jour le __UPDATED__</p>
     </header>
 
+    __STALE_NOTICE__
     __THERMO_BAR__
     __REGIME_BAR__
     __SECTOR_BAR__
@@ -582,7 +583,8 @@ __STYLE_CSS__
         const cls = asset.dayPct >= 0 ? "pct-pos" : "pct-neg";
         pctHtml = `<span class="${cls}">${sign}${asset.dayPct.toFixed(2)}%</span>`;
       }
-      btn.innerHTML = `<span>${asset.name}</span>${pctHtml}`;
+      const staleHtml = asset.stale ? `<span class="pill-stale" title="Cours non actualisé (${asset.stale})">⚠︎</span>` : "";
+      btn.innerHTML = `<span>${asset.name}</span>${pctHtml}${staleHtml}`;
       btn.addEventListener("click", () => selectSymbol(asset.tv, asset.name));
       switcher.appendChild(btn);
     });
@@ -600,6 +602,8 @@ __STYLE_CSS__
       const matched = ASSETS.find((a) => a.tv.toLowerCase() === (requested || "").toLowerCase());
       const initial = matched || ASSETS[0];
       selectSymbol(initial.tv, initial.name);
+      // Arrivée depuis un e-mail ou une notification (?symbol=...) : on va droit au graphique demandé.
+      if (matched) setTimeout(() => document.getElementById("cockpit").scrollIntoView({ block: "start" }), 50);
     }
 
     // Bascule Vue Cartes / Mode Screener

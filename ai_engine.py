@@ -6,7 +6,7 @@ from datetime import date
 from google import genai
 from google.genai import types
 
-from config import GEMINI_API_KEY, WATCHLIST
+from config import GEMINI_API_KEY, WATCHLIST, close_on_or_before
 
 GEMINI_MODEL = "gemini-3.1-flash-lite"
 WATCHLIST_BATCH_SIZE = 5
@@ -201,6 +201,8 @@ def summarize_watchlist_batch(
                 "insiders_60d": st["insiders_60d"],
             } if st else None,
         }
+        if st and st.get("stale"):
+            compact_batch[company]["price_warning"] = f"Cours non actualisé, dernier connu : {st['stale']}"
 
     prompt = f"""
     Tu es un analyste quantitatif et fondamental senior. Rédige EN FRANÇAIS une analyse détaillée et rigoureuse pour chaque valeur
@@ -229,6 +231,7 @@ def summarize_watchlist_batch(
     - N'invente AUCUN chiffre absent des données fournies.
     {SRC_RULE}
     - Pour "action" ("acheter", "vendre" ou "attendre") : sois discipliné. Évite "acheter" si le RSI est en surachat (>72) ou si le cours dépasse déjà l'objectif moyen des analystes sans nouveau catalyseur ; privilégie "attendre" si les signaux sont mixtes ou pour les indicateurs obligataires (OAT, Spread OAT–Bund).
+    - Si une valeur a un champ "price_warning", son cours n'est pas à jour : ne commente pas sa variation 24h comme si elle datait d'aujourd'hui.
     - Si aucune actu marquante sur les dernières 24h, mets "sentiment": "ras", "points": [], mais rédige tout de même un "action_reason" complet basé sur les indicateurs techniques et fondamentaux (ou le contexte macro pour l'OAT / Spread).
 
     Données brutes : {json.dumps(compact_batch, ensure_ascii=False)}
@@ -378,7 +381,7 @@ SPX_TICKER = "^GSPC"
 HORIZONS = (("1s", 5, "1 semaine"), ("1m", 21, "1 mois"))
 
 
-def _load_signal_history(path: str = SIGNALS_PATH) -> list[dict]:
+def load_signal_history(path: str = SIGNALS_PATH) -> list[dict]:
     if not os.path.exists(path):
         return []
     try:
@@ -401,7 +404,7 @@ def record_ai_signals(
     iso_date: str,
     path: str = SIGNALS_PATH,
 ) -> list[dict]:
-    history = _load_signal_history(path)
+    history = load_signal_history(path)
     market_lookup = {k.strip().lower(): v for k, v in market_data.items()}
     history = [h for h in history if h.get("date") != iso_date]  # relance le même jour : on remplace
 
@@ -412,8 +415,8 @@ def record_ai_signals(
             continue
         raw_company = item.get("company", "")
         stock = market_data.get(raw_company) or market_lookup.get(raw_company.strip().lower())
-        if not stock or stock.get("_from_cache"):
-            continue  # cours de secours périmé : on n'archive pas un signal basé dessus
+        if not stock or stock.get("_from_cache") or stock.get("stale"):
+            continue  # cours périmé : on n'archive pas un signal basé dessus
         history.append({
             "date": iso_date,
             "company": raw_company,
@@ -438,15 +441,6 @@ def series_points(series_1y: list[dict] | None) -> list[tuple[date, float]]:
             continue
     pts.sort()
     return pts
-
-
-def _close_on_or_before(points: list[tuple[date, float]], day: date) -> float | None:
-    price = None
-    for d, p in points:
-        if d > day:
-            break
-        price = p
-    return price
 
 
 def update_signal_outcomes(
@@ -485,14 +479,30 @@ def update_signal_outcomes(
             # Entrée et sortie lues dans la même série : les ajustements de dividendes s'annulent.
             sig[f"ret_{key}"] = round((exit_price / entry_price - 1) * 100, 2)
             sig[f"exit_{key}"] = exit_date.isoformat()
-            spx_in = _close_on_or_before(spx, entry_date)
-            spx_out = _close_on_or_before(spx, exit_date)
-            if spx_in and spx_out:
+            spx_in = close_on_or_before(spx, entry_date)
+            spx_out = close_on_or_before(spx, exit_date)
+            if spx_in and spx_out and sig.get("ticker") != SPX_TICKER:
                 sig[f"spx_{key}"] = round((spx_out / spx_in - 1) * 100, 2)
             frozen += 1
 
     print(f"Track Record : {frozen} résultat(s) figé(s) à 1 semaine / 1 mois.")
     return frozen
+
+
+def _summarize_results(results: list[dict]) -> dict | None:
+    if not results:
+        return None
+    wins = sum(1 for r in results if r["dir_pct"] > 0)
+    with_spx = [r for r in results if r["vs_spx"] is not None]
+    return {
+        "count": len(results),
+        "wins": wins,
+        "win_rate": round(wins / len(results) * 100, 1),
+        "avg_dir": round(sum(r["dir_pct"] for r in results) / len(results), 2),
+        "beat_spx": sum(1 for r in with_spx if r["vs_spx"] > 0),
+        "spx_count": len(with_spx),
+        "avg_vs_spx": round(sum(r["vs_spx"] for r in with_spx) / len(with_spx), 2) if with_spx else None,
+    }
 
 
 def evaluate_live_track_record(history: list[dict], market_data: dict, today: date) -> dict:
@@ -536,29 +546,86 @@ def evaluate_live_track_record(history: list[dict], market_data: dict, today: da
             row["live_dir"] = round(sign * (current / row["entry"] - 1) * 100, 2)
         rows.append(row)
 
-    def summarize(results: list[dict]) -> dict | None:
-        if not results:
-            return None
-        wins = sum(1 for r in results if r["dir_pct"] > 0)
-        with_spx = [r for r in results if r["vs_spx"] is not None]
-        return {
-            "count": len(results),
-            "wins": wins,
-            "win_rate": round(wins / len(results) * 100, 1),
-            "avg_dir": round(sum(r["dir_pct"] for r in results) / len(results), 2),
-            "beat_spx": sum(1 for r in with_spx if r["vs_spx"] > 0),
-            "spx_count": len(with_spx),
-            "avg_vs_spx": round(sum(r["vs_spx"] for r in with_spx) / len(with_spx), 2) if with_spx else None,
-        }
-
     ref_key = "1m" if stats_input["1m"] else "1s"
     ref = stats_input[ref_key]
     rows.sort(key=lambda r: r["date"][6:] + r["date"][3:5] + r["date"][:2], reverse=True)  # plus récents d'abord
     return {
         "total_logged": len(rows),
-        "horizons": {key: summarize(stats_input[key]) for key, _, _ in HORIZONS},
+        "horizons": {key: _summarize_results(stats_input[key]) for key, _, _ in HORIZONS},
         "best": max(ref, key=lambda r: r["dir_pct"]) if ref else None,
         "worst": min(ref, key=lambda r: r["dir_pct"]) if ref else None,
         "ref_label": dict((k, lbl) for k, _, lbl in HORIZONS)[ref_key],
         "rows": rows[:60],
+    }
+
+
+def weekly_track_record(
+    history: list[dict],
+    series_by_ticker: dict[str, list[tuple[date, float]]],
+    monday: date,
+    today: date,
+) -> dict:
+    """Résumé pour le bilan du dimanche (appeler update_signal_outcomes avant).
+
+    - "emitted" : signaux émis depuis lundi, mesurés provisoirement de leur entrée à la dernière clôture ;
+    - "matured" : résultats à 1 semaine / 1 mois tombés cette semaine ;
+    - "total"   : cumul de tous les résultats définitifs.
+    """
+    complete = {t: [(d, p) for d, p in pts if d < today and p > 0] for t, pts in series_by_ticker.items()}
+    spx = complete.get(SPX_TICKER, [])
+    live, emitted = [], 0
+    matured = {key: [] for key, _, _ in HORIZONS}
+    total = {key: [] for key, _, _ in HORIZONS}
+    entries = []
+
+    def result(sig: dict, ret: float, spx_ret: float | None) -> dict:
+        sign = 1 if sig.get("action") == "acheter" else -1
+        return {
+            "company": sig.get("company", ""),
+            "action": sig.get("action", ""),
+            "date": sig["date"],
+            "dir_pct": round(sign * ret, 2),
+            "vs_spx": round(sign * (ret - spx_ret), 2) if spx_ret is not None else None,
+        }
+
+    for sig in history:
+        try:
+            sig_date = date.fromisoformat(sig["date"])
+            entry_date = date.fromisoformat(sig["entry_date"]) if sig.get("entry_date") else None
+        except (KeyError, ValueError):
+            continue
+        if entry_date:
+            entries.append(entry_date)
+
+        for key, _, _ in HORIZONS:
+            if sig.get(f"ret_{key}") is None:
+                continue
+            res = result(sig, sig[f"ret_{key}"], sig.get(f"spx_{key}"))
+            total[key].append(res)
+            if monday <= date.fromisoformat(sig[f"exit_{key}"]) <= today:
+                matured[key].append(res)
+
+        if not monday <= sig_date <= today:
+            continue
+        emitted += 1
+        pts = complete.get(sig.get("ticker", ""))
+        if not entry_date or not pts or pts[-1][0] <= entry_date:
+            continue  # entré à la dernière clôture : rien à mesurer pour l'instant
+        entry = close_on_or_before(pts, entry_date)
+        last_day, last = pts[-1]
+        spx_in, spx_out = close_on_or_before(spx, entry_date), close_on_or_before(spx, last_day)
+        comparable = spx_in and spx_out and sig.get("ticker") != SPX_TICKER
+        spx_ret = (spx_out / spx_in - 1) * 100 if comparable else None
+        live.append(result(sig, (last / entry - 1) * 100, spx_ret))
+
+    first_entry = min(entries) if entries else None
+    return {
+        "logged": len(history),
+        "emitted": emitted,
+        "live": _summarize_results(live),
+        "matured": {key: _summarize_results(matured[key]) for key, _, _ in HORIZONS},
+        "total": {key: _summarize_results(total[key]) for key, _, _ in HORIZONS},
+        "best": max(live, key=lambda r: r["dir_pct"]) if live else None,
+        "worst": min(live, key=lambda r: r["dir_pct"]) if len(live) > 1 else None,
+        "first_entry": first_entry,
     }

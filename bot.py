@@ -16,6 +16,7 @@ from analytics import (
     detect_conditional_alerts,
 )
 from cache_manager import (
+    flag_stale_prices,
     load_cache,
     merge_market_data,
     merge_radar_x,
@@ -48,6 +49,7 @@ from portfolio import (
     compute_portfolio,
     currency_code,
     parse_portfolio,
+    private_logs,
     resolve_positions,
 )
 from pwa_assets import generate_pwa_assets
@@ -61,16 +63,18 @@ def build_portfolio_summary(market_data: dict, series_by_ticker: dict, today) ->
     print("Valorisation du portefeuille privé...")
     known = {k.strip().lower() for k in WATCHLIST}
     extra_data = {}
-    for pos in positions:
-        if pos["yf"] and pos["name"].strip().lower() not in known:
-            st = fetch_stock_data(pos["yf"], today)  # ligne détenue mais pas suivie : jamais publiée sur le site
-            if st:
-                extra_data[pos["yf"]] = st
+    with private_logs():  # lignes détenues mais pas suivies : ni sur le site, ni dans les journaux publics
+        for pos in positions:
+            if pos["yf"] and pos["name"].strip().lower() not in known:
+                st = fetch_stock_data(pos["yf"], today)
+                if st:
+                    extra_data[pos["yf"]] = st
+        flag_stale_prices(extra_data, [], today)
 
-    resolved, _ = resolve_positions(positions, market_data, extra_data, WATCHLIST)
-    codes = {currency_code(p["stock"]) for p in resolved}
-    codes = {"GBP" if c == "GBp" else c for c in codes}
-    fx = fetch_fx_to_eur(codes)
+        resolved, _ = resolve_positions(positions, market_data, extra_data, WATCHLIST)
+        codes = {currency_code(p["stock"]) for p in resolved}
+        codes = {"GBP" if c == "GBp" else c for c in codes}
+        fx = fetch_fx_to_eur(codes)
 
     benchmarks = {}
     for label, ticker in PORTFOLIO_BENCHMARKS:
@@ -105,6 +109,9 @@ def main() -> None:
     market_data, md_rec = merge_market_data(market_data, prev_cache)
     if th_rec or md_rec:
         print(f"Filet de sécurité cache : {th_rec} indicateurs macro et {md_rec} valeurs restaurés.")
+    stale_names = flag_stale_prices(market_data, thermometer, now.date())
+    if stale_names:
+        print(f"Cours non actualisés, signalés sur le terminal et dans l'e-mail : {', '.join(stale_names)}.")
 
     enrich_relative_strength(market_data)
     sector_pulse = compute_sector_pulse(market_data)
@@ -169,7 +176,7 @@ def main() -> None:
     try:
         portfolio_summary = build_portfolio_summary(market_data, series_by_ticker, now.date())
     except Exception as e:
-        print(f"Bloc portefeuille indisponible : {e}")
+        print(f"Bloc portefeuille indisponible ({type(e).__name__}).")  # pas de détail : journaux publics
 
     print("Génération et envoi de l'e-mail privé...")
     newsletter_html = build_morning_email_html(

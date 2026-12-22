@@ -5,6 +5,7 @@ from datetime import date, datetime
 
 
 CACHE_PATH = "last_good_cache.json"
+MAX_PRICE_AGE_DAYS = 4  # un week-end + un jour férié ; au-delà, le cours est signalé comme ancien
 
 
 def _sanitize(obj):
@@ -103,3 +104,50 @@ def merge_radar_x(current: list[dict], cache: dict) -> list[dict]:
         return current
     cached_radar = cache.get("radar_x", [])
     return cached_radar if isinstance(cached_radar, list) else []
+
+
+def _iso_date(raw) -> date | None:
+    try:
+        return date.fromisoformat(str(raw)[:10])
+    except ValueError:
+        return None
+
+
+def last_price_date(entry: dict) -> date | None:
+    """Date de la dernière séance connue pour une valeur."""
+    try:
+        return _iso_date(entry["series_1y"][-1]["d"])
+    except (KeyError, IndexError, TypeError):
+        return None
+
+
+def flag_stale_prices(market_data: dict, thermometer: list[dict], today: date) -> list[str]:
+    """Date les cours qui n'ont pas pu être actualisés : entry["stale"] = "21/12" (ou "ancien").
+
+    Un cours est ancien s'il sort du cache de secours (Yahoo n'a pas répondu) ou si la dernière séance
+    renvoyée par Yahoo a plus de MAX_PRICE_AGE_DAYS jours (valeur suspendue, ticker en panne).
+    Renvoie les noms des valeurs concernées.
+    """
+    def flag(entry: dict, day: date | None) -> bool:
+        too_old = day is not None and (today - day).days > MAX_PRICE_AGE_DAYS
+        if entry.get("_from_cache") or too_old:
+            entry["stale"] = day.strftime("%d/%m") if day else "ancien"
+            return True
+        entry.pop("stale", None)
+        return False
+
+    names = [
+        name for name, entry in market_data.items()
+        if isinstance(entry, dict) and entry and flag(entry, last_price_date(entry))
+    ]
+    for item in thermometer:
+        flag(item, _iso_date(item.get("date")))
+    return names
+
+
+def stale_text(entry: dict | None) -> str:
+    """« Cours du 21/12 » si le cours n'est pas à jour, sinon une chaîne vide."""
+    day = entry.get("stale") if isinstance(entry, dict) else None
+    if not day:
+        return ""
+    return "Cours ancien" if day == "ancien" else f"Cours du {day}"

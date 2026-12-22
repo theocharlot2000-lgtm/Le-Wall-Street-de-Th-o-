@@ -226,6 +226,12 @@ body {
 .earn-tag { background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
 .card-price { margin-top: 4px; font-size: 12px; font-family: ui-monospace, monospace; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .price-val { color: var(--yellow); font-weight: 700; }
+.stale-tag { background: #422006; color: #fde047; border: 1px solid var(--yellow-dim); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; white-space: nowrap; width: fit-content; }
+.scr-row .stale-tag { display: block; margin: 3px 0 0 auto; }
+.stale-notice { background: #261f04; border: 1px solid var(--yellow-dim); border-left: 4px solid var(--yellow); border-radius: 9px; color: #fde68a; font-size: 13px; line-height: 1.5; padding: 10px 14px; margin-bottom: 12px; }
+.stale-notice b { color: #fde047; }
+.pill-stale { color: #fde047; font-size: 12px; }
+.pill.active .pill-stale { color: #071221; }
 .pos { color: var(--green); font-weight: 700; }
 .neg { color: var(--red); font-weight: 700; }
 .warn { color: var(--yellow); font-weight: 700; }
@@ -440,4 +446,6 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
 
   .thermo-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
   .thermo-card { padding: 8px 8px; }
-  .
+  .sector-pulse { flex-direction: column; align-items: stretch; gap: 8px; }
+  .stale-notice { font-size: 12px; padding: 9px 12px; margin-bottom: 10px; }
+}
