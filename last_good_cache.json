@@ -1,45 +1,45 @@
 {
-  "updated_str": "22/12/2026 à 18h08",
+  "updated_str": "22/12/2026 à 21h56",
   "thermometer": [
     {
       "label": "VIX",
-      "value_str": "17,47",
-      "pct": 2.76,
+      "value_str": "17,37",
+      "pct": 2.18,
       "invert_color": true,
       "date": "2026-12-22"
     },
     {
       "label": "US 10Y",
-      "value_str": "5,02%",
-      "pct": 0.12,
+      "value_str": "5,01%",
+      "pct": 0.02,
       "invert_color": true,
       "date": "2026-12-22"
     },
     {
       "label": "EUR/USD",
-      "value_str": "1,0701",
-      "pct": 0.19,
+      "value_str": "1,0705",
+      "pct": 0.23,
       "invert_color": false,
       "date": "2026-12-22"
     },
     {
       "label": "Or",
-      "value_str": "3 613 $",
-      "pct": -0.62,
+      "value_str": "3 612 $",
+      "pct": -0.66,
       "invert_color": false,
       "date": "2026-12-22"
     },
     {
       "label": "Brent",
-      "value_str": "91,01 $",
-      "pct": 0.44,
+      "value_str": "91,38 $",
+      "pct": 0.85,
       "invert_color": false,
       "date": "2026-12-22"
     },
     {
       "label": "SOX Semi",
-      "value_str": "9 537",
-      "pct": -5.81,
+      "value_str": "9 662",
+      "pct": -4.58,
       "invert_color": false,
       "date": "2026-12-22"
     }
@@ -1145,11 +1145,17 @@
       "beta": 1.21,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -7.24,
-      "alpha_3m": -14.99,
+      "alpha_1m": -7.71,
+      "alpha_3m": -15.41,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "EUR",
+      "yahoo_sector": "Industrials",
+      "yahoo_industry": "Specialty Industrial Machinery",
       "currency": " €",
-      "currency_code": "EUR"
+      "currency_code": "EUR",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "Air Liquide": {
       "ticker": "AI.PA",
@@ -2251,11 +2257,17 @@
       "beta": 0.59,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -7.38,
-      "alpha_3m": 15.29,
+      "alpha_1m": -7.84,
+      "alpha_3m": 14.87,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "EUR",
+      "yahoo_sector": "Basic Materials",
+      "yahoo_industry": "Specialty Chemicals",
       "currency": " €",
-      "currency_code": "EUR"
+      "currency_code": "EUR",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "Intel": {
       "ticker": "INTC",
@@ -2305,7 +2317,7 @@
         58.59,
         58.8,
         59.2,
-        55.7
+        56.83
       ],
       "series_1y": [
         {
@@ -3314,38 +3326,44 @@
         },
         {
           "d": "2026-12-22",
-          "p": 55.7
+          "p": 56.83
         }
       ],
-      "last_price": 55.7,
-      "day_pct": -5.912162162162162,
-      "week_pct": 8.534684333593145,
-      "month_pct": 8.619344773790955,
-      "three_month_pct": -56.276002825967495,
+      "last_price": 56.83,
+      "day_pct": -4.003378378378386,
+      "week_pct": 10.736554949337487,
+      "month_pct": 10.822932917316686,
+      "three_month_pct": -55.38896302692519,
       "month_low": 51.28,
       "month_high": 63.06,
       "high_52w": 140.94,
-      "drawdown_52w": -60.48,
-      "rsi14": 44.5,
-      "mm50": 66.58,
+      "drawdown_52w": -59.68,
+      "rsi14": 46.0,
+      "mm50": 66.6,
       "mm200": 88.7,
-      "vs_mm50": -16.34,
-      "vs_mm200": -37.2,
+      "vs_mm50": -14.67,
+      "vs_mm200": -35.93,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.38,
-      "forward_pe": 31.0,
+      "rel_vol": 0.64,
+      "forward_pe": 31.7,
       "op_margin": 10.3,
       "rev_growth": 20.9,
       "target_mean": 86.81,
-      "analyst_upside": 55.9,
+      "analyst_upside": 52.8,
       "beta": 2.44,
       "short_pct": 3.4,
       "insiders_60d": "1 achat (60j)",
-      "alpha_1m": 3.16,
-      "alpha_3m": -50.87,
+      "alpha_1m": 4.9,
+      "alpha_3m": -50.4,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "USD",
+      "yahoo_sector": "Technology",
+      "yahoo_industry": "Semiconductors",
       "currency": " $",
-      "currency_code": "USD"
+      "currency_code": "USD",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "SpaceX": {
       "ticker": "SPCX",
@@ -3395,7 +3413,7 @@
         152.41,
         154.0,
         151.77,
-        147.7
+        150.59
       ],
       "series_1y": [
         {
@@ -3932,38 +3950,44 @@
         },
         {
           "d": "2026-12-22",
-          "p": 147.7
+          "p": 150.59
         }
       ],
-      "last_price": 147.7,
-      "day_pct": -2.6816893984318515,
-      "week_pct": -1.0385259631490864,
-      "month_pct": 15.580248845762565,
-      "three_month_pct": -0.22292778490847295,
+      "last_price": 150.59,
+      "day_pct": -0.7774922580220114,
+      "week_pct": 0.8978224455611413,
+      "month_pct": 17.841771656624143,
+      "three_month_pct": 1.7293791798959686,
       "month_low": 125.81,
       "month_high": 154.0,
       "high_52w": 211.39,
-      "drawdown_52w": -30.13,
-      "rsi14": 55.2,
-      "mm50": 141.5,
+      "drawdown_52w": -28.76,
+      "rsi14": 58.5,
+      "mm50": 141.56,
       "mm200": null,
-      "vs_mm50": 4.38,
+      "vs_mm50": 6.38,
       "vs_mm200": null,
       "ma_signal": null,
-      "rel_vol": 0.3,
-      "forward_pe": 44.4,
+      "rel_vol": 0.59,
+      "forward_pe": 45.2,
       "op_margin": 1.8,
       "rev_growth": 161.4,
       "target_mean": 251.36,
-      "analyst_upside": 70.2,
+      "analyst_upside": 66.9,
       "beta": null,
       "short_pct": 2.3,
       "insiders_60d": null,
-      "alpha_1m": 10.12,
-      "alpha_3m": 5.19,
+      "alpha_1m": 11.92,
+      "alpha_3m": 6.72,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "USD",
+      "yahoo_sector": "Industrials",
+      "yahoo_industry": "Aerospace & Defense",
       "currency": " $",
-      "currency_code": "USD"
+      "currency_code": "USD",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "S&P 500": {
       "ticker": "^GSPC",
@@ -4013,7 +4037,7 @@
         7196.6,
         7301.33,
         7349.16,
-        7287.48
+        7319.86
       ],
       "series_1y": [
         {
@@ -5022,25 +5046,25 @@
         },
         {
           "d": "2026-12-22",
-          "p": 7287.48
+          "p": 7319.86
         }
       ],
-      "last_price": 7287.48,
-      "day_pct": -0.8392795911369502,
-      "week_pct": 5.715852416638372,
-      "month_pct": 5.456855546503152,
-      "three_month_pct": -5.408138232350708,
+      "last_price": 7319.86,
+      "day_pct": -0.3986850197845765,
+      "week_pct": 6.185572992372475,
+      "month_pct": 5.925425337788451,
+      "three_month_pct": -4.987844182276265,
       "month_low": 6893.46,
       "month_high": 7405.98,
       "high_52w": 7818.93,
-      "drawdown_52w": -6.8,
-      "rsi14": 51.1,
-      "mm50": 7419.38,
-      "mm200": 7384.92,
-      "vs_mm50": -1.78,
-      "vs_mm200": -1.32,
+      "drawdown_52w": -6.38,
+      "rsi14": 52.5,
+      "mm50": 7420.03,
+      "mm200": 7385.08,
+      "vs_mm50": -1.35,
+      "vs_mm200": -0.88,
       "ma_signal": "MM50 > MM200",
-      "rel_vol": 0.16,
+      "rel_vol": 0.32,
       "forward_pe": null,
       "op_margin": null,
       "rev_growth": null,
@@ -5052,8 +5076,14 @@
       "alpha_1m": null,
       "alpha_3m": null,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "",
+      "yahoo_sector": "",
+      "yahoo_industry": "",
       "currency": "",
-      "currency_code": ""
+      "currency_code": "",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "Micron Technology": {
       "ticker": "MU",
@@ -5103,7 +5133,7 @@
         859.81,
         806.37,
         800.0,
-        767.37
+        774.08
       ],
       "series_1y": [
         {
@@ -6112,38 +6142,44 @@
         },
         {
           "d": "2026-12-22",
-          "p": 767.37
+          "p": 774.08
         }
       ],
-      "last_price": 767.37,
-      "day_pct": -4.078749999999999,
-      "week_pct": 3.243817775744694,
-      "month_pct": 29.076045819246104,
-      "three_month_pct": -28.970898589359095,
+      "last_price": 774.08,
+      "day_pct": -3.239999999999995,
+      "week_pct": 4.146597422167217,
+      "month_pct": 30.204706396864655,
+      "three_month_pct": -28.34980932281831,
       "month_low": 594.51,
       "month_high": 859.81,
       "high_52w": 1213.18,
-      "drawdown_52w": -36.75,
-      "rsi14": 50.8,
-      "mm50": 782.83,
-      "mm200": 806.31,
-      "vs_mm50": -1.97,
-      "vs_mm200": -4.83,
+      "drawdown_52w": -36.19,
+      "rsi14": 51.4,
+      "mm50": 782.96,
+      "mm200": 806.34,
+      "vs_mm50": -1.13,
+      "vs_mm200": -4.0,
       "ma_signal": "Death Cross",
-      "rel_vol": 0.38,
-      "forward_pe": 3.7,
+      "rel_vol": 0.59,
+      "forward_pe": 3.8,
       "op_margin": 79.7,
       "rev_growth": 366.3,
       "target_mean": 1298.69,
-      "analyst_upside": 69.2,
+      "analyst_upside": 67.8,
       "beta": 2.46,
       "short_pct": 2.2,
       "insiders_60d": null,
-      "alpha_1m": 23.62,
-      "alpha_3m": -23.56,
+      "alpha_1m": 24.28,
+      "alpha_3m": -23.36,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "USD",
+      "yahoo_sector": "Technology",
+      "yahoo_industry": "Semiconductors",
       "currency": " $",
-      "currency_code": "USD"
+      "currency_code": "USD",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "Thales": {
       "ticker": "HO.PA",
@@ -7245,11 +7281,17 @@
       "beta": 0.1,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 18.67,
-      "alpha_3m": 28.13,
+      "alpha_1m": 18.21,
+      "alpha_3m": 27.71,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "EUR",
+      "yahoo_sector": "Industrials",
+      "yahoo_industry": "Aerospace & Defense",
       "currency": " €",
-      "currency_code": "EUR"
+      "currency_code": "EUR",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "ASML": {
       "ticker": "ASML.AS",
@@ -8351,11 +8393,17 @@
       "beta": 1.37,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -6.89,
-      "alpha_3m": -12.12,
+      "alpha_1m": -7.36,
+      "alpha_3m": -12.54,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "EUR",
+      "yahoo_sector": "Technology",
+      "yahoo_industry": "Semiconductor Equipment & Materials",
       "currency": " €",
-      "currency_code": "EUR"
+      "currency_code": "EUR",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "SK Hynix": {
       "ticker": "000660.KS",
@@ -8410,19 +8458,19 @@
       "series_1y": [
         {
           "d": "2025-12-22",
-          "p": 567717.81
+          "p": 567717.88
         },
         {
           "d": "2025-12-23",
-          "p": 571633.06
+          "p": 571633.12
         },
         {
           "d": "2025-12-24",
-          "p": 575548.44
+          "p": 575548.38
         },
         {
           "d": "2025-12-26",
-          "p": 586315.44
+          "p": 586315.5
         },
         {
           "d": "2025-12-29",
@@ -8430,23 +8478,23 @@
         },
         {
           "d": "2025-12-30",
-          "p": 637214.31
+          "p": 637214.25
         },
         {
           "d": "2026-01-02",
-          "p": 662663.69
+          "p": 662663.75
         },
         {
           "d": "2026-01-05",
-          "p": 681261.38
+          "p": 681261.31
         },
         {
           "d": "2026-01-06",
-          "p": 710626.12
+          "p": 710626.06
         },
         {
           "d": "2026-01-07",
-          "p": 726287.31
+          "p": 726287.25
         },
         {
           "d": "2026-01-08",
@@ -8458,19 +8506,19 @@
         },
         {
           "d": "2026-01-12",
-          "p": 733139.0
+          "p": 733139.06
         },
         {
           "d": "2026-01-13",
-          "p": 722371.94
+          "p": 722372.0
         },
         {
           "d": "2026-01-14",
-          "p": 726287.31
+          "p": 726287.25
         },
         {
           "d": "2026-01-15",
-          "p": 733139.0
+          "p": 733139.06
         },
         {
           "d": "2026-01-16",
@@ -8486,7 +8534,7 @@
         },
         {
           "d": "2026-01-21",
-          "p": 724329.56
+          "p": 724329.69
         },
         {
           "d": "2026-01-22",
@@ -8506,7 +8554,7 @@
         },
         {
           "d": "2026-01-28",
-          "p": 823190.88
+          "p": 823190.81
         },
         {
           "d": "2026-01-29",
@@ -8518,15 +8566,15 @@
         },
         {
           "d": "2026-02-02",
-          "p": 812423.75
+          "p": 812423.69
         },
         {
           "d": "2026-02-03",
-          "p": 887793.25
+          "p": 887793.19
         },
         {
           "d": "2026-02-04",
-          "p": 880941.44
+          "p": 880941.38
         },
         {
           "d": "2026-02-05",
@@ -8534,15 +8582,15 @@
         },
         {
           "d": "2026-02-06",
-          "p": 821233.19
+          "p": 821233.12
         },
         {
           "d": "2026-02-09",
-          "p": 868216.69
+          "p": 868216.75
         },
         {
           "d": "2026-02-10",
-          "p": 857449.75
+          "p": 857449.62
         },
         {
           "d": "2026-02-11",
@@ -8558,15 +8606,15 @@
         },
         {
           "d": "2026-02-19",
-          "p": 875068.5
+          "p": 875068.44
         },
         {
           "d": "2026-02-20",
-          "p": 928903.81
+          "p": 928903.75
         },
         {
           "d": "2026-02-23",
-          "p": 930861.38
+          "p": 930861.5
         },
         {
           "d": "2026-02-24",
@@ -8586,7 +8634,7 @@
         },
         {
           "d": "2026-03-03",
-          "p": 920811.5
+          "p": 920811.56
         },
         {
           "d": "2026-03-04",
@@ -8602,7 +8650,7 @@
         },
         {
           "d": "2026-03-09",
-          "p": 819806.69
+          "p": 819806.62
         },
         {
           "d": "2026-03-10",
@@ -8610,7 +8658,7 @@
         },
         {
           "d": "2026-03-11",
-          "p": 936501.62
+          "p": 936501.69
         },
         {
           "d": "2026-03-12",
@@ -8618,7 +8666,7 @@
         },
         {
           "d": "2026-03-13",
-          "p": 892373.25
+          "p": 892373.31
         },
         {
           "d": "2026-03-16",
@@ -8630,11 +8678,11 @@
         },
         {
           "d": "2026-03-18",
-          "p": 1035545.25
+          "p": 1035545.31
         },
         {
           "d": "2026-03-19",
-          "p": 993378.12
+          "p": 993378.19
         },
         {
           "d": "2026-03-20",
@@ -8642,27 +8690,27 @@
         },
         {
           "d": "2026-03-23",
-          "p": 914927.75
+          "p": 914927.81
         },
         {
           "d": "2026-03-24",
-          "p": 966901.12
+          "p": 966901.19
         },
         {
           "d": "2026-03-25",
-          "p": 975726.81
+          "p": 975726.88
         },
         {
           "d": "2026-03-26",
-          "p": 914927.75
+          "p": 914927.81
         },
         {
           "d": "2026-03-27",
-          "p": 914927.75
+          "p": 914927.81
         },
         {
           "d": "2026-03-30",
-          "p": 856090.0
+          "p": 856089.94
         },
         {
           "d": "2026-03-31",
@@ -8678,7 +8726,7 @@
         },
         {
           "d": "2026-04-03",
-          "p": 859031.94
+          "p": 859031.88
         },
         {
           "d": "2026-04-06",
@@ -8690,19 +8738,19 @@
         },
         {
           "d": "2026-04-08",
-          "p": 1012990.81
+          "p": 1012990.75
         },
         {
           "d": "2026-04-09",
-          "p": 978668.75
+          "p": 978668.69
         },
         {
           "d": "2026-04-10",
-          "p": 1007106.94
+          "p": 1007107.0
         },
         {
           "d": "2026-04-13",
-          "p": 1019855.19
+          "p": 1019855.25
         },
         {
           "d": "2026-04-14",
@@ -8710,7 +8758,7 @@
         },
         {
           "d": "2026-04-15",
-          "p": 1113995.75
+          "p": 1113995.62
         },
         {
           "d": "2026-04-16",
@@ -8718,11 +8766,11 @@
         },
         {
           "d": "2026-04-17",
-          "p": 1106150.62
+          "p": 1106150.75
         },
         {
           "d": "2026-04-20",
-          "p": 1143414.5
+          "p": 1143414.62
         },
         {
           "d": "2026-04-21",
@@ -8762,7 +8810,7 @@
         },
         {
           "d": "2026-05-06",
-          "p": 1569988.62
+          "p": 1569988.5
         },
         {
           "d": "2026-05-07",
@@ -8774,11 +8822,11 @@
         },
         {
           "d": "2026-05-11",
-          "p": 1843584.5
+          "p": 1843584.38
         },
         {
           "d": "2026-05-12",
-          "p": 1799456.12
+          "p": 1799456.0
         },
         {
           "d": "2026-05-13",
@@ -8810,7 +8858,7 @@
         },
         {
           "d": "2026-05-22",
-          "p": 1903402.88
+          "p": 1903402.75
         },
         {
           "d": "2026-05-26",
@@ -9400,7 +9448,7 @@
       "vs_mm50": 1.28,
       "vs_mm200": -18.58,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.53,
+      "rel_vol": 0.72,
       "forward_pe": 2.2,
       "op_margin": 74.5,
       "rev_growth": 327.9,
@@ -9409,11 +9457,17 @@
       "beta": 2.48,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 8.75,
-      "alpha_3m": -26.14,
+      "alpha_1m": 8.28,
+      "alpha_3m": -26.56,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "KRW",
+      "yahoo_sector": "Technology",
+      "yahoo_industry": "Semiconductors",
       "currency": " KRW",
-      "currency_code": "KRW"
+      "currency_code": "KRW",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "NVIDIA": {
       "ticker": "NVDA",
@@ -9463,7 +9517,7 @@
         137.77,
         141.22,
         141.44,
-        134.72
+        134.77
       ],
       "series_1y": [
         {
@@ -9852,7 +9906,7 @@
         },
         {
           "d": "2026-05-12",
-          "p": 219.92
+          "p": 219.93
         },
         {
           "d": "2026-05-13",
@@ -10472,25 +10526,25 @@
         },
         {
           "d": "2026-12-22",
-          "p": 134.72
+          "p": 134.77
         }
       ],
-      "last_price": 134.72,
-      "day_pct": -4.751131221719456,
-      "week_pct": 13.00117429961416,
-      "month_pct": 7.49222053778026,
-      "three_month_pct": -39.91615377753991,
+      "last_price": 134.77,
+      "day_pct": -4.715780542986417,
+      "week_pct": 13.043113571548407,
+      "month_pct": 7.532115215830218,
+      "three_month_pct": -39.89385425028989,
       "month_low": 119.22,
       "month_high": 164.79,
       "high_52w": 238.86,
-      "drawdown_52w": -43.6,
+      "drawdown_52w": -43.58,
       "rsi14": 42.5,
       "mm50": 170.34,
       "mm200": 197.99,
-      "vs_mm50": -20.91,
-      "vs_mm200": -31.96,
+      "vs_mm50": -20.88,
+      "vs_mm200": -31.93,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.35,
+      "rel_vol": 0.54,
       "forward_pe": 8.1,
       "op_margin": 66.1,
       "rev_growth": 103.2,
@@ -10499,11 +10553,17 @@
       "beta": 2.32,
       "short_pct": 1.4,
       "insiders_60d": "3 ventes (60j)",
-      "alpha_1m": 2.04,
-      "alpha_3m": -34.51,
+      "alpha_1m": 1.61,
+      "alpha_3m": -34.91,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "USD",
+      "yahoo_sector": "Technology",
+      "yahoo_industry": "Semiconductors",
       "currency": " $",
-      "currency_code": "USD"
+      "currency_code": "USD",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "AMD": {
       "ticker": "AMD",
@@ -10553,7 +10613,7 @@
         507.18,
         512.84,
         504.94,
-        468.36
+        475.44
       ],
       "series_1y": [
         {
@@ -11562,38 +11622,44 @@
         },
         {
           "d": "2026-12-22",
-          "p": 468.36
+          "p": 475.44
         }
       ],
-      "last_price": 468.36,
-      "day_pct": -7.244425080207546,
-      "week_pct": 12.643401717213013,
-      "month_pct": 10.360753080892582,
-      "three_month_pct": -25.569716810221525,
+      "last_price": 475.44,
+      "day_pct": -5.8422782904899595,
+      "week_pct": 14.346184371918511,
+      "month_pct": 12.029029901741325,
+      "three_month_pct": -24.44458570384261,
       "month_low": 406.03,
       "month_high": 512.84,
       "high_52w": 649.42,
-      "drawdown_52w": -27.88,
-      "rsi14": 50.2,
-      "mm50": 489.45,
-      "mm200": 455.24,
-      "vs_mm50": -4.31,
-      "vs_mm200": 2.88,
+      "drawdown_52w": -26.79,
+      "rsi14": 51.3,
+      "mm50": 489.59,
+      "mm200": 455.27,
+      "vs_mm50": -2.89,
+      "vs_mm200": 4.43,
       "ma_signal": "MM50 > MM200",
-      "rel_vol": 0.41,
-      "forward_pe": 26.6,
+      "rel_vol": 0.65,
+      "forward_pe": 27.0,
       "op_margin": 17.8,
       "rev_growth": 44.7,
-      "target_mean": 643.13,
-      "analyst_upside": 37.3,
+      "target_mean": 643.33,
+      "analyst_upside": 35.3,
       "beta": 2.57,
       "short_pct": 2.7,
       "insiders_60d": "6 ventes (60j)",
-      "alpha_1m": 4.9,
-      "alpha_3m": -20.16,
+      "alpha_1m": 6.1,
+      "alpha_3m": -19.46,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "USD",
+      "yahoo_sector": "Technology",
+      "yahoo_industry": "Semiconductors",
       "currency": " $",
-      "currency_code": "USD"
+      "currency_code": "USD",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "BYD": {
       "ticker": "1211.HK",
@@ -12650,16 +12716,22 @@
       "forward_pe": 10.4,
       "op_margin": 5.5,
       "rev_growth": 13.6,
-      "target_mean": 101.25,
-      "analyst_upside": 79.8,
+      "target_mean": 101.3,
+      "analyst_upside": 79.9,
       "beta": 0.39,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -15.16,
-      "alpha_3m": -25.38,
+      "alpha_1m": -15.63,
+      "alpha_3m": -25.81,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "CNY",
+      "yahoo_sector": "Consumer Cyclical",
+      "yahoo_industry": "Auto Manufacturers",
       "currency": " HKD",
-      "currency_code": "HKD"
+      "currency_code": "HKD",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "Safran": {
       "ticker": "SAF.PA",
@@ -13761,11 +13833,17 @@
       "beta": 0.89,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 1.52,
-      "alpha_3m": 1.63,
+      "alpha_1m": 1.05,
+      "alpha_3m": 1.21,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "EUR",
+      "yahoo_sector": "Industrials",
+      "yahoo_industry": "Aerospace & Defense",
       "currency": " €",
-      "currency_code": "EUR"
+      "currency_code": "EUR",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "Exail Technologies": {
       "ticker": "EXA.PA",
@@ -14867,11 +14945,17 @@
       "beta": 1.13,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -2.52,
-      "alpha_3m": 9.5,
+      "alpha_1m": -2.99,
+      "alpha_3m": 9.08,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "EUR",
+      "yahoo_sector": "Industrials",
+      "yahoo_industry": "Aerospace & Defense",
       "currency": " €",
-      "currency_code": "EUR"
+      "currency_code": "EUR",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "Oracle": {
       "ticker": "ORCL",
@@ -14921,7 +15005,7 @@
         120.01,
         120.46,
         120.98,
-        116.34
+        117.77
       ],
       "series_1y": [
         {
@@ -15930,38 +16014,44 @@
         },
         {
           "d": "2026-12-22",
-          "p": 116.34
+          "p": 117.77
         }
       ],
-      "last_price": 116.34,
-      "day_pct": -3.8353446850719135,
-      "week_pct": 7.403988183161014,
-      "month_pct": 14.971835161577237,
-      "three_month_pct": -16.32021865784363,
+      "last_price": 117.77,
+      "day_pct": -2.6533311291122565,
+      "week_pct": 8.724150664697197,
+      "month_pct": 16.385018282438978,
+      "three_month_pct": -15.291663669711578,
       "month_low": 94.8,
       "month_high": 120.98,
       "high_52w": 246.38,
-      "drawdown_52w": -52.78,
-      "rsi14": 54.6,
-      "mm50": 117.54,
-      "mm200": 147.66,
-      "vs_mm50": -1.02,
-      "vs_mm200": -21.21,
+      "drawdown_52w": -52.2,
+      "rsi14": 56.1,
+      "mm50": 117.56,
+      "mm200": 147.67,
+      "vs_mm50": 0.18,
+      "vs_mm200": -20.25,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.27,
-      "forward_pe": 10.7,
+      "rel_vol": 0.43,
+      "forward_pe": 10.8,
       "op_margin": 35.3,
       "rev_growth": 37.6,
       "target_mean": 204.25,
-      "analyst_upside": 75.6,
+      "analyst_upside": 73.4,
       "beta": 1.81,
       "short_pct": 2.6,
       "insiders_60d": null,
-      "alpha_1m": 9.51,
-      "alpha_3m": -10.91,
+      "alpha_1m": 10.46,
+      "alpha_3m": -10.3,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "USD",
+      "yahoo_sector": "Technology",
+      "yahoo_industry": "Software - Infrastructure",
       "currency": " $",
-      "currency_code": "USD"
+      "currency_code": "USD",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "Astera Labs": {
       "ticker": "ALAB",
@@ -16011,7 +16101,7 @@
         237.81,
         240.62,
         224.49,
-        205.11
+        207.13
       ],
       "series_1y": [
         {
@@ -17020,38 +17110,44 @@
         },
         {
           "d": "2026-12-22",
-          "p": 205.11
+          "p": 207.13
         }
       ],
-      "last_price": 205.11,
-      "day_pct": -8.63290124281705,
-      "week_pct": 9.217252396166135,
-      "month_pct": 13.728860548932643,
-      "three_month_pct": -43.10560039943413,
+      "last_price": 207.13,
+      "day_pct": -7.733083879014662,
+      "week_pct": 10.29286474973375,
+      "month_pct": 14.848904907125036,
+      "three_month_pct": -42.54528307120468,
       "month_low": 179.5,
       "month_high": 240.62,
       "high_52w": 483.02,
-      "drawdown_52w": -57.54,
-      "rsi14": 47.6,
-      "mm50": 229.44,
-      "mm200": 266.37,
-      "vs_mm50": -10.6,
-      "vs_mm200": -23.0,
+      "drawdown_52w": -57.12,
+      "rsi14": 48.1,
+      "mm50": 229.48,
+      "mm200": 266.38,
+      "vs_mm50": -9.74,
+      "vs_mm200": -22.24,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.42,
-      "forward_pe": 28.2,
+      "rel_vol": 0.75,
+      "forward_pe": 28.5,
       "op_margin": 25.5,
       "rev_growth": 153.7,
       "target_mean": 326.3,
-      "analyst_upside": 59.1,
+      "analyst_upside": 57.5,
       "beta": 3.93,
       "short_pct": 7.0,
       "insiders_60d": "6 ventes (60j)",
-      "alpha_1m": 8.27,
-      "alpha_3m": -37.7,
+      "alpha_1m": 8.92,
+      "alpha_3m": -37.56,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "USD",
+      "yahoo_sector": "Technology",
+      "yahoo_industry": "Semiconductors",
       "currency": " $",
-      "currency_code": "USD"
+      "currency_code": "USD",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "Samsung Electronics": {
       "ticker": "005930.KS",
@@ -17106,11 +17202,11 @@
       "series_1y": [
         {
           "d": "2025-12-22",
-          "p": 107749.46
+          "p": 107749.45
         },
         {
           "d": "2025-12-23",
-          "p": 108724.56
+          "p": 108724.55
         },
         {
           "d": "2025-12-24",
@@ -17126,7 +17222,7 @@
         },
         {
           "d": "2025-12-30",
-          "p": 117483.82
+          "p": 117483.81
         },
         {
           "d": "2026-01-02",
@@ -17134,31 +17230,31 @@
         },
         {
           "d": "2026-01-05",
-          "p": 135317.05
+          "p": 135317.06
         },
         {
           "d": "2026-01-06",
-          "p": 136100.94
+          "p": 136100.92
         },
         {
           "d": "2026-01-07",
-          "p": 138158.61
+          "p": 138158.62
         },
         {
           "d": "2026-01-08",
-          "p": 136002.95
+          "p": 136002.94
         },
         {
           "d": "2026-01-09",
-          "p": 136198.92
+          "p": 136198.91
         },
         {
           "d": "2026-01-12",
-          "p": 136002.95
+          "p": 136002.94
         },
         {
           "d": "2026-01-13",
-          "p": 134827.14
+          "p": 134827.12
         },
         {
           "d": "2026-01-14",
@@ -17198,11 +17294,11 @@
         },
         {
           "d": "2026-01-27",
-          "p": 156285.8
+          "p": 156285.81
         },
         {
           "d": "2026-01-28",
-          "p": 159127.36
+          "p": 159127.38
         },
         {
           "d": "2026-01-29",
@@ -17210,11 +17306,11 @@
         },
         {
           "d": "2026-01-30",
-          "p": 157265.66
+          "p": 157265.67
         },
         {
           "d": "2026-02-02",
-          "p": 147369.2
+          "p": 147369.19
         },
         {
           "d": "2026-02-03",
@@ -17222,7 +17318,7 @@
         },
         {
           "d": "2026-02-04",
-          "p": 165692.34
+          "p": 165692.36
         },
         {
           "d": "2026-02-05",
@@ -17234,11 +17330,11 @@
         },
         {
           "d": "2026-02-09",
-          "p": 163046.77
+          "p": 163046.75
         },
         {
           "d": "2026-02-10",
-          "p": 162458.84
+          "p": 162458.86
         },
         {
           "d": "2026-02-11",
@@ -17266,11 +17362,11 @@
         },
         {
           "d": "2026-02-24",
-          "p": 195969.67
+          "p": 195969.66
         },
         {
           "d": "2026-02-25",
-          "p": 199399.14
+          "p": 199399.12
         },
         {
           "d": "2026-02-26",
@@ -17286,7 +17382,7 @@
         },
         {
           "d": "2026-03-04",
-          "p": 168729.89
+          "p": 168729.88
         },
         {
           "d": "2026-03-05",
@@ -17302,7 +17398,7 @@
         },
         {
           "d": "2026-03-10",
-          "p": 184113.5
+          "p": 184113.52
         },
         {
           "d": "2026-03-11",
@@ -17310,11 +17406,11 @@
         },
         {
           "d": "2026-03-12",
-          "p": 184113.5
+          "p": 184113.52
         },
         {
           "d": "2026-03-13",
-          "p": 179802.17
+          "p": 179802.16
         },
         {
           "d": "2026-03-16",
@@ -17322,23 +17418,23 @@
         },
         {
           "d": "2026-03-17",
-          "p": 189992.58
+          "p": 189992.59
         },
         {
           "d": "2026-03-18",
-          "p": 204298.38
+          "p": 204298.36
         },
         {
           "d": "2026-03-19",
-          "p": 196459.59
+          "p": 196459.58
         },
         {
           "d": "2026-03-20",
-          "p": 195381.77
+          "p": 195381.75
         },
         {
           "d": "2026-03-23",
-          "p": 182545.75
+          "p": 182545.73
         },
         {
           "d": "2026-03-24",
@@ -17362,7 +17458,7 @@
         },
         {
           "d": "2026-03-31",
-          "p": 164169.75
+          "p": 164169.73
         },
         {
           "d": "2026-04-01",
@@ -17370,7 +17466,7 @@
         },
         {
           "d": "2026-04-02",
-          "p": 175166.77
+          "p": 175166.75
         },
         {
           "d": "2026-04-03",
@@ -17398,7 +17494,7 @@
         },
         {
           "d": "2026-04-13",
-          "p": 197357.16
+          "p": 197357.17
         },
         {
           "d": "2026-04-14",
@@ -17414,7 +17510,7 @@
         },
         {
           "d": "2026-04-17",
-          "p": 212085.31
+          "p": 212085.3
         },
         {
           "d": "2026-04-20",
@@ -17434,7 +17530,7 @@
         },
         {
           "d": "2026-04-24",
-          "p": 215521.88
+          "p": 215521.89
         },
         {
           "d": "2026-04-27",
@@ -17446,7 +17542,7 @@
         },
         {
           "d": "2026-04-29",
-          "p": 221904.08
+          "p": 221904.06
         },
         {
           "d": "2026-04-30",
@@ -17458,7 +17554,7 @@
         },
         {
           "d": "2026-05-06",
-          "p": 261179.14
+          "p": 261179.12
         },
         {
           "d": "2026-05-07",
@@ -17474,7 +17570,7 @@
         },
         {
           "d": "2026-05-12",
-          "p": 273943.5
+          "p": 273943.53
         },
         {
           "d": "2026-05-13",
@@ -17482,7 +17578,7 @@
         },
         {
           "d": "2026-05-14",
-          "p": 290635.41
+          "p": 290635.44
         },
         {
           "d": "2026-05-15",
@@ -17494,11 +17590,11 @@
         },
         {
           "d": "2026-05-19",
-          "p": 270506.97
+          "p": 270506.94
         },
         {
           "d": "2026-05-20",
-          "p": 270997.88
+          "p": 270997.91
         },
         {
           "d": "2026-05-21",
@@ -17506,11 +17602,11 @@
         },
         {
           "d": "2026-05-22",
-          "p": 287198.88
+          "p": 287198.84
         },
         {
           "d": "2026-05-26",
-          "p": 293581.03
+          "p": 293581.06
         },
         {
           "d": "2026-05-27",
@@ -17522,7 +17618,7 @@
         },
         {
           "d": "2026-05-29",
-          "p": 311254.84
+          "p": 311254.81
         },
         {
           "d": "2026-06-01",
@@ -17530,7 +17626,7 @@
         },
         {
           "d": "2026-06-02",
-          "p": 353966.44
+          "p": 353966.47
         },
         {
           "d": "2026-06-04",
@@ -17542,27 +17638,27 @@
         },
         {
           "d": "2026-06-08",
-          "p": 290144.5
+          "p": 290144.47
         },
         {
           "d": "2026-06-09",
-          "p": 316164.19
+          "p": 316164.22
         },
         {
           "d": "2026-06-10",
-          "p": 297017.62
+          "p": 297017.59
         },
         {
           "d": "2026-06-11",
-          "p": 293581.03
+          "p": 293581.06
         },
         {
           "d": "2026-06-12",
-          "p": 316655.16
+          "p": 316655.12
         },
         {
           "d": "2026-06-15",
-          "p": 330892.38
+          "p": 330892.34
         },
         {
           "d": "2026-06-16",
@@ -17570,19 +17666,19 @@
         },
         {
           "d": "2026-06-17",
-          "p": 340220.16
+          "p": 340220.19
         },
         {
           "d": "2026-06-18",
-          "p": 355930.22
+          "p": 355930.19
         },
         {
           "d": "2026-06-19",
-          "p": 347584.28
+          "p": 347584.25
         },
         {
           "d": "2026-06-22",
-          "p": 347093.31
+          "p": 347093.34
         },
         {
           "d": "2026-06-23",
@@ -17590,15 +17686,15 @@
         },
         {
           "d": "2026-06-24",
-          "p": 334328.91
+          "p": 334328.94
         },
         {
           "d": "2026-06-25",
-          "p": 352002.72
+          "p": 352002.69
         },
         {
           "d": "2026-06-26",
-          "p": 333347.06
+          "p": 333347.03
         },
         {
           "d": "2026-06-29",
@@ -18088,7 +18184,7 @@
       "three_month_pct": -27.656098922177218,
       "month_low": 170700.0,
       "month_high": 201000.0,
-      "high_52w": 355930.22,
+      "high_52w": 355930.19,
       "drawdown_52w": -47.85,
       "rsi14": 48.2,
       "mm50": 199472.0,
@@ -18096,7 +18192,7 @@
       "vs_mm50": -6.95,
       "vs_mm200": -22.34,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.85,
+      "rel_vol": 1.11,
       "forward_pe": 2.4,
       "op_margin": 46.1,
       "rev_growth": 126.9,
@@ -18105,55 +18201,61 @@
       "beta": 1.62,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -4.09,
-      "alpha_3m": -22.25,
+      "alpha_1m": -4.56,
+      "alpha_3m": -22.67,
       "earnings_soon": null,
+      "earnings_date": null,
+      "financial_currency": "KRW",
+      "yahoo_sector": "Technology",
+      "yahoo_industry": "Consumer Electronics",
       "currency": " KRW",
-      "currency_code": "KRW"
+      "currency_code": "KRW",
+      "earnings_watch": null,
+      "earnings_sheet": null
     },
     "OAT 10 ans (Dette France)": null,
     "Spread OAT–Bund 10 ans": null
   },
   "radar_x": [
     {
+      "person": "Jensen Huang",
+      "handle": "PDG NVIDIA",
+      "category": "Science & Tech",
+      "impact_level": "fort",
+      "headline": "Nvidia renforce le contrôle sur l'exportation illégale de ses puces",
+      "quote": "Jensen Huang s'engage personnellement à empêcher la contrebande de puces Nvidia vers des marchés restreints.",
+      "market_impact": "Cette mesure vise à apaiser les régulateurs américains et à stabiliser la chaîne d'approvisionnement mondiale face aux tensions géopolitiques sur l'IA.",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPbGFueW5sUXk3NkN0cjh1RmFjRmRCUmlMZWRNV1FydTREdEt0alh4YWdRMFpuczdiZ3BqbjRLd2JGX3d4c2sxdE42VEZQTjBndHdDMG9sSmRwSmktY0ZpZXBEX3FCQ25NSXBiZGQ1eXBXVVZnamxOOUJlM3d3bjBDOUxGZUwxcjV3VFh0UHhCSnktbzUtNzMyaGNWb2piLXhBdjEtWg?oc=5"
+    },
+    {
       "person": "Donald Trump",
       "handle": "@realDonaldTrump",
       "category": "Politique",
       "impact_level": "fort",
       "headline": "Imposition de droits de douane de 100 % sur le charbon sidérurgique",
-      "quote": "L'administration Trump a instauré une taxe douanière de 100 % sur le charbon utilisé dans la production d'acier.",
-      "market_impact": "Cette mesure risque d'accroître les coûts de production pour l'industrie sidérurgique américaine et de provoquer des tensions commerciales avec les pays exportateurs de charbon.",
+      "quote": "L'administration Trump instaure une taxe de 100 % sur le charbon utilisé dans la production d'acier.",
+      "market_impact": "Cette décision impacte directement les coûts de production industrielle et pourrait entraîner des mesures de rétorsion commerciale de la part des partenaires internationaux.",
       "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOT1FwS084MElOTzhpNW15dGVONEhOalMwWVhZRkdHdnRqMlRUUlczUXF3alozTWxJdS05UnRpZlgtME1tMDFJbW5FMzdxd280RkRMR3pXR3RJdUM3U0ZjT2ZfQ01PM3kwSE5IZ2JMQ2ozdEttd2lFYVlVZXB4OTYwWkN2WDdmQi1aeXJuSUhOOWVDNEJCSEVuM2hB0gGfAUFVX3lxTE02dm4tdWdHaEVHUXA4NktiMDUyRElXNnVlWFJBNnpWWkpWdHZuR3dGMGJwbmtkVXNVLVhEampXQWNZeU8xcXZqeWM0eWdrNjREVDdyT0wzeEJxdGVqUmRqdHpSa2NHQi13eEdOMmI4VzA1LUxVc3VOOFE1Tlg3WThCdkt6NjhpRkQ1WGNLckRmbW12ZjhudW96RnFYR0dEWQ?oc=5"
     },
     {
-      "person": "Christine Lagarde",
-      "handle": "BCE",
-      "category": "Banques centrales",
-      "impact_level": "fort",
-      "headline": "La BCE procède à une nouvelle hausse des taux directeurs",
-      "quote": "La Banque centrale européenne a annoncé une hausse supplémentaire de ses taux directeurs sous la direction de Christine Lagarde.",
-      "market_impact": "Ce resserrement monétaire vise à contrer l'inflation persistante en zone euro, pesant sur les conditions de financement des entreprises et la valorisation des actifs boursiers.",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQVnhyMGdjZWhreG1ZNWw2aDd5X0JEOFM1OUJPZ1VEeHNJNjdNVWJPVzMxVURXTmtfdjViWWRncjFsMjhfb2FPd3RvM21TNE5zZVVSVVA5Zm9XQzlUYU1LNEZsM1A4MkJXcEc0cDI1V2tGQ2kyR3ZnWU1hQXBpU0k2Y3pvTWNzTXRyR3ZuY2NwM0FNUUFzQ0gwSUV3VmJDZTB6RUJDWHdrTkhYZDRnNjQ0?oc=5"
-    },
-    {
-      "person": "Donald Trump",
-      "handle": "@realDonaldTrump",
+      "person": "Elon Musk",
+      "handle": "@elonmusk",
       "category": "Géopolitique",
       "impact_level": "moyen",
-      "headline": "Tensions diplomatiques accrues avec la Chine et l'Union européenne",
-      "quote": "La politique étrangère de fin d'année est marquée par des impasses avec l'Iran et des désaccords persistants avec la Chine et les alliés européens.",
-      "market_impact": "L'incertitude géopolitique renforce la volatilité sur les marchés internationaux et complique les chaînes d'approvisionnement mondiales, notamment dans le secteur technologique.",
-      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOX2dMZ18tdS1mLUZOaXJPV1Q2WVl1N2xyVURkRndDdUJaSzZGTF82dTViM3BUYU5tTGVFTlJMZ3RjZDVFazRTU29UaUxsZ3MxQVJRdGZSdnBJeHN5ZG9rXzBrNmpfX1N4OV9zRlQtQ2h1VmxaX2RrZTFuMVRLdE1jNHdEcnlodmtRcnc?oc=5"
+      "headline": "Dépendance du Pentagone vis-à-vis de SpaceX : une inquiétude croissante",
+      "quote": "Des interrogations émergent sur la capacité des États-Unis à encadrer l'influence grandissante de SpaceX sur les infrastructures de défense.",
+      "market_impact": "Le secteur de la défense surveille de près cette concentration de pouvoir technologique, qui pourrait modifier les futurs contrats militaires et la souveraineté spatiale.",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNQmJ3WVZJYVhXOEctT0hGb19MTU9fRlZ1MGd2ZlBnWl9SdGhlZC1weXZlQjBVbXVGT0hua2ZrUjY5N2VQaWNHX0FwQ1lrT0RxeFh1RGd5OFdjVHRoaF9rdDNOQ0xDSm5ndV9tVmh1WWVxVlNBTXpva2xsZW9tU2F2Uw?oc=5"
     },
     {
-      "person": "Donald Trump",
-      "handle": "@realDonaldTrump",
+      "person": "Jensen Huang",
+      "handle": "PDG NVIDIA",
       "category": "Science & Tech",
       "impact_level": "moyen",
-      "headline": "Incertitude sur le veto présidentiel concernant les restrictions d'exportation de puces",
-      "quote": "La Chine et l'UE s'opposent à la loi américaine restreignant les exportations de semi-conducteurs, interrogeant sur un possible veto de Trump.",
-      "market_impact": "Une décision sur ces restrictions impactera directement les revenus des géants américains des semi-conducteurs et la stratégie d'approvisionnement des entreprises technologiques mondiales.",
-      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPNVBZZTZGUW1aTE5NSXZkYjQ5SjZVZDZGRmNVTk9hLWlsMnhnNmdqdHlLVmh4a1ZKWVBYX3VsaWkwMk4yTlE3WTFDclF2S1RlVklsNWZWWHh4TUZ4YTVJTDd4NVgtdEpBMkdqTENRcDR6dVBtSkJEdFFneFpKUUNPSWxZbWt3Vjd6MWVqMUVvMVg5akFPMnp0RWctbmt6V3A1QVc2TXFrdw?oc=5"
+      "headline": "Nvidia formalise un plan de succession pour assurer la continuité",
+      "quote": "Le PDG confirme l'existence d'un plan de succession d'urgence pour garantir la stabilité de l'entreprise en cas d'imprévu.",
+      "market_impact": "Cette annonce vise à rassurer les investisseurs institutionnels sur la gouvernance à long terme du leader mondial des semi-conducteurs.",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOX3hxTXY1U2ZBN2tTOUtYZ0lCTHV4RWZpVDNhZ3pXNDBaeVFDV2ZrU3BBS1Q3al9uUDU5eHhsN0FoWlUyZ2JrS00yYjhadnpIMFk5TDlEcWJEYldCS0FWVkh1N09oOHBVR1pycGlJbmF4Rld3WFdCWDdlYUdHaGh1dlY0VjNYc0JERnR5aVowLW9CT1p6TFE1ejRRY19EbkpsZjhqS0RUWlNZYnJVWjE3a2JjeTVfZw?oc=5"
     }
   ]
 }
