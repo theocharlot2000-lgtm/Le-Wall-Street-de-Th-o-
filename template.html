@@ -1002,14 +1002,14 @@ __STYLE_CSS__
     // - Rien ne change tant qu'on n'a pas appuyé sur « Enregistrer ».
     // - L'enregistrement part de la liste présente sur GitHub, pas de celle de la page : deux appareils
     //   peuvent la modifier sans s'écraser.
-    // - GitHub reconstruit ensuite le terminal (environ 2 min), sans envoyer d'e-mail.
+    // - GitHub reconstruit ensuite le terminal (2 à 3 min), sans envoyer d'e-mail.
     (() => {
       const PAGE_LIST = __WATCHLIST_JSON__;  // la liste affichée par cette page
       const PAGE_STAMP = "__UPDATED__";      // et sa date de fabrication
       const TOKEN_KEY = "theo_gh_token";
       const UPDATE_KEY = "theo_wl_update";
       const WORKFLOW = "/actions/workflows/main.yml";
-      const BUILD_MS = 130000;               // durée habituelle d'une mise à jour, pour la barre de progression
+      const BUILD_MS = 150000;               // durée habituelle d'une mise à jour, pour la barre de progression
       const POLL_MS = 6000;
       const NUMBERS = ["buy_below", "sell_above", "alert_pct"];
       const MORE_SECTORS = [
@@ -1381,6 +1381,8 @@ __STYLE_CSS__
           store(UPDATE_KEY, "");
           update = { ...rec, checked: true, closed: true, added: rec.added.map((x) => find(PAGE_LIST, keyOf(x.name))) };
           phase = "fresh";
+          // Remplace la copie gardée 10 min par le navigateur : sinon l'ancienne liste reviendrait à la prochaine ouverture.
+          fetch(location.pathname, { cache: "reload" }).catch(() => {});
           return;
         }
         update = { ...rec, resumed: true, done: false };
@@ -1424,7 +1426,7 @@ __STYLE_CSS__
         if (phase === "building") {
           return {
             title: "Le terminal se met à jour",
-            detail: queued ? "Une autre mise à jour se termine d'abord." : "Environ 2 min. Tu peux quitter la page, ça continue tout seul.",
+            detail: queued ? "Une autre mise à jour se termine d'abord." : "Compte 2 à 3 min. Tu peux quitter la page, ça continue tout seul.",
           };
         }
         if (phase === "ready") return { title: "C'est prêt", detail: summary(update), tone: "ok", buttons: [["Voir le résultat", reload]] };
