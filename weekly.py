@@ -164,13 +164,19 @@ def fetch_week_ahead_news() -> list[dict]:
 
 def generate_weekly_analysis(perfs: list[dict], upcoming_earnings: list[dict], news: list[dict]) -> dict:
     client = genai.Client(api_key=GEMINI_API_KEY)
+    # L'IA cite un identifiant court (W3) au lieu de recopier l'URL : moins de tokens, aucun lien inventé.
+    links = {}
+    tagged_news = []
+    for i, art in enumerate(news, start=1):
+        links[f"W{i}"] = art.get("link", "")
+        tagged_news.append({"id": f"W{i}", **{k: v for k, v in art.items() if k != "link"}})
     payload = {
         "watchlist_5d_ranking": [
             {"name": p["name"], "sector": p["sector"], "week_pct": round(p["week_pct"], 2)}
             for p in perfs
         ],
         "watchlist_earnings_next_week": upcoming_earnings,
-        "news_and_agenda": news,
+        "news_and_agenda": tagged_news,
     }
 
     prompt = f"""
@@ -185,7 +191,7 @@ def generate_weekly_analysis(perfs: list[dict], upcoming_earnings: list[dict], n
           "category": "Banques centrales" | "Macro & Inflation" | "Politique" | "Résultats",
           "event": "Nom clair de l'événement ou publication à surveiller",
           "why": "Pourquoi c'est important pour les marchés et/ou la watchlist en 2 phrases précises.",
-          "url": "URL exacte de l'article source (ou vide si issu directement de la watchlist)"
+          "src": "Identifiant de l'article source tel que fourni dans le champ id (ex: W3), ou vide si issu directement de la watchlist"
         }}
       ],
       "watchlist_focus": "Paragraphe de 3 phrases sur les valeurs de la watchlist à surveiller en priorité la semaine prochaine (résultats imminents, rebonds techniques ou prises de bénéfices potentielles)."
@@ -195,6 +201,7 @@ def generate_weekly_analysis(perfs: list[dict], upcoming_earnings: list[dict], n
     - Tout rédiger en français fluide (même si certaines sources sont en anglais).
     - 5 à 6 éléments maximum dans "macro_agenda", triés par importance.
     - N'invente aucune date ni aucun chiffre absent des données fournies.
+    - Pour "src", recopie uniquement un identifiant "id" présent dans les données ; n'écris jamais d'URL.
 
     Données : {json.dumps(payload, ensure_ascii=False)}
     """
@@ -221,12 +228,18 @@ def generate_weekly_analysis(perfs: list[dict], upcoming_earnings: list[dict], n
     if response is None:
         raise last_err
 
-    text = response.text.strip()
+    text = (response.text or "").strip()
     if text.startswith("```json"):
         text = text[7:]
+    elif text.startswith("```"):
+        text = text[3:]
     if text.endswith("```"):
         text = text[:-3]
-    return json.loads(text.strip())
+    result = json.loads(text.strip())
+    for ev in result.get("macro_agenda", []) or []:
+        if isinstance(ev, dict):
+            ev["url"] = links.get(str(ev.pop("src", "") or "").strip(), "")
+    return result
 
 
 def build_weekly_html(perfs: list[dict], upcoming_earnings: list[dict], ai: dict, date_str: str) -> str:

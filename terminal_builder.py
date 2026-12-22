@@ -8,6 +8,17 @@ from config import GH_REPO, WATCHLIST, format_price
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
+def _source_link(url: str | None, attrs: str, label: str) -> str:
+    """Lien vers l'article, ou rien si l'IA n'a pas cité de source valide."""
+    url = str(url or "").strip()
+    if not url.startswith(("https://", "http://")):
+        return ""
+    return f'<a href="{html.escape(url, quote=True)}" {attrs}>{label}</a>'
+
+
+NEW_TAB_ATTRS = 'target="_blank" rel="noopener"'
+
+
 def resolve_cat_css_class(cat_raw: str) -> str:
     key = cat_raw.strip().lower()
     if "géopolit" in key or "geopolit" in key:
@@ -24,81 +35,98 @@ def resolve_cat_css_class(cat_raw: str) -> str:
 
 
 def build_track_record_pane_html(tr: dict) -> str:
-    def render_kpi(label: str, stats: dict | None, fallback: str = "En attente") -> str:
+    def pct_html(val: float | None, suffix: str = "%") -> str:
+        if val is None:
+            return '<span class="muted">—</span>'
+        cls = "pos" if val >= 0 else "neg"
+        return f'<span class="{cls}">{val:+.2f}{suffix}</span>'
+
+    def render_kpi(label: str, stats: dict | None, wait_txt: str) -> str:
         if not stats:
             return f"""
             <div class="tr-kpi">
               <span class="tr-kpi-lbl">{label}</span>
-              <span class="tr-kpi-val muted">{fallback}</span>
-              <span class="tr-kpi-sub">Évalué dès J+5</span>
+              <span class="tr-kpi-val muted">En attente</span>
+              <span class="tr-kpi-sub">{wait_txt}</span>
             </div>
             """
         cls = "pos" if stats["win_rate"] >= 50 else "neg"
-        pcls = "pos" if stats["avg_dir"] >= 0 else "neg"
+        spx_line = ""
+        if stats["avg_vs_spx"] is not None:
+            spx_line = f'<span class="tr-kpi-sub">vs S&amp;P 500 : {pct_html(stats["avg_vs_spx"], " pts")} • battu {stats["beat_spx"]}/{stats["spx_count"]}</span>'
         return f"""
         <div class="tr-kpi">
           <span class="tr-kpi-lbl">{label} ({stats['count']} signaux)</span>
-          <span class="tr-kpi-val {cls}">{stats['win_rate']}% <small>({stats['wins']}/{stats['count']})</small></span>
-          <span class="tr-kpi-sub {pcls}">Perf. moy. : {stats['avg_dir']:+.2f}%</span>
+          <span class="tr-kpi-val {cls}">{stats['win_rate']}% <small>gagnants ({stats['wins']}/{stats['count']})</small></span>
+          <span class="tr-kpi-sub">Perf. moy. : {pct_html(stats['avg_dir'])}</span>
+          {spx_line}
         </div>
         """
 
-    best_html = (
-        f'<span class="tr-kpi-val pos">{html.escape(tr["best"]["company"])}</span>'
-        f'<span class="tr-kpi-sub pos">{tr["best"]["dir_pct"]:+.1f}% ({tr["best"]["action"].upper()} le {tr["best"]["date"]})</span>'
-        if tr["best"] else '<span class="tr-kpi-val muted">—</span><span class="tr-kpi-sub">Aucun signal mature</span>'
-    )
-    worst_html = (
-        f'<span class="tr-kpi-val neg">{html.escape(tr["worst"]["company"])}</span>'
-        f'<span class="tr-kpi-sub neg">{tr["worst"]["dir_pct"]:+.1f}% ({tr["worst"]["action"].upper()} le {tr["worst"]["date"]})</span>'
-        if tr["worst"] else '<span class="tr-kpi-val muted">—</span><span class="tr-kpi-sub">Aucun signal mature</span>'
-    )
+    def render_extreme(title: str, r: dict | None, cls: str) -> str:
+        if not r:
+            return f'<div class="tr-kpi"><span class="tr-kpi-lbl">{title}</span><span class="tr-kpi-val muted">—</span><span class="tr-kpi-sub">Aucun résultat à {tr["ref_label"]}</span></div>'
+        return (
+            f'<div class="tr-kpi"><span class="tr-kpi-lbl">{title} ({tr["ref_label"]})</span>'
+            f'<span class="tr-kpi-val {cls}">{html.escape(r["company"])}</span>'
+            f'<span class="tr-kpi-sub {cls}">{r["dir_pct"]:+.1f}% ({r["action"].upper()} le {r["date"]})</span></div>'
+        )
 
     rows_html = ""
     for r in tr["rows"]:
         act_cls = "act-buy" if r["action"] == "acheter" else "act-sell"
         act_lbl = "⚡ Acheter" if r["action"] == "acheter" else "✕ Vendre"
-        p_cls = "pos" if r["dir_pct"] >= 0 else "neg"
-        status_html = (
-            '<span class="tr-status pending">⏳ En cours</span>'
-            if not r["mature"]
-            else ('<span class="tr-status win">✅ Gagné</span>' if r["is_win"] else '<span class="tr-status loss">❌ Perdu</span>')
-        )
+        h1s = r["horizons"].get("1s")
+        h1m = r["horizons"].get("1m")
+
+        if r["entry"] is None:
+            entry_html = '<span class="muted">clôture à venir</span>'
+        else:
+            entry_html = f'{format_price(r["entry"])}{r["currency"]} <span class="muted">({r["entry_date"]})</span>'
+
+        if h1m:
+            final = h1m["dir_pct"] > 0
+            status_html = '<span class="tr-status win">✅ Gagné</span>' if final else '<span class="tr-status loss">❌ Perdu</span>'
+        elif r["live_dir"] is not None:
+            status_html = f'<span class="tr-status pending">⏳ En cours {r["live_dir"]:+.1f}%</span>'
+        else:
+            status_html = '<span class="tr-status pending">⏳ En attente</span>'
+
+        vs = (h1m or h1s or {}).get("vs_spx")
         rows_html += f"""
         <tr>
           <td class="mono">{r['date']} <span class="muted">(J+{r['age']})</span></td>
           <td><strong>{html.escape(r['company'])}</strong></td>
           <td><span class="action-pill {act_cls}">{act_lbl}</span></td>
-          <td class="mono num">{format_price(r['entry'])}{r['currency']}</td>
-          <td class="mono num">{format_price(r['current'])}{r['currency']}</td>
-          <td class="mono num {p_cls}">{r['raw_pct']:+.2f}%</td>
+          <td class="mono num">{entry_html}</td>
+          <td class="mono num">{pct_html(h1s['dir_pct'] if h1s else None)}</td>
+          <td class="mono num">{pct_html(h1m['dir_pct'] if h1m else None)}</td>
+          <td class="mono num">{pct_html(vs, " pts")}</td>
           <td class="num">{status_html}</td>
         </tr>
         """
 
     if not rows_html:
-        rows_html = '<tr><td colspan="7" class="muted" style="text-align:center; padding: 24px;">Aucun signal Acheter ou Vendre enregistré pour le moment.</td></tr>'
+        rows_html = '<tr><td colspan="8" class="muted" style="text-align:center; padding: 24px;">Aucun signal Acheter ou Vendre enregistré pour le moment.</td></tr>'
 
+    horizons = tr["horizons"]
     return f"""
     <div class="panel">
       <div class="panel-bar">
         <span>🎯 Track Record IA — Performance réelle des signaux ({tr['total_logged']} archivés)</span>
-        <span class="sym">Historique signals_history.json</span>
+        <span class="sym">Entrée à la clôture suivant le signal • comparé au S&amp;P 500</span>
       </div>
       <div class="tr-body">
         <div class="tr-kpis">
-          {render_kpi("Global mature", tr["overall"])}
-          {render_kpi("Horizon J+7 (5–24j)", tr["d7"])}
-          {render_kpi("Horizon J+30 (25j+)", tr["d30"])}
-          <div class="tr-kpi">
-            <span class="tr-kpi-lbl">🏆 Meilleur appel</span>
-            {best_html}
-          </div>
-          <div class="tr-kpi">
-            <span class="tr-kpi-lbl">⚠️ Pire appel</span>
-            {worst_html}
-          </div>
+          {render_kpi("À 1 semaine", horizons.get("1s"), "Résultat 5 séances après l'entrée")}
+          {render_kpi("À 1 mois", horizons.get("1m"), "Résultat 21 séances après l'entrée")}
+          {render_extreme("🏆 Meilleur appel", tr["best"], "pos")}
+          {render_extreme("⚠️ Pire appel", tr["worst"], "neg")}
         </div>
+        <p class="muted" style="font-size: 11.5px; margin: 0 0 10px 0;">
+          Les performances sont vues du côté du signal : une baisse après « Vendre » compte en positif.
+          « vs S&amp;P 500 » = écart avec l'indice sur les mêmes dates (positif = le signal a battu le marché).
+        </p>
         <div class="table-scroll">
           <table class="pro-table">
             <thead>
@@ -106,9 +134,10 @@ def build_track_record_pane_html(tr: dict) -> str:
                 <th>Date</th>
                 <th>Valeur</th>
                 <th>Signal IA</th>
-                <th class="num">Prix signal</th>
-                <th class="num">Cours actuel</th>
-                <th class="num">Variation</th>
+                <th class="num">Entrée</th>
+                <th class="num">1 semaine</th>
+                <th class="num">1 mois</th>
+                <th class="num">vs S&amp;P 500</th>
                 <th class="num">Statut</th>
               </tr>
             </thead>
@@ -133,7 +162,7 @@ def build_radar_x_pane_html(radar_items: list[dict]) -> str:
         headline = html.escape(r.get("headline", ""))
         quote_txt = html.escape(r.get("quote", ""))
         impact_txt = html.escape(r.get("market_impact", ""))
-        url = html.escape(r.get("url", "#"), quote=True)
+        src_link = _source_link(r.get("url"), 'target="_blank" rel="noopener"', "Source →")
 
         cards += f"""
         <article class="radar-card">
@@ -149,7 +178,7 @@ def build_radar_x_pane_html(radar_items: list[dict]) -> str:
           </div>
           <h4>{headline}</h4>
           <blockquote class="radar-quote">« {quote_txt} »</blockquote>
-          <p class="radar-effect">{impact_txt} <a href="{url}" target="_blank" rel="noopener">Source →</a></p>
+          <p class="radar-effect">{impact_txt} {src_link}</p>
         </article>
         """
 
@@ -292,14 +321,14 @@ def build_terminal_html(
             cat_cls = resolve_cat_css_class(cat_raw)
             m_title = html.escape(m.get("title", ""))
             m_impact = html.escape(m.get("impact", ""))
-            m_url = html.escape(m.get("url", "#"), quote=True)
+            m_link = _source_link(m.get("url"), 'target="_blank" rel="noopener"', "Source →")
             macro_cards += f"""
             <div class="macro-item">
               <div class="macro-item-head">
                 <span class="cat-tag {cat_cls}">{html.escape(cat_raw)}</span>
                 <h4>{m_title}</h4>
               </div>
-              <p>{m_impact} <a href="{m_url}" target="_blank" rel="noopener">Source →</a></p>
+              <p>{m_impact} {m_link}</p>
             </div>
             """
         macro_box_html = f"""
@@ -458,7 +487,7 @@ def build_terminal_html(
         if points:
             li_html = "".join(
                 f'<li><span class="arrow">▸</span>{html.escape(p.get("text", ""))} '
-                f'<a href="{html.escape(p.get("url", "#"), quote=True)}" target="_blank" rel="noopener">Source →</a></li>'
+                f'{_source_link(p.get("url"), NEW_TAB_ATTRS, "Source →")}</li>'
                 for p in points
             )
             news_html = f'<ul class="news-list">{li_html}</ul>'

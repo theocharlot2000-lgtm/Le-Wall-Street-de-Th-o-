@@ -2,7 +2,7 @@ import html
 import json
 import os
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 import yfinance as yf
@@ -18,6 +18,21 @@ if "/" in GH_REPO:
 else:
     TERMINAL_URL = ""
 
+STATE_PATH = "alerts_state.json"
+DEFAULT_ALERT_PCT = 5.0   # seuil si "alert_pct" est absent ; 0 ou null = alertes de variation coupées
+MAX_BAR_AGE_DAYS = 4      # au-delà, la dernière séance est trop vieille (valeur suspendue, ticker mort…)
+STATE_KEEP_DAYS = 14
+
+CURRENCY_SYMBOLS = {
+    "EUR": " €",
+    "USD": " $",
+    "GBP": " £",
+    "CHF": " CHF",
+    "HKD": " HKD",
+    "KRW": " KRW",
+    "JPY": " ¥",
+}
+
 
 def get_paris_now() -> datetime:
     try:
@@ -30,53 +45,141 @@ def format_price(val: float) -> str:
     return f"{val:,.2f}".replace(",", " ").replace(".", ",")
 
 
+def format_level(val: float) -> str:
+    return f"{val:,.4f}".rstrip("0").rstrip(".").replace(",", " ").replace(".", ",")
+
+
 def load_watchlist(path: str = "watchlist.json") -> list[dict]:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def check_intraday_moves(watchlist: list[dict], today_date) -> tuple[list[dict], list[dict]]:
+def alert_threshold(item: dict) -> float | None:
+    """Seuil de variation en %. Absent = valeur par défaut ; null ou 0 = pas d'alerte de variation."""
+    if "alert_pct" not in item:
+        return DEFAULT_ALERT_PCT
+    try:
+        val = float(item["alert_pct"])
+    except (TypeError, ValueError):
+        return None
+    return val if val > 0 else None
+
+
+def _level(item: dict, field: str) -> float | None:
+    try:
+        val = float(item.get(field))
+    except (TypeError, ValueError):
+        return None
+    return val if val > 0 else None
+
+
+# --- Mémoire des alertes déjà envoyées (alerts_state.json, sauvegardé par le workflow) ---
+# "moves"  : une alerte de variation par valeur et par séance, clé "TICKER|AAAA-MM-JJ".
+# "levels" : seuils d'achat/vente franchis, clé "TICKER|buy|120". La clé est retirée quand le cours
+#            repasse de l'autre côté : l'alerte se réarme et repartira au prochain franchissement.
+
+def load_state(path: str = STATE_PATH) -> dict:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    return {
+        "moves": data.get("moves") if isinstance(data.get("moves"), dict) else {},
+        "levels": data.get("levels") if isinstance(data.get("levels"), dict) else {},
+    }
+
+
+def save_state(state: dict, today: date, path: str = STATE_PATH) -> None:
+    cutoff = today - timedelta(days=STATE_KEEP_DAYS)
+    moves = {}
+    for key, sent_at in state["moves"].items():
+        try:
+            if date.fromisoformat(key.rsplit("|", 1)[1]) >= cutoff:
+                moves[key] = sent_at
+        except (IndexError, ValueError):
+            continue
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"moves": moves, "levels": state["levels"]}, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write("\n")
+
+
+def fetch_headlines(item: dict, hours: int = 36, limit: int = 3) -> list[dict]:
+    """2-3 titres Google News récents pour comprendre pourquoi ça bouge (facultatif)."""
+    try:
+        import feedparser
+    except ImportError:
+        return []
+    query = item.get("query") or f'"{item["name"]}"'
+    lang = str(item.get("lang", "fr")).lower()
+    locale = "hl=en-US&gl=US&ceid=US:en" if lang == "en" else "hl=fr&gl=FR&ceid=FR:fr"
+    url = f"https://news.google.com/rss/search?q={quote(query)}&{locale}"
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
+    titles = []
+    try:
+        for entry in feedparser.parse(url).entries[:15]:
+            published = getattr(entry, "published_parsed", None)
+            if not published or datetime(*published[:6], tzinfo=timezone.utc) < cutoff:
+                continue
+            titles.append({"title": entry.title, "link": entry.link})
+            if len(titles) >= limit:
+                break
+    except Exception as e:
+        print(f"Titres indisponibles pour {item['name']} : {e}")
+    return titles
+
+
+def check_watchlist(
+    watchlist: list[dict],
+    today: date,
+    state: dict,
+    test_mode: bool = False,
+) -> tuple[list[dict], list[dict], dict]:
+    """Renvoie (alertes à envoyer, tous les mouvements, clés à mémoriser une fois l'e-mail parti)."""
     triggered = []
     all_moves = []
+    to_mark = {"moves": [], "levels": []}
+    active_level_keys = set()
 
     for item in watchlist:
         ticker = item.get("yf", "")
-        threshold = item.get("alert_pct")
-        if not ticker or threshold is None:
+        if not ticker:
+            continue
+        buy_below = _level(item, "buy_below")
+        sell_above = _level(item, "sell_above")
+        buy_key = f"{ticker}|buy|{buy_below:g}" if buy_below else None
+        sell_key = f"{ticker}|sell|{sell_above:g}" if sell_above else None
+        active_level_keys.update(k for k in (buy_key, sell_key) if k)
+        threshold = alert_threshold(item)
+        if threshold is None and not buy_key and not sell_key:
             continue
 
         try:
             t = yf.Ticker(ticker)
-            hist = t.history(period="5d", interval="1d")
-            closes = hist["Close"].dropna()
+            closes = t.history(period="5d", interval="1d")["Close"].dropna()
             if len(closes) < 2:
                 continue
 
-            last_bar_date = closes.index[-1].date()
-            # Ignore les marchés pas encore ouverts aujourd'hui (ex: US à 11h Paris)
-            if not TEST_MODE and last_bar_date != today_date:
+            bar_date = closes.index[-1].date()
+            if not test_mode and (today - bar_date).days > MAX_BAR_AGE_DAYS:
+                print(f"{item['name']} : dernière séance trop ancienne ({bar_date}), ignorée.")
                 continue
 
-            last_price = round(float(closes.iloc[-1]), 2)
-            prev_price = round(float(closes.iloc[-2]), 2)
+            last_price = float(closes.iloc[-1])
+            prev_price = float(closes.iloc[-2])
             day_pct = ((last_price - prev_price) / prev_price) * 100
 
             currency = ""
             if not ticker.startswith("^"):
                 try:
                     cur_code = t.fast_info.get("currency", "")
-                    currency = {
-                        "EUR": " €",
-                        "USD": " $",
-                        "GBP": " £",
-                        "CHF": " CHF",
-                        "HKD": " HKD",
-                        "KRW": " KRW",
-                    }.get(cur_code, f" {cur_code}" if cur_code else "")
+                    currency = CURRENCY_SYMBOLS.get(cur_code, f" {cur_code}" if cur_code else "")
                 except Exception:
                     currency = " €" if ticker.endswith((".PA", ".AS")) else " $"
 
-            entry = {
+            base = {
                 "name": item["name"],
                 "sector": item.get("sector", ""),
                 "tv": item.get("tv", ""),
@@ -84,19 +187,63 @@ def check_intraday_moves(watchlist: list[dict], today_date) -> tuple[list[dict],
                 "prev_price": prev_price,
                 "currency": currency,
                 "day_pct": day_pct,
-                "threshold": float(threshold),
+                "bar_date": bar_date,
+                "item": item,
             }
-            all_moves.append(entry)
+            all_moves.append({**base, "kind": "move", "threshold": threshold or 0.0})
 
-            if abs(day_pct) >= float(threshold):
-                triggered.append(entry)
-                print(f"ALERTE : {item['name']} ({day_pct:+.2f}%, seuil ±{threshold}%)")
+            move_key = f"{ticker}|{bar_date.isoformat()}"
+            if threshold is not None and abs(day_pct) >= threshold and move_key not in state["moves"]:
+                triggered.append({**base, "kind": "move", "threshold": threshold})
+                to_mark["moves"].append(move_key)
+                print(f"ALERTE : {item['name']} ({day_pct:+.2f}%, seuil ±{threshold}%, séance du {bar_date})")
+
+            for key, level, kind, crossed in (
+                (buy_key, buy_below, "buy", buy_below is not None and last_price <= (buy_below or 0)),
+                (sell_key, sell_above, "sell", sell_above is not None and last_price >= (sell_above or 0)),
+            ):
+                if not key:
+                    continue
+                if not crossed:
+                    state["levels"].pop(key, None)  # repassé de l'autre côté : alerte réarmée
+                elif key not in state["levels"]:
+                    triggered.append({**base, "kind": kind, "threshold": level})
+                    to_mark["levels"].append(key)
+                    print(f"ALERTE SEUIL : {item['name']} {kind} {level} (cours {last_price:.2f})")
         except Exception as e:
             print(f"Erreur récupération {ticker} : {e}")
 
-    triggered.sort(key=lambda x: abs(x["day_pct"]), reverse=True)
+    # Seuils modifiés ou valeurs retirées de la watchlist : on oublie les anciennes clés.
+    for key in list(state["levels"]):
+        if key not in active_level_keys:
+            del state["levels"][key]
+
+    # Une seule carte par valeur : le seuil d'achat/vente prime (la carte affiche déjà la variation du jour).
+    with_level = {a["name"] for a in triggered if a["kind"] != "move"}
+    triggered = [a for a in triggered if a["kind"] != "move" or a["name"] not in with_level]
+
+    kind_order = {"sell": 0, "buy": 0, "move": 1}
+    triggered.sort(key=lambda x: (kind_order[x["kind"]], -abs(x["day_pct"])))
     all_moves.sort(key=lambda x: abs(x["day_pct"]), reverse=True)
-    return triggered, all_moves
+    return triggered, all_moves, to_mark
+
+
+def _headlines_html(headlines: list[dict]) -> str:
+    if not headlines:
+        return ""
+    items = "".join(
+        f'<div style="padding: 4px 0; font-size: 12.5px; line-height: 1.45; color: #cbd5e1;">'
+        f'<span style="color: #facc15; margin-right: 6px;">▸</span>'
+        f'<a href="{html.escape(h["link"], quote=True)}" style="color: #cbd5e1; text-decoration: none;">{html.escape(h["title"])}</a></div>'
+        for h in headlines
+    )
+    return f"""
+            <tr>
+              <td colspan="2" style="padding-top: 10px; border-top: 1px solid #1e293b; margin-top: 8px;">
+                <div style="font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #64748b; margin: 8px 0 2px 0;">Dans l'actu</div>
+                {items}
+              </td>
+            </tr>"""
 
 
 def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
@@ -107,7 +254,17 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
         color = "#4ade80" if is_up else "#f87171"
         bg_badge = "#052e16" if is_up else "#450a0a"
         brd_badge = "#166534" if is_up else "#991b1b"
-        icon = "🚀" if is_up else "🔻"
+        cur = a["currency"]
+
+        if a["kind"] == "buy":
+            icon = "🎯"
+            subtitle = f"Sous ton seuil d'achat (≤ {format_level(a['threshold'])}{cur})"
+        elif a["kind"] == "sell":
+            icon = "🎯"
+            subtitle = f"Au-dessus de ton objectif de vente (≥ {format_level(a['threshold'])}{cur})"
+        else:
+            icon = "🚀" if is_up else "🔻"
+            subtitle = f"Seuil configuré : ±{a['threshold']:.1f}%"
 
         link_html = ""
         if TERMINAL_URL and a["tv"]:
@@ -120,7 +277,7 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
             <tr>
               <td valign="top">
                 <div style="font-size: 17px; font-weight: 800; color: #f8fafc;">{icon} {html.escape(a['name'])}</div>
-                <div style="font-size: 11.5px; color: #94a3b8; margin-top: 2px;">{html.escape(a['sector'])} &nbsp;•&nbsp; Seuil configuré : ±{a['threshold']:.1f}%</div>
+                <div style="font-size: 11.5px; color: #94a3b8; margin-top: 2px;">{html.escape(a['sector'])} &nbsp;•&nbsp; {html.escape(subtitle)}</div>
               </td>
               <td align="right" valign="top" style="white-space: nowrap;">
                 <span style="display: inline-block; background-color: {bg_badge}; color: {color}; border: 1px solid {brd_badge}; font-size: 15px; font-weight: 800; padding: 5px 12px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
@@ -130,19 +287,19 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
             </tr>
             <tr>
               <td style="padding-top: 10px; font-size: 13px; color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
-                Cours actuel : <strong style="color: #facc15;">{format_price(a['price'])}{a['currency']}</strong>
-                <span style="color: #64748b;"> (veille : {format_price(a['prev_price'])}{a['currency']})</span>
+                Cours : <strong style="color: #facc15;">{format_price(a['price'])}{cur}</strong>
+                <span style="color: #64748b;"> (veille : {format_price(a['prev_price'])}{cur} • séance du {a['bar_date'].strftime('%d/%m')})</span>
               </td>
               <td align="right" style="padding-top: 10px;">
                 {link_html}
               </td>
-            </tr>
+            </tr>{_headlines_html(a.get("headlines", []))}
           </table>
         </div>
         """
 
     test_banner = (
-        '<div style="background-color: #422006; border: 1px solid #facc15; color: #fde047; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 14px;">MODE TEST : aucun seuil dépassé aujourd\'hui, aperçu des 3 plus gros mouvements récents.</div>'
+        '<div style="background-color: #422006; border: 1px solid #facc15; color: #fde047; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 14px;">MODE TEST : aperçu des 3 plus gros mouvements récents, rien n\'est mémorisé.</div>'
         if is_test else ""
     )
 
@@ -160,10 +317,10 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
                       FLASH SÉANCE • {time_str}
                     </div>
                     <div style="font-size: 22px; font-weight: 800; color: #ffffff;">
-                      🚨 Mouvement anormal détecté
+                      🚨 Seuil franchi sur ta watchlist
                     </div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 5px;">
-                      {len(alerts)} valeur(s) de ta watchlist ont franchi leur seuil d'alerte en séance.
+                      {len(alerts)} alerte(s) : variation anormale ou seuil d'achat / de vente atteint.
                     </div>
                   </td>
                 </tr>
@@ -171,7 +328,7 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
                 <tr><td>{test_banner}{rows_html}</td></tr>
                 <tr>
                   <td align="center" style="padding: 12px 8px 4px 8px; font-size: 11.5px; color: #64748b;">
-                    Alerte automatique GitHub Actions • Seuils modifiables dans watchlist.json
+                    Alerte automatique GitHub Actions • Une seule alerte par valeur et par séance • Seuils modifiables dans watchlist.json ou dans le Terminal
                   </td>
                 </tr>
               </table>
@@ -181,6 +338,21 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
       </body>
     </html>
     """
+
+
+def build_subject(alerts: list[dict], is_test: bool) -> str:
+    top = alerts[0]
+    prefix = "[TEST] " if is_test else ""
+    if top["kind"] == "buy":
+        subject = f"{prefix}🎯 Seuil d'achat : {top['name']} à {format_price(top['price'])}{top['currency']}"
+    elif top["kind"] == "sell":
+        subject = f"{prefix}🎯 Objectif de vente : {top['name']} à {format_price(top['price'])}{top['currency']}"
+    else:
+        sign = "+" if top["day_pct"] >= 0 else ""
+        subject = f"{prefix}🚨 Flash Bourse : {top['name']} ({sign}{top['day_pct']:.1f}%)"
+    if len(alerts) > 1:
+        subject += f" +{len(alerts) - 1} autre(s)"
+    return subject
 
 
 def send_email(subject: str, html_content: str):
@@ -201,7 +373,7 @@ def send_email(subject: str, html_content: str):
         },
         method="POST",
     )
-    with urllib.request.urlopen(req) as resp:
+    with urllib.request.urlopen(req, timeout=30) as resp:
         print("Statut envoi Brevo :", resp.status)
 
 
@@ -209,25 +381,32 @@ if __name__ == "__main__":
     now = get_paris_now()
     time_str = now.strftime("%d/%m/%Y à %Hh%M")
     watchlist = load_watchlist()
+    state = load_state()
 
-    print(f"Vérification des mouvements anormaux ({time_str})...")
-    triggered, all_moves = check_intraday_moves(watchlist, now.date())
+    print(f"Vérification des seuils ({time_str})...")
+    triggered, all_moves, to_mark = check_watchlist(watchlist, now.date(), state, test_mode=TEST_MODE)
 
     is_test_fallback = False
-    if not triggered and TEST_MODE:
-        print("Mode test activé : envoi d'un aperçu avec les 3 plus gros écarts.")
-        triggered = all_moves[:3]
-        is_test_fallback = True
+    if TEST_MODE:
+        if not triggered:
+            print("Mode test activé : envoi d'un aperçu avec les 3 plus gros écarts.")
+            triggered = all_moves[:3]
+            is_test_fallback = True
+        to_mark = {"moves": [], "levels": []}
 
     if not triggered:
-        print("Aucun mouvement anormal détecté. Aucun e-mail envoyé.")
+        print("Aucun seuil franchi (ou alerte déjà envoyée). Aucun e-mail envoyé.")
     else:
-        top = triggered[0]
-        sign = "+" if top["day_pct"] >= 0 else ""
-        prefix = "[TEST] " if is_test_fallback else ""
-        subject = f"{prefix}🚨 Flash Bourse : {top['name']} ({sign}{top['day_pct']:.1f}%)"
-        if len(triggered) > 1:
-            subject += f" +{len(triggered) - 1} autre(s)"
+        for a in triggered[:6]:
+            a["headlines"] = fetch_headlines(a["item"])
         html_body = build_alert_html(triggered, time_str, is_test_fallback)
-        send_email(subject, html_body)
+        send_email(build_subject(triggered, is_test_fallback), html_body)
         print("Alerte envoyée avec succès !")
+        sent_at = now.isoformat(timespec="minutes")
+        for key in to_mark["moves"]:
+            state["moves"][key] = sent_at
+        for key in to_mark["levels"]:
+            state["levels"][key] = sent_at
+
+    if not TEST_MODE:
+        save_state(state, now.date())

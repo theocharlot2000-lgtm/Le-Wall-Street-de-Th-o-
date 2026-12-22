@@ -1,7 +1,15 @@
 import os
 
 from watchlist_resolver import resolve_and_save_watchlist
-from ai_engine import evaluate_live_track_record, record_ai_signals, summarize_all
+from ai_engine import (
+    SPX_TICKER,
+    evaluate_live_track_record,
+    record_ai_signals,
+    save_signal_history,
+    series_points,
+    summarize_all,
+    update_signal_outcomes,
+)
 from analytics import (
     compute_correlation_matrix,
     compute_market_regime,
@@ -30,10 +38,46 @@ from fetchers import (
     fetch_macro_thermometer,
     fetch_radar_x_news,
     fetch_recent_news,
+    fetch_close_series,
+    fetch_fx_to_eur,
     fetch_stock_data,
+)
+from portfolio import (
+    PORTFOLIO_BENCHMARKS,
+    benchmark_perf,
+    compute_portfolio,
+    currency_code,
+    parse_portfolio,
+    resolve_positions,
 )
 from pwa_assets import generate_pwa_assets
 from terminal_builder import build_terminal_html
+
+
+def build_portfolio_summary(market_data: dict, series_by_ticker: dict, today) -> dict | None:
+    positions = parse_portfolio(PORTFOLIO_RAW)
+    if not positions:
+        return None
+    print("Valorisation du portefeuille privé...")
+    known = {k.strip().lower() for k in WATCHLIST}
+    extra_data = {}
+    for pos in positions:
+        if pos["yf"] and pos["name"].strip().lower() not in known:
+            st = fetch_stock_data(pos["yf"], today)  # ligne détenue mais pas suivie : jamais publiée sur le site
+            if st:
+                extra_data[pos["yf"]] = st
+
+    resolved, _ = resolve_positions(positions, market_data, extra_data, WATCHLIST)
+    codes = {currency_code(p["stock"]) for p in resolved}
+    codes = {"GBP" if c == "GBp" else c for c in codes}
+    fx = fetch_fx_to_eur(codes)
+
+    benchmarks = {}
+    for label, ticker in PORTFOLIO_BENCHMARKS:
+        pts = series_by_ticker.get(ticker) or fetch_close_series(ticker)
+        benchmarks[label] = benchmark_perf(pts)
+
+    return compute_portfolio(positions, market_data, extra_data, WATCHLIST, fx, benchmarks)
 
 
 def main() -> None:
@@ -77,10 +121,29 @@ def main() -> None:
     regime = compute_market_regime(thermometer, market_data)
     corr_data = compute_correlation_matrix(market_data)
     alerts = detect_conditional_alerts(thermometer, market_data, radar_x, WATCHLIST)
+    with_news = sum(1 for arts in news_by_company.values() if arts)
+    print(f"Actus récupérées : {with_news}/{len(news_by_company)} valeurs ont au moins un article.")
+    if news_by_company and with_news < len(news_by_company) * 0.3:
+        alerts.insert(0, {
+            "level": "high",
+            "tag": "DONNÉES",
+            "title": f"Actus quasi absentes : {with_news} valeur(s) sur {len(news_by_company)} ont des articles",
+            "detail": "Google News n'a presque rien renvoyé : les analyses IA reposent surtout sur les chiffres. Vérifie les logs GitHub Actions.",
+        })
     print(f"Régime : {regime['score']}/100 ({regime['label']}) | Alertes détectées : {len(alerts)}")
 
     print("Archivage et évaluation du Track Record IA...")
     history = record_ai_signals(structured_news, market_data, iso_date)
+    series_by_ticker = {
+        st["ticker"]: series_points(st.get("series_1y"))
+        for st in market_data.values()
+        if st and st.get("series_1y")
+    }
+    pending = {s["ticker"] for s in history if "ret_1m" not in s and s.get("ticker")}
+    for ticker in sorted((pending | {SPX_TICKER}) - set(series_by_ticker)):
+        series_by_ticker[ticker] = fetch_close_series(ticker)  # valeur retirée de la watchlist, ou S&P 500
+    update_signal_outcomes(history, series_by_ticker, now.date())
+    save_signal_history(history)
     track_record = evaluate_live_track_record(history, market_data, now.date())
 
     print("Génération du Terminal Web Pro (sans données privées)...")
@@ -102,6 +165,12 @@ def main() -> None:
     with open("site/index.html", "w", encoding="utf-8") as f:
         f.write(terminal_html)
 
+    portfolio_summary = None
+    try:
+        portfolio_summary = build_portfolio_summary(market_data, series_by_ticker, now.date())
+    except Exception as e:
+        print(f"Bloc portefeuille indisponible : {e}")
+
     print("Génération et envoi de l'e-mail privé...")
     newsletter_html = build_morning_email_html(
         structured_news,
@@ -117,6 +186,7 @@ def main() -> None:
         alerts=alerts,
         terminal_url=TERMINAL_URL,
         portfolio_raw=PORTFOLIO_RAW,
+        portfolio_summary=portfolio_summary,
     )
     send_brevo_email(newsletter_html, date_str, GMAIL_USER, BREVO_API_KEY, alerts=alerts)
     print("Terminé avec succès !")

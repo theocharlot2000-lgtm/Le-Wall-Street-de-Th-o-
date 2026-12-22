@@ -1,7 +1,102 @@
 import html
 import json
+import re
 import urllib.request
 from urllib.parse import quote
+
+
+MAX_EMAIL_BYTES = 95_000      # Gmail tronque au-delà de 102 Ko : on garde une marge
+MAX_DETAILED_CARDS = 8
+FOCUS_MIN_SCORE = 20          # en dessous : la valeur va dans le tableau compact
+DEFAULT_ALERT_PCT = 5.0
+
+
+def _alert_pct(cfg: dict) -> float:
+    try:
+        val = float(cfg.get("alert_pct"))
+        return val if val > 0 else DEFAULT_ALERT_PCT
+    except (TypeError, ValueError):
+        return DEFAULT_ALERT_PCT
+
+
+def _portfolio_names(portfolio_raw: str) -> set[str]:
+    try:
+        data = json.loads(portfolio_raw) if portfolio_raw else {}
+    except ValueError:
+        return set()
+    return {str(k).strip().lower() for k in data} if isinstance(data, dict) else set()
+
+
+def _minify_html(page: str) -> str:
+    """Retire l'indentation et les lignes vides : ~15 % du poids, aucun effet visuel."""
+    return re.sub(r"\n\s+", "\n", page).strip()
+
+
+def _build_compact_table(
+    rest: list[dict],
+    market_data: dict,
+    market_lookup: dict,
+    watchlist: dict,
+    cfg_lookup: dict,
+    action_badges: dict,
+    terminal_url: str,
+    has_cards: bool,
+) -> str:
+    if not rest:
+        return ""
+    cell = "padding: 6px 5px; border-top: 1px solid #1e293b; font-size: 12px; font-family: ui-monospace, monospace;"
+    rows = ""
+    for item in rest:
+        name = str(item.get("company", ""))
+        stock = market_data.get(name) or market_lookup.get(name.strip().lower())
+        cfg = watchlist.get(name) or cfg_lookup.get(name.strip().lower(), {})
+        act_label, _, act_color, _ = action_badges.get(str(item.get("action", "attendre")).lower(), action_badges["attendre"])
+
+        label = html.escape(name)
+        tv_symbol = cfg.get("tv", "")
+        if terminal_url and tv_symbol:
+            link = html.escape(f"{terminal_url}?symbol={quote(tv_symbol)}", quote=True)
+            label = f'<a href="{link}" style="color: #f8fafc; text-decoration: none;">{label}</a>'
+
+        if stock:
+            d, m = stock["day_pct"], stock["month_pct"]
+            price = f"{_format_price(stock['last_price'])}{stock['currency']}"
+            day = f'<span style="color: {"#4ade80" if d >= 0 else "#f87171"};">{d:+.2f}%</span>'
+            month = f'<span style="color: {"#4ade80" if m >= 0 else "#f87171"};">{m:+.1f}%</span>'
+        else:
+            price = day = month = '<span style="color: #475569;">—</span>'
+        rows += (
+            f'<tr><td style="{cell} font-family: inherit; font-weight: 600; color: #f8fafc;">{label}</td>'
+            f'<td align="right" style="{cell} color: #facc15;">{price}</td>'
+            f'<td align="right" style="{cell}">{day}</td>'
+            f'<td align="right" style="{cell}">{month}</td>'
+            f'<td align="right" style="{cell} color: {act_color}; font-weight: 700;">{act_label}</td></tr>'
+        )
+
+    title = "Le reste de la watchlist" if has_cards else "Ta watchlist"
+    th = "padding: 4px 5px; font-size: 10px; color: #64748b; text-transform: uppercase;"
+    more = ""
+    if terminal_url:
+        more = f' • <a href="{html.escape(terminal_url, quote=True)}" style="color: #facc15; text-decoration: none;">analyses complètes sur le Terminal →</a>'
+    return f"""
+    <div style="background-color: #0c1626; border: 1px solid #334155; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;">
+      <div style="font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #94a3b8; font-family: ui-monospace, monospace; margin-bottom: 8px;">
+        {title}{more}
+      </div>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr><th align="left" style="{th}">Valeur</th><th align="right" style="{th}">Cours</th><th align="right" style="{th}">24h</th><th align="right" style="{th}">1M</th><th align="right" style="{th}">Signal IA</th></tr>
+        {rows}
+      </table>
+    </div>
+    """
+
+
+def _source_link(url: str | None, attrs: str, label: str) -> str:
+    """Lien vers l'article, ou rien si l'IA n'a pas cité de source valide."""
+    url = str(url or "").strip()
+    if not url.startswith(("https://", "http://")):
+        return ""
+    return f'<a href="{html.escape(url, quote=True)}" {attrs}>{label}</a>'
 
 
 def _format_price(val: float, decimals: int = 2) -> str:
@@ -171,7 +266,7 @@ def _build_radar_x_block(radar_x: list[dict] | None) -> str:
             </div>
             <div style="font-size: 13px; line-height: 1.5; color: #cbd5e1;">
               {html.escape(r.get("market_impact", ""))}
-              <a href="{html.escape(r.get('url', '#'), quote=True)}" style="color: #facc15; text-decoration: none; font-weight: 600; margin-left: 5px;">Source →</a>
+              {_source_link(r.get('url'), 'style="color: #facc15; text-decoration: none; font-weight: 600; margin-left: 5px;"', 'Source →')}
             </div>
           </td>
         </tr>
@@ -191,71 +286,117 @@ def _build_radar_x_block(radar_x: list[dict] | None) -> str:
     """
 
 
-def _build_private_portfolio_block(market_data: dict, portfolio_raw: str) -> str:
-    if not portfolio_raw:
+def _signed_eur(val: float, decimals: int = 0) -> str:
+    sign = "+" if val >= 0 else "−"
+    return f"{sign}{_format_price(abs(val), decimals)} €"
+
+
+def _color(val: float | None) -> str:
+    if val is None:
+        return "#64748b"
+    return "#4ade80" if val >= 0 else "#f87171"
+
+
+def _build_private_portfolio_block(summary: dict | None) -> str:
+    if not summary:
         return ""
-    try:
-        portfolio = json.loads(portfolio_raw)
-        if not isinstance(portfolio, dict) or not portfolio:
-            return ""
-    except Exception as e:
-        print(f"Secret PORTFOLIO_JSON invalide (bloc ignoré) : {e}")
-        return ""
+    mono = "font-family: ui-monospace, monospace;"
+    cell = f"padding: 6px 5px; border-top: 1px solid #1e293b; font-size: 12px; {mono}"
+    th = "padding: 4px 5px; font-size: 10px; color: #94a3b8; text-transform: uppercase;"
+    box_title = "font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #94a3b8; margin: 14px 0 6px 0;"
 
-    market_lookup = {k.strip().lower(): v for k, v in market_data.items()}
-    rows = ""
-    for name, pos in portfolio.items():
-        try:
-            qty = float(pos.get("qty", 0))
-            pru = float(pos.get("pru", 0))
-            if qty <= 0 or pru <= 0:
-                continue
-        except Exception:
-            continue
+    # --- Chiffres clés
+    def kpi(label: str, main: str, sub: str, color: str) -> str:
+        return (
+            f'<td width="33%" valign="top" style="padding: 8px 10px; background-color: #07111f; border: 1px solid #1e293b; border-radius: 8px;">'
+            f'<div style="font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px;">{label}</div>'
+            f'<div style="font-size: 18px; font-weight: 800; color: {color}; {mono}">{main}</div>'
+            f'<div style="font-size: 11.5px; color: {color}; {mono}">{sub}</div></td>'
+        )
 
-        stock = market_data.get(name) or market_lookup.get(name.strip().lower())
-        if not stock:
-            continue
+    kpis = (
+        '<table width="100%" cellpadding="0" cellspacing="6" style="margin: 0 -6px;"><tr>'
+        + kpi("Valeur totale", f"{_format_price(summary['total_eur'], 0)} €", f"investi : {_format_price(summary['cost_eur'], 0)} €", "#f8fafc")
+        + kpi("Plus-value latente", _signed_eur(summary["pnl_eur"]), f"{summary['pnl_pct']:+.1f}%", _color(summary["pnl_eur"]))
+        + kpi("Dernière séance", _signed_eur(summary["day_eur"]), f"{summary['day_pct']:+.2f}%", _color(summary["day_eur"]))
+        + "</tr></table>"
+    )
 
-        curr = stock["last_price"]
-        cur_sym = stock["currency"]
-        pnl = qty * (curr - pru)
-        pnl_pct = ((curr - pru) / pru) * 100
-        color = "#4ade80" if pnl >= 0 else "#f87171"
-        sign = "+" if pnl >= 0 else ""
-
-        rows += f"""
-        <tr>
-          <td style="padding: 7px 6px; border-top: 1px solid #1e293b; font-size: 13px; color: #f8fafc; font-weight: 600;">{html.escape(name)}</td>
-          <td align="right" style="padding: 7px 6px; border-top: 1px solid #1e293b; font-size: 12px; color: #cbd5e1; font-family: ui-monospace, monospace;">{qty:g}</td>
-          <td align="right" style="padding: 7px 6px; border-top: 1px solid #1e293b; font-size: 12px; color: #94a3b8; font-family: ui-monospace, monospace;">{_format_price(pru)}{cur_sym}</td>
-          <td align="right" style="padding: 7px 6px; border-top: 1px solid #1e293b; font-size: 12px; color: #facc15; font-family: ui-monospace, monospace;">{_format_price(curr)}{cur_sym}</td>
-          <td align="right" style="padding: 7px 6px; border-top: 1px solid #1e293b; font-size: 12.5px; font-weight: 800; color: {color}; font-family: ui-monospace, monospace;">
-            {sign}{_format_price(pnl)}{cur_sym} ({sign}{pnl_pct:.1f}%)
-          </td>
-        </tr>
+    # --- Comparaison aux indices
+    bench_rows = ""
+    rows_def = [("Ton portefeuille", {"day_pct": summary["day_pct"], "month_pct": summary["month_pct"]}, True)]
+    rows_def += [(name, perf, False) for name, perf in summary["benchmarks"].items() if perf]
+    for name, perf, is_me in rows_def:
+        weight = "800" if is_me else "500"
+        cells = ""
+        for key in ("day_pct", "month_pct"):
+            v = perf.get(key)
+            txt = f"{v:+.2f}%" if v is not None else "—"
+            cells += f'<td align="right" style="{cell} color: {_color(v)}; font-weight: {weight};">{txt}</td>'
+        bench_rows += f'<tr><td style="{cell} font-family: inherit; color: #f8fafc; font-weight: {weight};">{html.escape(name)}</td>{cells}</tr>'
+    bench_html = ""
+    if len(rows_def) > 1:
+        bench_html = f"""
+        <div style="{box_title}">Face aux indices</div>
+        <table width="100%" cellpadding="0" cellspacing="0">
+          <tr><th align="left" style="{th}"></th><th align="right" style="{th}">Dernière séance</th><th align="right" style="{th}">1 mois*</th></tr>
+          {bench_rows}
+        </table>
+        <div style="font-size: 10.5px; color: #64748b; margin-top: 4px;">* Lignes actuelles pondérées par leur poids d'aujourd'hui, en devise locale (hors effet de change).</div>
         """
 
-    if not rows:
-        return ""
+    # --- Répartition par secteur
+    sector_rows = "".join(
+        f'<tr><td width="38%" style="padding: 3px 0; font-size: 12px; color: #cbd5e1;">{html.escape(sec)}</td>'
+        f'<td style="padding: 3px 6px;"><div style="background-color: #1e293b; border-radius: 4px; height: 9px;">'
+        f'<div style="background-color: #10b981; width: {max(w, 1):.0f}%; height: 9px; border-radius: 4px;"></div></div></td>'
+        f'<td width="48" align="right" style="padding: 3px 0; font-size: 12px; color: #f8fafc; {mono}">{w:.0f}%</td></tr>'
+        for sec, w in summary["sectors"]
+    )
+    biggest = summary["lines"][0]
+    concentration = ""
+    if biggest["weight"] >= 30 and len(summary["lines"]) > 1 and biggest["sector"] != "ETF":  # un ETF est déjà diversifié
+        concentration = f'<div style="font-size: 11.5px; color: #fde047; margin-top: 4px;">⚠️ {html.escape(biggest["name"])} pèse {biggest["weight"]:.0f}% du portefeuille.</div>'
+
+    # --- Lignes
+    line_rows = ""
+    for l in summary["lines"]:
+        stale = ' <span style="color: #fde047;" title="Cours de secours, pas mis à jour aujourd\'hui">⚠︎</span>' if l["stale"] else ""
+        line_rows += (
+            f'<tr><td style="{cell} font-family: inherit; color: #f8fafc; font-weight: 600;">{html.escape(l["name"])}{stale}</td>'
+            f'<td align="right" style="{cell} color: #94a3b8;">{l["weight"]:.0f}%</td>'
+            f'<td align="right" style="{cell} color: #94a3b8;">{l["qty"]:g} × {_format_price(l["pru"])}{l["currency"]}</td>'
+            f'<td align="right" style="{cell} color: #facc15;">{_format_price(l["price"])}{l["currency"]}</td>'
+            f'<td align="right" style="{cell} color: {_color(l["day_pct"])};">{l["day_pct"]:+.2f}%</td>'
+            f'<td align="right" style="{cell} color: {_color(l["pnl_eur"])}; font-weight: 700;">{_signed_eur(l["pnl_eur"])}<br>'
+            f'<span style="font-size: 11px; font-weight: 400;">{l["pnl_pct"]:+.1f}%</span></td></tr>'
+        )
+
+    missing_html = ""
+    if summary["missing"]:
+        missing_html = (
+            f'<div style="font-size: 11px; color: #fde047; margin-top: 8px;">Non valorisé : {html.escape(", ".join(summary["missing"]))}. '
+            'Pour une ligne hors watchlist, ajoute "yf" (ticker Yahoo) dans PORTFOLIO_JSON.</div>'
+        )
 
     return f"""
     <tr>
       <td>
         <div style="background-color: #0c1626; border: 1.5px solid #10b981; border-left: 5px solid #10b981; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;">
-          <div style="font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #34d399; font-family: ui-monospace, monospace; margin-bottom: 10px;">
-            🔒 Mon Portefeuille Privé (PRU &amp; Plus-values latentes — E-mail uniquement)
+          <div style="font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #34d399; {mono} margin-bottom: 10px;">
+            🔒 Mon Portefeuille Privé (e-mail uniquement, converti en €)
           </div>
+          {kpis}
+          {bench_html}
+          <div style="{box_title}">Répartition par secteur</div>
+          <table width="100%" cellpadding="0" cellspacing="0">{sector_rows}</table>
+          {concentration}
+          <div style="{box_title}">Lignes</div>
           <table width="100%" cellpadding="0" cellspacing="0">
-            <tr>
-              <th align="left" style="padding: 5px 6px; font-size: 10.5px; color: #94a3b8; text-transform: uppercase;">Ligne</th>
-              <th align="right" style="padding: 5px 6px; font-size: 10.5px; color: #94a3b8; text-transform: uppercase;">Qté</th>
-              <th align="right" style="padding: 5px 6px; font-size: 10.5px; color: #94a3b8; text-transform: uppercase;">PRU</th>
-              <th align="right" style="padding: 5px 6px; font-size: 10.5px; color: #94a3b8; text-transform: uppercase;">Cours</th>
-              <th align="right" style="padding: 5px 6px; font-size: 10.5px; color: #94a3b8; text-transform: uppercase;">+/- Value</th>
-            </tr>
-            {rows}
+            <tr><th align="left" style="{th}">Ligne</th><th align="right" style="{th}">Poids</th><th align="right" style="{th}">Qté × PRU</th><th align="right" style="{th}">Cours</th><th align="right" style="{th}">24h</th><th align="right" style="{th}">+/- latente</th></tr>
+            {line_rows}
           </table>
+          {missing_html}
         </div>
       </td>
     </tr>
@@ -276,6 +417,7 @@ def build_morning_email_html(
     alerts: list[dict] | None = None,
     terminal_url: str = "",
     portfolio_raw: str = "",
+    portfolio_summary: dict | None = None,
 ) -> str:
     badges = {
         "haussier": ("▲ Haussier", "#052e16", "#4ade80", "#166534"),
@@ -355,7 +497,7 @@ def build_morning_email_html(
     alerts_html = _build_alerts_block(alerts)
     regime_html = _build_regime_block(regime)
     radar_html = _build_radar_x_block(radar_x)
-    portfolio_html = _build_private_portfolio_block(market_data, portfolio_raw)
+    portfolio_html = _build_private_portfolio_block(portfolio_summary)
 
     macro_section_html = ""
     if market_overview or macro_highlights:
@@ -383,7 +525,7 @@ def build_morning_email_html(
                 </div>
                 <div style="font-size: 13.5px; line-height: 1.55; color: #cbd5e1;">
                   {html.escape(m.get('impact', ''))}
-                  <a href="{html.escape(m.get('url', '#'), quote=True)}" style="display: inline-block; margin-left: 6px; color: #facc15; text-decoration: none; font-weight: 600; font-size: 12.5px;">Lire →</a>
+                  {_source_link(m.get('url'), 'style="display: inline-block; margin-left: 6px; color: #facc15; text-decoration: none; font-weight: 600; font-size: 12.5px;"', 'Lire →')}
                 </div>
               </td>
             </tr>
@@ -402,8 +544,9 @@ def build_morning_email_html(
         </tr>
         """
 
-    cards_html = ""
-    for item in items:
+    portfolio_names = _portfolio_names(portfolio_raw)
+
+    def render_card(item: dict) -> str:
         raw_company = item.get("company", "")
         company = html.escape(raw_company)
         sentiment = item.get("sentiment", "neutre").lower()
@@ -506,7 +649,7 @@ def build_morning_email_html(
                 <tr>
                   <td style="padding: 8px 0; border-top: 1px solid #1e293b; font-size: 13.5px; line-height: 1.55; color: #e2e8f0;">
                     <span style="color: #facc15; font-weight: bold; margin-right: 6px;">▸</span>{html.escape(p.get('text', ''))}
-                    <a href="{html.escape(p.get('url', '#'), quote=True)}" style="display: inline-block; margin-left: 6px; color: #facc15; text-decoration: none; font-weight: 600; font-size: 12.5px;">Source →</a>
+                    {_source_link(p.get('url'), 'style="display: inline-block; margin-left: 6px; color: #facc15; text-decoration: none; font-weight: 600; font-size: 12.5px;"', 'Source →')}
                   </td>
                 </tr>
                 """
@@ -539,7 +682,7 @@ def build_morning_email_html(
             </td>
             """
 
-        cards_html += f"""
+        return f"""
         <div style="background-color: #0c1626; border: 1px solid #facc15; border-left: 5px solid #facc15; border-radius: 10px; padding: 18px 20px; margin-bottom: 14px;">
           <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 8px;">
             <tr>
@@ -562,7 +705,8 @@ def build_morning_email_html(
         </div>
         """
 
-    return f"""
+    def render_page(cards_html: str) -> str:
+        return f"""
     <!DOCTYPE html>
     <html lang="fr">
       <body style="margin: 0; padding: 0; background-color: #071221; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
@@ -604,6 +748,49 @@ def build_morning_email_html(
       </body>
     </html>
     """
+
+    # --- Cartes détaillées seulement pour ce qui mérite l'attention, tableau compact pour le reste.
+    # Gmail coupe les e-mails de plus de 102 Ko ("Message tronqué") : on reste en dessous.
+    def priority(item: dict) -> float:
+        name = str(item.get("company", ""))
+        stock = market_data.get(name) or market_lookup.get(name.strip().lower())
+        cfg = watchlist.get(name) or cfg_lookup.get(name.strip().lower(), {})
+        score = 0.0
+        if name.strip().lower() in portfolio_names:
+            score += 100
+        if str(item.get("action", "")).lower() in ("acheter", "vendre"):
+            score += 50
+        if stock and stock.get("earnings_soon"):
+            score += 30
+        if stock:
+            move = abs(stock.get("day_pct") or 0)
+            if move >= _alert_pct(cfg) * 0.6:
+                score += 20 + move
+        return score
+
+    ranked = sorted(
+        (it for it in items if priority(it) >= FOCUS_MIN_SCORE),
+        key=priority,
+        reverse=True,
+    )[:MAX_DETAILED_CARDS]
+
+    n_detailed = len(ranked)
+    while True:
+        focus = ranked[:n_detailed]
+        focus_names = {str(it.get("company", "")) for it in focus}
+        rest = sorted((it for it in items if str(it.get("company", "")) not in focus_names), key=priority, reverse=True)
+        cards_html = "".join(render_card(it) for it in focus)
+        cards_html += _build_compact_table(rest, market_data, market_lookup, watchlist, cfg_lookup, action_badges, terminal_url, bool(focus))
+        page = _minify_html(render_page(cards_html))
+        size = len(page.encode("utf-8"))
+        if size <= MAX_EMAIL_BYTES or n_detailed == 0:
+            break
+        n_detailed -= 1
+
+    print(f"E-mail du matin : {size / 1024:.0f} Ko, {n_detailed} carte(s) détaillée(s) + {len(rest)} valeur(s) en tableau.")
+    if size > MAX_EMAIL_BYTES:
+        print("Attention : l'e-mail reste au-dessus de la limite Gmail, il risque d'être tronqué.")
+    return page
 
 
 def send_brevo_email(

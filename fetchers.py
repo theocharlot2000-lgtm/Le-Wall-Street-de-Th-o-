@@ -53,13 +53,13 @@ def fetch_recent_news(company: str, cfg: dict, hours: int = 24) -> list[dict]:
     if lang in ("fr", "both"):
         q_fr = quote(f'"{company}" {fr_kw}')
         feeds_to_fetch.append((
-            f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_fr}&hl=fr&gl=FR&ceid=FR:fr",
+            f"https://news.google.com/rss/search?q={q_fr}&hl=fr&gl=FR&ceid=FR:fr",
             5 if lang == "both" else 8,
         ))
     if lang in ("en", "both"):
         q_en = quote(f'"{company}" {en_kw}')
         feeds_to_fetch.append((
-            f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_en}&hl=en-US&gl=US&ceid=US:en",
+            f"https://news.google.com/rss/search?q={q_en}&hl=en-US&gl=US&ceid=US:en",
             5 if lang == "both" else 8,
         ))
     seen = set()
@@ -293,12 +293,15 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
                 info = {}
 
         currency = ""
+        currency_code = ""
         if not is_index:
             cur_code = info.get("currency", "")
             if cur_code:
                 currency = CURRENCY_SYMBOLS.get(cur_code, f" {cur_code}")
+                currency_code = cur_code
             else:
                 currency = " €" if ticker.endswith((".PA", ".AS")) else " $"
+                currency_code = "EUR" if ticker.endswith((".PA", ".AS")) else "USD"
 
         forward_pe = safe_float(info.get("forwardPE"))
         if forward_pe is not None:
@@ -371,6 +374,7 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
             "alpha_3m": None,
             "earnings_soon": earnings_soon,
             "currency": currency,
+            "currency_code": currency_code,
         }
     except Exception as e:
         print(f"Impossible de récupérer le cours pour {ticker} : {e}")
@@ -409,3 +413,25 @@ def compute_sector_pulse(market_data: dict) -> list[dict]:
         })
     pulse.sort(key=lambda x: x["day_pct"], reverse=True)
     return pulse
+
+
+def fetch_close_series(ticker: str) -> list[tuple[date, float]]:
+    """Clôtures sur 1 an, pour suivre les signaux d'une valeur sortie de la watchlist (et le S&P 500)."""
+    try:
+        closes = yf.Ticker(ticker).history(period="1y", interval="1d")["Close"].dropna()
+        return [(d.date(), float(p)) for d, p in closes.items() if math.isfinite(float(p))]
+    except Exception as e:
+        print(f"Historique indisponible pour {ticker} : {e}")
+        return []
+
+
+def fetch_fx_to_eur(codes: set[str]) -> dict[str, float]:
+    """Combien d'unités de chaque devise vaut 1 € (ex : USD -> 1,08). EUR vaut toujours 1."""
+    rates = {"EUR": 1.0}
+    for code in sorted(c for c in codes if c and c != "EUR"):
+        pts = fetch_close_series(f"EUR{code}=X")
+        if pts:
+            rates[code] = pts[-1][1]
+        else:
+            print(f"Taux de change EUR/{code} indisponible : lignes en {code} exclues du total.")
+    return rates

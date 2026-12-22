@@ -214,6 +214,10 @@ __STYLE_CSS__
               <input type="number" step="any" id="wl-sell" placeholder="ex: 180" />
             </div>
             <div class="wl-field">
+              <label>Alerte variation ±%</label>
+              <input type="number" step="any" min="0" id="wl-alert" placeholder="5 par défaut, 0 = off" />
+            </div>
+            <div class="wl-field">
               <button type="submit" class="wl-save-btn">+ Ajouter</button>
             </div>
           </form>
@@ -237,6 +241,7 @@ __STYLE_CSS__
                   <th>Langue</th>
                   <th class="num">Achat ≤</th>
                   <th class="num">Vente ≥</th>
+                  <th class="num" title="Vide = 5 % par défaut, 0 = pas d'alerte">Alerte ±%</th>
                   <th class="num">Actions</th>
                 </tr>
               </thead>
@@ -1021,6 +1026,7 @@ __STYLE_CSS__
           const tr = document.createElement("tr");
           const buyVal = item.buy_below != null ? item.buy_below : "";
           const sellVal = item.sell_above != null ? item.sell_above : "";
+          const alertVal = "alert_pct" in item ? (item.alert_pct == null ? 0 : item.alert_pct) : "";
           tr.innerHTML = `
             <td><strong>${esc(item.name)}</strong></td>
             <td class="muted">${esc(item.sector || "Autres")}</td>
@@ -1029,6 +1035,7 @@ __STYLE_CSS__
             <td class="mono muted">${esc(item.lang || "fr")}</td>
             <td class="num"><input type="number" step="any" class="wl-num-input wl-buy-edit" value="${esc(buyVal)}" placeholder="—" /></td>
             <td class="num"><input type="number" step="any" class="wl-num-input wl-sell-edit" value="${esc(sellVal)}" placeholder="—" /></td>
+            <td class="num"><input type="number" step="any" min="0" class="wl-num-input wl-alert-edit" value="${esc(alertVal)}" placeholder="5" /></td>
             <td class="num">
               ${item.tv ? `<button type="button" class="mini-tv-btn wl-view" title="Voir courbe">📈</button>` : ""}
               <button type="button" class="wl-del-btn" title="Retirer de la watchlist">✕</button>
@@ -1043,6 +1050,11 @@ __STYLE_CSS__
             const v = e.target.value.trim();
             if (v === "") delete wlItems[idx].sell_above;
             else wlItems[idx].sell_above = Number(v);
+          });
+          tr.querySelector(".wl-alert-edit").addEventListener("change", (e) => {
+            const v = e.target.value.trim();
+            if (v === "") delete wlItems[idx].alert_pct;
+            else wlItems[idx].alert_pct = Number(v);
           });
           const viewBtn = tr.querySelector(".wl-view");
           if (viewBtn) {
@@ -1079,6 +1091,8 @@ __STYLE_CSS__
         const sellRaw = document.getElementById("wl-sell").value.trim();
         if (buyRaw !== "") entry.buy_below = Number(buyRaw);
         if (sellRaw !== "") entry.sell_above = Number(sellRaw);
+        const alertRaw = document.getElementById("wl-alert").value.trim();
+        if (alertRaw !== "") entry.alert_pct = Number(alertRaw);
 
         wlItems.push(entry);
         renderWatchlistTable();
@@ -1113,7 +1127,7 @@ __STYLE_CSS__
         };
 
         try {
-          const fileUrl = `[https://api.github.com/repos/$](https://api.github.com/repos/$){repo}/contents/watchlist.json`;
+          const fileUrl = `https://api.github.com/repos/${repo}/contents/watchlist.json`;
           const getResp = await fetch(fileUrl, { headers });
           if (!getResp.ok) throw new Error(`Lecture impossible (${getResp.status}) — vérifie le token et le dépôt.`);
           const fileMeta = await getResp.json();
@@ -1131,7 +1145,7 @@ __STYLE_CSS__
           if (!putResp.ok) throw new Error(`Écriture refusée (${putResp.status}) — vérifie la permission Contents: Read & write.`);
 
           setStatus("Watchlist enregistrée ! Lancement de la mise à jour du Terminal...");
-          const runResp = await fetch(`[https://api.github.com/repos/$](https://api.github.com/repos/$){repo}/actions/workflows/main.yml/dispatches`, {
+          const runResp = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/main.yml/dispatches`, {
             method: "POST",
             headers,
             body: JSON.stringify({ ref: "main" }),
