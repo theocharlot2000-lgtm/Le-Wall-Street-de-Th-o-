@@ -142,7 +142,7 @@ def fetch_macro_thermometer() -> list[dict]:
     return results
 
 
-def extract_next_earnings(ticker_obj, today: date, days_ahead: int = 7) -> str | None:
+def extract_next_earnings(ticker_obj, today: date, days_ahead: int = 7) -> date | None:
     try:
         cal = ticker_obj.calendar
         if not cal:
@@ -162,7 +162,7 @@ def extract_next_earnings(ticker_obj, today: date, days_ahead: int = 7) -> str |
             if hasattr(d, "date"):
                 d = d.date()
             if isinstance(d, date) and today <= d <= window_end:
-                return d.strftime("%d/%m")
+                return d
     except Exception:
         pass
     return None
@@ -339,7 +339,7 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
             else:
                 short_pct = None
 
-        earnings_soon = None if is_index else extract_next_earnings(t, today, days_ahead=7)
+        earnings_day = None if is_index else extract_next_earnings(t, today, days_ahead=7)
         insiders_60d = None if is_index else extract_recent_insiders(t, today, days=60)
 
         return {
@@ -373,7 +373,11 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
             "insiders_60d": insiders_60d,
             "alpha_1m": None,
             "alpha_3m": None,
-            "earnings_soon": earnings_soon,
+            "earnings_soon": earnings_day.strftime("%d/%m") if earnings_day else None,
+            "earnings_date": earnings_day.isoformat() if earnings_day else None,
+            "financial_currency": info.get("financialCurrency") or currency_code,
+            "yahoo_sector": info.get("sector") or "",
+            "yahoo_industry": info.get("industry") or "",
             "currency": currency,
             "currency_code": currency_code,
         }
@@ -475,7 +479,9 @@ def fetch_weekly_quote(ticker: str, start: date, end: date) -> dict | None:
     """Pour le bilan du dimanche : clôtures sur 1 an, devise, résultats et dividendes à venir."""
     try:
         t = yf.Ticker(ticker)
-        closes = t.history(period="1y", interval="1d")["Close"].dropna()
+        hist = t.history(period="1y", interval="1d")
+        closes = hist["Close"].dropna()
+        paid = hist["Dividends"].dropna() if "Dividends" in hist else {}
         points = [(d.date(), float(p)) for d, p in closes.items() if math.isfinite(float(p)) and p > 0]
     except Exception as e:
         print(f"Cours hebdo indisponibles pour {ticker} : {e}")
@@ -502,6 +508,12 @@ def fetch_weekly_quote(ticker: str, start: date, end: date) -> dict | None:
         "currency": CURRENCY_SYMBOLS.get(code, f" {code}") if code else "",
         "currency_code": code,
         "events": extract_upcoming_events(calendar, start, end),
+        # pour les dividendes du portefeuille : ce qui a été versé par action, et les prochaines dates connues
+        "dividends": [(d.date(), float(v)) for d, v in paid.items() if math.isfinite(float(v)) and v > 0],
+        "dividend_dates": {
+            "ex": _as_date(calendar.get("Ex-Dividend Date")),
+            "pay": _as_date(calendar.get("Dividend Date")),
+        } if isinstance(calendar, dict) else {},
         # Yahoo n'a pas de calendrier pour certaines actions : on le dit au lieu de laisser croire à une semaine vide
         "no_calendar": asset_type == "EQUITY" and not calendar,
     }

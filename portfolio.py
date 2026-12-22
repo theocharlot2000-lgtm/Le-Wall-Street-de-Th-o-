@@ -7,6 +7,8 @@ Format du secret (le PRU est dans la devise de cotation de la valeur) :
 }
 - Une ligne dont le nom est dans la watchlist utilise ses cours et son secteur.
 - Une ligne hors watchlist a besoin de "yf" (ticker Yahoo) ; "sector" est facultatif.
+- Journal, tout est facultatif : "date" (achat), "pourquoi", "vendre_si" (textes), "stop" et "objectif" (cours).
+- L'onglet « Mon portefeuille » du terminal fabrique ce texte tout seul.
 
 Confidentialité : le dépôt est public, donc les journaux GitHub Actions aussi. Aucun nom, ticker ou montant
 du portefeuille ne doit être affiché avec print() : on ne journalise que des nombres de lignes, et les
@@ -40,6 +42,26 @@ def private_logs():
                 logging.disable(previous)
 
 
+def _number(raw) -> float:
+    """Accepte 120.5, "120,5" et "1 200". Vide ou absent = 0."""
+    if isinstance(raw, str):
+        raw = raw.replace("\u202f", "").replace("\xa0", "").replace(" ", "").replace(",", ".")
+    val = float(raw or 0)
+    if not math.isfinite(val):
+        raise ValueError
+    return val
+
+
+def _parse_note(pos: dict) -> dict:
+    note = {key: str(pos.get(key) or "").strip()[:400] for key in ("date", "pourquoi", "vendre_si")}
+    for key in ("stop", "objectif"):
+        try:
+            note[key] = max(_number(pos.get(key)), 0.0)
+        except (TypeError, ValueError):
+            note[key] = 0.0
+    return note
+
+
 def parse_portfolio(raw: str) -> list[dict]:
     if not raw:
         return []
@@ -58,8 +80,8 @@ def parse_portfolio(raw: str) -> list[dict]:
         if not isinstance(pos, dict):
             continue
         try:
-            qty = float(pos.get("qty", 0))
-            pru = float(pos.get("pru", 0))
+            qty = _number(pos.get("qty"))
+            pru = _number(pos.get("pru"))
         except (TypeError, ValueError):
             unreadable += 1
             continue
@@ -71,6 +93,7 @@ def parse_portfolio(raw: str) -> list[dict]:
             "pru": pru,
             "yf": str(pos.get("yf", "") or "").strip(),
             "sector": str(pos.get("sector", "") or "").strip(),
+            "note": _parse_note(pos),
         })
     if unreadable:
         print(f"Portefeuille : {unreadable} ligne(s) ignorée(s), qty ou pru illisible.")
@@ -142,6 +165,8 @@ def compute_portfolio(
             "pru": pos["pru"],
             "price": price,
             "currency": st.get("currency", ""),
+            "code": code,
+            "note": pos["note"],
             "value_eur": value_eur,
             "cost_eur": cost_eur,
             "pnl_eur": value_eur - cost_eur,

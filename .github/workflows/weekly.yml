@@ -6,6 +6,11 @@ on:
     - cron: "37 18 * * 0"  # heure UTC, après le passage du minuteur Google (19h à Paris)
   workflow_dispatch:
     inputs:
+      envoyer_email:
+        description: "Envoyer le bilan (décoché : essai sans e-mail, résultat dans le journal)"
+        required: false
+        default: true
+        type: boolean
       programme:
         description: "Réservé au minuteur Google (minuteur_google.gs) : compte comme un envoi programmé"
         required: false
@@ -66,5 +71,6 @@ jobs:
           EMAILS_AMIS: ${{ secrets.EMAILS_AMIS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PORTFOLIO_JSON: ${{ secrets.PORTFOLIO_JSON }}
+          ENVOYER_EMAIL: ${{ github.event.inputs.envoyer_email || 'true' }}
           PROGRAMME: ${{ github.event.inputs.programme || 'false' }}
         run: python weekly.py

@@ -55,6 +55,8 @@ from portfolio import (
     resolve_positions,
 )
 from pwa_assets import generate_pwa_assets
+from resultats import attach_sheets, build_results_block, update_watch
+from suivi import build_reminders_block, journal_reminders
 from terminal_builder import build_terminal_html
 
 
@@ -120,6 +122,9 @@ def main() -> None:
 
     enrich_relative_strength(market_data)
     sector_pulse = compute_sector_pulse(market_data)
+
+    update_watch(market_data, prev_cache, now.date())
+    print(f"Fiches résultats : {attach_sheets(market_data, now.date())} valeur(s) concernée(s).")
 
     print("Synthèse quantitative, fondamentale, macro, géopolitique et scientifique par l'IA...")
     ai_result = summarize_all(news_by_company, market_data, macro_news, thermometer, radar_news)
@@ -189,6 +194,11 @@ def main() -> None:
         portfolio_summary = build_portfolio_summary(market_data, series_by_ticker, now.date())
     except Exception as e:
         print(f"Bloc portefeuille indisponible ({type(e).__name__}).")  # pas de détail : journaux publics
+    reminders_html = ""
+    try:
+        reminders_html = build_reminders_block(journal_reminders(portfolio_summary, structured_news))
+    except Exception as e:
+        print(f"Journal d'investissement indisponible ({type(e).__name__}).")
 
     print("Génération et envoi de l'e-mail privé...")
     build_page = partial(
@@ -204,8 +214,11 @@ def main() -> None:
         regime=regime,
         radar_x=radar_x,
         terminal_url=TERMINAL_URL,
+        results_html=build_results_block(market_data),
     )
-    page = build_page(alerts=alerts, portfolio_raw=PORTFOLIO_RAW, portfolio_summary=portfolio_summary)
+    page = build_page(
+        alerts=alerts, portfolio_raw=PORTFOLIO_RAW, portfolio_summary=portfolio_summary, reminders_html=reminders_html
+    )
     send_email(morning_subject(date_str, alerts), page, SENDER_NAME)
 
     try:

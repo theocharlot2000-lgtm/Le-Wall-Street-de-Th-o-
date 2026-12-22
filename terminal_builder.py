@@ -5,6 +5,7 @@ import os
 from analytics import build_correlation_pane_html, build_regime_banner_html
 from cache_manager import stale_text
 from config import GH_REPO, WATCHLIST, format_price
+from resultats import card_html
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -561,6 +562,7 @@ def build_terminal_html(
               </div>
             </div>
             {price_html}
+            {card_html(stock)}
             {quant_html}
             {funda_html}
             {reason_html}

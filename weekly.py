@@ -23,6 +23,7 @@ from ai_engine import (
 from config import (
     GEMINI_API_KEY,
     PORTFOLIO_RAW,
+    SEND_EMAILS,
     TERMINAL_URL,
     WATCHLIST,
     clean_snippet,
@@ -30,7 +31,9 @@ from config import (
     get_paris_now,
 )
 from email_builder import minify_html, sign_color, signed_eur, stale_mark
+from email_kit import CELL, MONO, NOTE, NUM, TH, block
 from fetchers import fetch_close_series, fetch_weekly_quote
+from idees import build_ideas_block, find_ideas
 from mailer import friend_footer, scheduled_friends, send_email, send_to_friends
 from portfolio import (
     compute_weekly_portfolio,
@@ -39,16 +42,11 @@ from portfolio import (
     week_pct,
     week_pct_in_eur,
 )
+from suivi import build_dividends_block, build_journal_block, build_risk_block
 
 SENDER_NAME = "Le Wall Street de Théo"
 CAC_TICKER = "^FCHI"
 WEEKDAYS = ("Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim.")
-
-MONO = "font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;"
-CELL = "padding: 7px 5px; border-top: 1px solid #1e293b; font-size: 12.5px;"
-NUM = f"{CELL} {MONO} white-space: nowrap;"  # chiffres : jamais coupés en deux lignes sur téléphone
-TH = "padding: 4px 5px; font-size: 10px; color: #94a3b8; text-transform: uppercase;"
-NOTE = "font-size: 11px; line-height: 1.5; color: #64748b; margin-top: 8px;"
 
 
 # --- Dates -----------------------------------------------------------------------
@@ -206,21 +204,6 @@ def generate_weekly_analysis(perfs: list[dict], events: list[dict], news: list[d
 
 
 # --- Blocs de l'e-mail -----------------------------------------------------------
-
-def block(title: str, body: str, accent: str = "#facc15") -> str:
-    return f"""
-    <tr>
-      <td>
-        <div style="background-color: #0c1626; border: 1px solid {accent}; border-left: 5px solid {accent}; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;">
-          <div style="font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: {accent}; {MONO} margin-bottom: 10px;">
-            {title}
-          </div>
-          {body}
-        </div>
-      </td>
-    </tr>
-    """
-
 
 def _pct(val: float | None, suffix: str = "%", decimals: int = 2) -> str:
     if val is None:
@@ -518,6 +501,7 @@ def build_weekly_html(ctx: dict) -> str:
                 {build_podium(ctx["perfs"])}
                 {ctx["calendar_html"]}
                 {build_agenda_block(ai)}
+                {ctx["ideas_html"]}
                 {ctx["track_html"]}
                 {build_ranking_block(ctx["perfs"], ctx["skipped"])}
                 <tr>
@@ -562,7 +546,7 @@ def fetch_private_quotes(positions: list[dict], start: date, end: date) -> dict:
     return quotes
 
 
-def prepare_portfolio(positions: list[dict], quotes: dict, extra_quotes: dict, spx_points: list[tuple], monday: date) -> str:
+def prepare_portfolio(positions: list[dict], quotes: dict, extra_quotes: dict, spx_points: list[tuple], monday: date, today: date) -> str:
     if not positions:
         return ""
     quotes_by_name = {name: quotes[cfg["yf"]] for name, cfg in WATCHLIST.items() if cfg.get("yf") in quotes}
@@ -582,7 +566,23 @@ def prepare_portfolio(positions: list[dict], quotes: dict, extra_quotes: dict, s
     }
     if spx_eur is None and spx_points:
         benchmarks["S&P 500 (en $)"] = week_pct(spx_points, monday)
-    return build_portfolio_block(summary, benchmarks)
+    page = build_portfolio_block(summary, benchmarks)
+
+    by_name = {name.strip().lower(): q for name, q in quotes_by_name.items()}
+    for pos in positions:
+        if pos["yf"] in extra_quotes:
+            by_name.setdefault(pos["name"].strip().lower(), extra_quotes[pos["yf"]])
+    extras = {
+        "Contrôle du risque": lambda: build_risk_block(summary),
+        "Dividendes": lambda: build_dividends_block(summary, by_name, today),
+        "Journal": lambda: build_journal_block(summary),
+    }
+    for label, build in extras.items():  # un bloc en panne ne fait pas disparaître les autres
+        try:
+            page += build()
+        except Exception as e:
+            print(f"{label} indisponible ({type(e).__name__}).")
+    return page
 
 
 def main() -> None:
@@ -610,7 +610,7 @@ def main() -> None:
     extra_quotes, portfolio_html = {}, ""
     try:
         extra_quotes = fetch_private_quotes(positions, today, calendar_end)
-        portfolio_html = prepare_portfolio(positions, quotes, extra_quotes, spx_points, monday)
+        portfolio_html = prepare_portfolio(positions, quotes, extra_quotes, spx_points, monday, today)
     except Exception as e:
         print(f"Bloc portefeuille indisponible ({type(e).__name__}).")  # pas de détail : journaux publics
     if positions and not portfolio_html:
@@ -641,6 +641,18 @@ def main() -> None:
     except Exception as e:
         print(f"Synthèse IA indisponible, le bilan part sans elle : {type(e).__name__} {e}")
 
+    ideas = []
+    try:
+        ideas = find_ideas(WATCHLIST, today)
+    except Exception as e:
+        print(f"Chercheur d'idées indisponible : {type(e).__name__} {e}")
+
+    if not SEND_EMAILS:
+        for i in ideas:
+            print(f"  {i['name']} ({i['stock']['ticker']}), {i['sector']}")
+        print("Essai sans e-mail terminé.")
+        return
+
     common = {
         "date_str": date_str,
         "week_title": week_title(monday, today),
@@ -653,6 +665,7 @@ def main() -> None:
     weekly_html = minify_html(build_weekly_html({
         **common,
         "portfolio_html": portfolio_html,
+        "ideas_html": build_ideas_block(ideas),
         "calendar_html": build_calendar_block(events, calendar_end, no_calendar, yahoo_ok=bool(quotes)),
         "footer": "Signaux IA purement indicatifs, pas un conseil en investissement.",
     }))
@@ -667,6 +680,7 @@ def main() -> None:
         friends_html = minify_html(build_weekly_html({
             **common,
             "portfolio_html": "",
+            "ideas_html": build_ideas_block(ideas, for_friend=True),
             "calendar_html": build_calendar_block(public_events, calendar_end, no_calendar, yahoo_ok=bool(quotes)),
             "footer": friend_footer(ai_signals=True),
         }))

@@ -225,6 +225,10 @@ body {
 .card h3 { margin: 0; font-size: 18px; font-weight: 700; }
 .card-sector { font-size: 11px; color: #64748b; margin-top: 2px; font-weight: 600; }
 .earn-tag { background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
+.earn-sheet {
+  background: rgba(59, 7, 100, 0.35); border: 1px solid #6b21a8; border-radius: 8px;
+  padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.5; color: #cbd5e1;
+}
 .card-price { margin-bottom: 8px; font-size: 12px; font-family: ui-monospace, monospace; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .price-val { color: var(--yellow); font-weight: 700; }
 .stale-tag { background: #422006; color: #fde047; border: 1px solid var(--yellow-dim); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; white-space: nowrap; width: fit-content; }
@@ -404,7 +408,7 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
   padding: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; align-items: end;
 }
 .wl-field { display: flex; flex-direction: column; gap: 4px; }
-.wl-field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.wl-field label, .pf-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
 .wl-field input, .wl-field select {
   background: var(--panel); color: var(--text); border: 1px solid var(--border);
   border-radius: 6px; padding: 8px 10px; font-size: 13px; outline: none; width: 100%;
@@ -432,6 +436,15 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
 .wl-num-input { width: 82px; font-family: ui-monospace, monospace; text-align: right; }
 .wl-txt-input { width: 100%; min-width: 96px; }
 .wl-num-input:focus, .wl-txt-input:focus { border-color: var(--yellow); outline: none; }
+.pf-line { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.pf-wide { grid-column: 1 / -1; }
+.pf-lines { display: flex; flex-direction: column; gap: 12px; }
+.pf-text { font-size: 13.5px; line-height: 1.55; color: #cbd5e1; margin: 0; }
+.pf-code {
+  width: 100%; min-height: 110px; background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px;
+}
 .wl-row-btns { display: inline-flex; gap: 6px; }
 .wl-del-btn {
   background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid #991b1b;

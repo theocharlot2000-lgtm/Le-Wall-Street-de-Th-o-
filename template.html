@@ -51,6 +51,7 @@ __STYLE_CSS__
       <button class="tv-tab" data-tab="pane-corr">🧬 Corrélations</button>
       <button class="tv-tab" data-tab="pane-news">📰 Actus Live</button>
       <button class="tv-tab" data-tab="pane-watchlist">⚙️ Ma Watchlist</button>
+      <button class="tv-tab" data-tab="pane-portfolio">💼 Mon portefeuille</button>
     </div>
 
     <div id="pane-cockpit" class="tab-pane active">
@@ -153,6 +154,28 @@ __STYLE_CSS__
       </div>
     </div>
     
+    <div id="pane-portfolio" class="tab-pane">
+      <div class="panel">
+        <div class="panel-bar"><span>💼 Mon portefeuille — privé, pour tes e-mails</span></div>
+        <div class="wl-body">
+          <p class="pf-text">🔒 Ce que tu écris ici reste sur cet appareil. Le terminal ne l'envoie nulle part et ne l'affiche à personne. Remplis tes lignes, copie le code, puis colle-le dans GitHub : tes e-mails s'en serviront.</p>
+          <div class="pf-lines" id="pf-lines"></div>
+          <div class="flt-group">
+            <button type="button" class="flt-btn" id="pf-add">+ Ajouter une ligne</button>
+            <button type="button" class="wl-save-btn" id="pf-copy">📋 Copier le code</button>
+            <a class="flt-btn" id="pf-link" target="_blank" rel="noopener">Ouvrir GitHub</a>
+          </div>
+          <span class="wl-status" id="pf-status" role="status"></span>
+          <p class="pf-text">Sur la page GitHub, écris <b>PORTFOLIO_JSON</b> dans « Name », colle le code dans « Secret », puis valide. Si ce secret existe déjà, ouvre-le et remplace sa valeur.</p>
+          <details>
+            <summary class="pf-text">Voir le code, ou reprendre un code d'un autre appareil</summary>
+            <textarea class="pf-code" id="pf-code" spellcheck="false" aria-label="Code du portefeuille"></textarea>
+            <button type="button" class="flt-btn" id="pf-load">Charger ce code</button>
+          </details>
+        </div>
+      </div>
+    </div>
+
     <div id="pane-watchlist" class="tab-pane">
       <div class="panel">
         <div class="panel-bar">
@@ -1780,6 +1803,133 @@ __STYLE_CSS__
           setTimeout(() => card.scrollIntoView({ block: "center" }), 100);
         }
       }
+    })();
+
+    // === Mon portefeuille : fabrique le texte du secret PORTFOLIO_JSON, sans rien envoyer ===
+    (() => {
+      const KEY = "theo_portfolio";
+      const $ = (id) => document.getElementById(id);
+      const NAMES = __WATCHLIST_JSON__.map((x) => x.name);
+      const FIELDS = [  // [clé, libellé, type, exemple, large]
+        ["name", "Nom *", "text", "ex : NVIDIA"],
+        ["qty", "Quantité *", "number", "ex : 3"],
+        ["pru", "Prix d'achat moyen *", "number", "dans la devise de l'action"],
+        ["yf", "Ticker Yahoo", "text", "seulement si hors de ta liste"],
+        ["sector", "Secteur", "text", "facultatif, ex : ETF"],
+        ["date", "Date d'achat", "text", "ex : 12/03/2026"],
+        ["stop", "Je veux vendre sous", "number", "facultatif"],
+        ["objectif", "Mon objectif de cours", "number", "facultatif"],
+        ["pourquoi", "Pourquoi je l'ai achetée", "text", "ex : la demande de puces pour l'IA va durer", true],
+        ["vendre_si", "Je vends si…", "text", "ex : la croissance passe sous 10 %", true],
+      ];
+      const NUMBERS = FIELDS.filter((f) => f[2] === "number").map((f) => f[0]);
+      let lines = [];
+      try { lines = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { /* illisible ou bloqué */ }
+      if (!Array.isArray(lines)) lines = [];
+
+      const num = (v) => Number(String(v ?? "").replace(/\s/g, "").replace(",", "."));
+
+      function toCode() {
+        const out = {};
+        lines.forEach((l) => {
+          const name = (l.name || "").trim();
+          if (!name) return;
+          out[name] = {};
+          FIELDS.slice(1).forEach(([k]) => {
+            const v = String(l[k] ?? "").trim();
+            if (v) out[name][k] = NUMBERS.includes(k) ? num(v) : v;
+          });
+        });
+        return JSON.stringify(out, null, 2);
+      }
+
+      function problem() {
+        const seen = new Set();
+        for (const l of lines) {
+          const name = (l.name || "").trim();
+          if (!name) return "Une ligne n'a pas de nom.";
+          const key = name.toLowerCase();
+          if (seen.has(key)) return `${name} apparaît deux fois : regroupe-la sur une seule ligne.`;
+          seen.add(key);
+          for (const k of NUMBERS) {
+            const v = String(l[k] ?? "").trim();
+            const required = k === "qty" || k === "pru";
+            if ((required || v) && !(num(v) > 0)) return `${name} : vérifie « ${FIELDS.find((f) => f[0] === k)[1].replace(" *", "")} ».`;
+          }
+          if (!NAMES.some((n) => n.toLowerCase() === key) && !(l.yf || "").trim()) return `${name} n'est pas dans ta liste : ajoute son ticker Yahoo.`;
+        }
+        return lines.length ? "" : "Ajoute au moins une ligne.";
+      }
+
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* gardé tant que la page est ouverte */ }
+        $("pf-code").value = lines.length ? toCode() : "";
+        $("pf-status").textContent = "";
+      }
+
+      function render() {
+        $("pf-lines").replaceChildren(...lines.map((line, i) => {
+          const box = document.createElement("div");
+          box.className = "pf-line pf-grid";
+          FIELDS.forEach(([key, label, type, hint, wide]) => {
+            const field = document.createElement("label");
+            field.className = `wl-field${wide ? " pf-wide" : ""}`;
+            const text = document.createElement("span");
+            text.className = "pf-label";
+            text.textContent = label;
+            const input = document.createElement("input");
+            input.type = "text";
+            if (type === "number") input.inputMode = "decimal";
+            if (key === "name") input.setAttribute("list", "pf-names");
+            input.placeholder = hint;
+            input.maxLength = wide ? 400 : 60;
+            input.value = line[key] ?? "";
+            input.dataset.field = key;
+            input.addEventListener("input", () => { line[key] = input.value; save(); });
+            field.append(text, input);
+            box.append(field);
+          });
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "wl-del-btn pf-wide";
+          del.textContent = "✕ Supprimer cette ligne";
+          del.addEventListener("click", () => { lines.splice(i, 1); save(); render(); });
+          box.append(del);
+          return box;
+        }));
+      }
+
+      const names = document.createElement("datalist");
+      names.id = "pf-names";
+      names.append(...NAMES.map((n) => new Option(n, n)));
+      document.body.append(names);
+
+      $("pf-link").href = `https://github.com/${__GH_REPO_JSON__}/settings/secrets/actions/new`;
+      $("pf-add").addEventListener("click", () => { lines.push({}); save(); render(); });
+      $("pf-copy").addEventListener("click", async () => {
+        const wrong = problem();
+        if (wrong) { $("pf-status").textContent = `⚠︎ ${wrong}`; return; }
+        try {
+          await navigator.clipboard.writeText(toCode());
+          $("pf-status").textContent = "✅ Code copié. Ouvre GitHub et colle-le.";
+        } catch {
+          $("pf-status").textContent = "Copie refusée par le navigateur : ouvre « Voir le code » et copie-le à la main.";
+        }
+      });
+      $("pf-load").addEventListener("click", () => {
+        try {
+          const data = JSON.parse($("pf-code").value);
+          if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error();
+          lines = Object.entries(data).map(([name, v]) => ({ name, ...v }));
+          save();
+          render();
+          $("pf-status").textContent = `✅ ${lines.length} ligne${lines.length > 1 ? "s" : ""} chargée${lines.length > 1 ? "s" : ""}.`;
+        } catch {
+          $("pf-status").textContent = "⚠︎ Ce code n'est pas lisible.";
+        }
+      });
+      save();
+      render();
     })();
   </script>
 </body>

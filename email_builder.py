@@ -433,12 +433,14 @@ def build_morning_email_html(
     terminal_url: str = "",
     portfolio_raw: str = "",
     portfolio_summary: dict | None = None,
+    reminders_html: str = "",
+    results_html: str = "",
     for_friend: bool = False,
 ) -> str:
     if for_friend:
         # Double sécurité : même transmis par erreur, le portefeuille n'entre pas dans la version des amis
         # (ni son bloc, ni l'ordre des cartes, qui met en avant les lignes détenues).
-        portfolio_raw, portfolio_summary = "", None
+        portfolio_raw, portfolio_summary, reminders_html = "", None, ""
         footer = f"Sources : Google News &amp; Yahoo Finance<br />{friend_footer(ai_signals=True)}"
     else:
         footer = (
@@ -757,6 +759,8 @@ def build_morning_email_html(
                 </tr>
                 <tr><td style="height: 14px;"></td></tr>
                 {alerts_html}
+                {reminders_html}
+                {results_html}
                 {thermo_html}
                 {regime_html}
                 {sector_html}
