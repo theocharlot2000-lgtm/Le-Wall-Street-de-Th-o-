@@ -1,10 +1,10 @@
 {
-  "updated_str": "22/12/2026 à 15h06",
+  "updated_str": "22/12/2026 à 15h30",
   "thermometer": [
     {
       "label": "VIX",
-      "value_str": "17,84",
-      "pct": 4.94,
+      "value_str": "17,56",
+      "pct": 3.29,
       "invert_color": true,
       "date": "2026-12-22"
     },
@@ -17,22 +17,22 @@
     },
     {
       "label": "EUR/USD",
-      "value_str": "1,0697",
-      "pct": 0.16,
+      "value_str": "1,0703",
+      "pct": 0.21,
       "invert_color": false,
       "date": "2026-12-22"
     },
     {
       "label": "Or",
-      "value_str": "3 598 $",
-      "pct": -1.05,
+      "value_str": "3 607 $",
+      "pct": -0.79,
       "invert_color": false,
       "date": "2026-12-22"
     },
     {
       "label": "Brent",
-      "value_str": "91,81 $",
-      "pct": 1.32,
+      "value_str": "91,29 $",
+      "pct": 0.75,
       "invert_color": false,
       "date": "2026-12-22"
     },
@@ -93,7 +93,7 @@
         229.65,
         230.8,
         231.5,
-        230.5
+        230.65
       ],
       "series_1y": [
         {
@@ -1118,35 +1118,35 @@
         },
         {
           "d": "2026-12-22",
-          "p": 230.5
+          "p": 230.65
         }
       ],
-      "last_price": 230.5,
-      "day_pct": -0.4319654427645789,
-      "week_pct": 3.4560143626570867,
-      "month_pct": -2.268390926436292,
-      "three_month_pct": -20.790378006872853,
+      "last_price": 230.65,
+      "day_pct": -0.36717062634988956,
+      "week_pct": 3.5233393177737855,
+      "month_pct": -2.204791180835272,
+      "three_month_pct": -20.738831615120272,
       "month_low": 216.65,
       "month_high": 237.9,
       "high_52w": 311.0,
-      "drawdown_52w": -25.88,
-      "rsi14": 49.4,
+      "drawdown_52w": -25.84,
+      "rsi14": 49.5,
       "mm50": 235.08,
       "mm200": 264.06,
-      "vs_mm50": -1.95,
-      "vs_mm200": -12.71,
+      "vs_mm50": -1.88,
+      "vs_mm200": -12.65,
       "ma_signal": "MM50 < MM200",
       "rel_vol": 0.16,
       "forward_pe": 18.3,
       "op_margin": 17.9,
       "rev_growth": 9.8,
       "target_mean": 315.18,
-      "analyst_upside": 36.7,
+      "analyst_upside": 36.6,
       "beta": 1.21,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -4.68,
-      "alpha_3m": -16.16,
+      "alpha_1m": -7.98,
+      "alpha_3m": -15.61,
       "earnings_soon": null,
       "currency": " €",
       "currency_code": "EUR"
@@ -1199,7 +1199,7 @@
         181.44,
         182.18,
         182.26,
-        183.94
+        183.74
       ],
       "series_1y": [
         {
@@ -2224,35 +2224,35 @@
         },
         {
           "d": "2026-12-22",
-          "p": 183.94
+          "p": 183.74
         }
       ],
-      "last_price": 183.94,
-      "day_pct": 0.9217601229013535,
-      "week_pct": -0.34673312384874566,
-      "month_pct": -1.9823084301396134,
-      "three_month_pct": 9.814925373134328,
+      "last_price": 183.74,
+      "day_pct": 0.8120267749369133,
+      "week_pct": -0.45508722505147003,
+      "month_pct": -2.0888841521901247,
+      "three_month_pct": 9.695522388059707,
       "month_low": 181.44,
       "month_high": 195.0,
       "high_52w": 195.0,
-      "drawdown_52w": -5.67,
-      "rsi14": 42.2,
-      "mm50": 185.04,
+      "drawdown_52w": -5.77,
+      "rsi14": 41.5,
+      "mm50": 185.03,
       "mm200": 171.22,
-      "vs_mm50": -0.59,
-      "vs_mm200": 7.43,
+      "vs_mm50": -0.7,
+      "vs_mm200": 7.31,
       "ma_signal": "MM50 > MM200",
-      "rel_vol": 0.1,
+      "rel_vol": 0.11,
       "forward_pe": 25.7,
       "op_margin": 19.7,
       "rev_growth": 0.8,
       "target_mean": 204.78,
-      "analyst_upside": 11.3,
+      "analyst_upside": 11.4,
       "beta": 0.59,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -4.4,
-      "alpha_3m": 14.45,
+      "alpha_1m": -7.86,
+      "alpha_3m": 14.82,
       "earnings_soon": null,
       "currency": " €",
       "currency_code": "EUR"
@@ -2260,7 +2260,6 @@
     "Intel": {
       "ticker": "INTC",
       "dates": [
-        "19/11",
         "20/11",
         "23/11",
         "24/11",
@@ -2281,10 +2280,10 @@
         "16/12",
         "17/12",
         "18/12",
-        "21/12"
+        "21/12",
+        "22/12"
       ],
       "prices": [
-        55.72,
         51.28,
         59.66,
         54.8,
@@ -2305,7 +2304,8 @@
         53.65,
         58.59,
         58.8,
-        59.2
+        59.2,
+        56.55
       ],
       "series_1y": [
         {
@@ -3311,34 +3311,38 @@
         {
           "d": "2026-12-21",
           "p": 59.2
+        },
+        {
+          "d": "2026-12-22",
+          "p": 56.55
         }
       ],
-      "last_price": 59.2,
-      "day_pct": 0.680272108843547,
-      "week_pct": 14.153490165831089,
-      "month_pct": 6.245513280689168,
-      "three_month_pct": -51.71288743882544,
+      "last_price": 56.55,
+      "day_pct": -4.476351351351361,
+      "week_pct": 10.190958690568973,
+      "month_pct": 10.27691107644305,
+      "three_month_pct": -55.60876049925426,
       "month_low": 51.28,
       "month_high": 63.06,
       "high_52w": 140.94,
-      "drawdown_52w": -58.0,
-      "rsi14": 49.3,
-      "mm50": 67.49,
-      "mm200": 88.65,
-      "vs_mm50": -12.28,
-      "vs_mm200": -33.22,
+      "drawdown_52w": -59.88,
+      "rsi14": 45.6,
+      "mm50": 66.6,
+      "mm200": 88.7,
+      "vs_mm50": -15.09,
+      "vs_mm200": -36.25,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.69,
-      "forward_pe": 33.0,
+      "rel_vol": 0.07,
+      "forward_pe": 31.5,
       "op_margin": 10.3,
       "rev_growth": 20.9,
       "target_mean": 86.81,
-      "analyst_upside": 46.6,
+      "analyst_upside": 53.5,
       "beta": 2.44,
       "short_pct": 3.4,
       "insiders_60d": "1 achat (60j)",
-      "alpha_1m": 3.83,
-      "alpha_3m": -47.08,
+      "alpha_1m": 4.5,
+      "alpha_3m": -50.48,
       "earnings_soon": null,
       "currency": " $",
       "currency_code": "USD"
@@ -3346,7 +3350,6 @@
     "SpaceX": {
       "ticker": "SPCX",
       "dates": [
-        "19/11",
         "20/11",
         "23/11",
         "24/11",
@@ -3367,10 +3370,10 @@
         "16/12",
         "17/12",
         "18/12",
-        "21/12"
+        "21/12",
+        "22/12"
       ],
       "prices": [
-        138.43,
         127.79,
         133.35,
         125.81,
@@ -3391,7 +3394,8 @@
         147.21,
         152.41,
         154.0,
-        151.77
+        151.77,
+        150.44
       ],
       "series_1y": [
         {
@@ -3925,34 +3929,38 @@
         {
           "d": "2026-12-21",
           "p": 151.77
+        },
+        {
+          "d": "2026-12-22",
+          "p": 150.44
         }
       ],
-      "last_price": 151.77,
-      "day_pct": -1.4480519480519416,
-      "week_pct": 3.2800272201429204,
-      "month_pct": 9.636639456765154,
-      "three_month_pct": 2.2984631976273904,
+      "last_price": 150.44,
+      "day_pct": -0.8763260196349822,
+      "week_pct": 0.7973199329983234,
+      "month_pct": 17.724391579935826,
+      "three_month_pct": 1.6280483685739353,
       "month_low": 125.81,
       "month_high": 154.0,
       "high_52w": 211.39,
-      "drawdown_52w": -28.2,
-      "rsi14": 59.9,
-      "mm50": 141.81,
+      "drawdown_52w": -28.83,
+      "rsi14": 58.3,
+      "mm50": 141.55,
       "mm200": null,
-      "vs_mm50": 7.02,
+      "vs_mm50": 6.28,
       "vs_mm200": null,
       "ma_signal": null,
-      "rel_vol": 0.83,
-      "forward_pe": 55.3,
+      "rel_vol": 0.04,
+      "forward_pe": 54.8,
       "op_margin": 1.8,
       "rev_growth": 161.4,
       "target_mean": 251.36,
-      "analyst_upside": 65.6,
+      "analyst_upside": 67.1,
       "beta": null,
       "short_pct": 2.3,
       "insiders_60d": null,
-      "alpha_1m": 7.22,
-      "alpha_3m": 6.93,
+      "alpha_1m": 11.95,
+      "alpha_3m": 6.75,
       "earnings_soon": null,
       "currency": " $",
       "currency_code": "USD"
@@ -3960,7 +3968,6 @@
     "S&P 500": {
       "ticker": "^GSPC",
       "dates": [
-        "19/11",
         "20/11",
         "23/11",
         "24/11",
@@ -3981,10 +3988,10 @@
         "16/12",
         "17/12",
         "18/12",
-        "21/12"
+        "21/12",
+        "22/12"
       ],
       "prices": [
-        7175.83,
         6910.39,
         7237.17,
         7201.09,
@@ -4005,7 +4012,8 @@
         6974.08,
         7196.6,
         7301.33,
-        7349.16
+        7349.16,
+        7309.37
       ],
       "series_1y": [
         {
@@ -5011,24 +5019,28 @@
         {
           "d": "2026-12-21",
           "p": 7349.16
+        },
+        {
+          "d": "2026-12-22",
+          "p": 7309.37
         }
       ],
-      "last_price": 7349.16,
-      "day_pct": 0.6550861281437755,
-      "week_pct": 5.219784153091524,
-      "month_pct": 2.415469708730557,
-      "three_month_pct": -4.63104867227353,
+      "last_price": 7309.37,
+      "day_pct": -0.5414224210658084,
+      "week_pct": 6.033399773118287,
+      "month_pct": 5.773624932890901,
+      "three_month_pct": -5.124004916843306,
       "month_low": 6893.46,
       "month_high": 7405.98,
       "high_52w": 7818.93,
-      "drawdown_52w": -6.01,
-      "rsi14": 53.9,
-      "mm50": 7429.77,
-      "mm200": 7382.46,
-      "vs_mm50": -1.08,
-      "vs_mm200": -0.45,
+      "drawdown_52w": -6.52,
+      "rsi14": 52.0,
+      "mm50": 7419.82,
+      "mm200": 7385.03,
+      "vs_mm50": -1.49,
+      "vs_mm200": -1.02,
       "ma_signal": "MM50 > MM200",
-      "rel_vol": 0.93,
+      "rel_vol": 0.02,
       "forward_pe": null,
       "op_margin": null,
       "rev_growth": null,
@@ -5046,7 +5058,6 @@
     "Micron Technology": {
       "ticker": "MU",
       "dates": [
-        "19/11",
         "20/11",
         "23/11",
         "24/11",
@@ -5067,10 +5078,10 @@
         "16/12",
         "17/12",
         "18/12",
-        "21/12"
+        "21/12",
+        "22/12"
       ],
       "prices": [
-        690.44,
         594.51,
         707.7,
         629.79,
@@ -5091,7 +5102,8 @@
         801.79,
         859.81,
         806.37,
-        800.0
+        800.0,
+        751.75
       ],
       "series_1y": [
         {
@@ -6097,34 +6109,38 @@
         {
           "d": "2026-12-21",
           "p": 800.0
+        },
+        {
+          "d": "2026-12-22",
+          "p": 751.75
         }
       ],
-      "last_price": 800.0,
-      "day_pct": -0.7899599439463278,
-      "week_pct": 8.159264517001288,
-      "month_pct": 15.86814205434215,
-      "three_month_pct": -25.352940627595157,
+      "last_price": 751.75,
+      "day_pct": -6.03125,
+      "week_pct": 1.1422651562037522,
+      "month_pct": 26.448672015609496,
+      "three_month_pct": -30.416712947536002,
       "month_low": 594.51,
       "month_high": 859.81,
       "high_52w": 1213.18,
-      "drawdown_52w": -34.06,
-      "rsi14": 54.1,
-      "mm50": 787.26,
-      "mm200": 804.42,
-      "vs_mm50": 1.62,
-      "vs_mm200": -0.55,
+      "drawdown_52w": -38.03,
+      "rsi14": 49.4,
+      "mm50": 782.52,
+      "mm200": 806.23,
+      "vs_mm50": -3.93,
+      "vs_mm200": -6.76,
       "ma_signal": "Death Cross",
-      "rel_vol": 0.66,
-      "forward_pe": 3.9,
+      "rel_vol": 0.07,
+      "forward_pe": 3.6,
       "op_margin": 79.7,
       "rev_growth": 366.3,
       "target_mean": 1298.69,
-      "analyst_upside": 62.3,
+      "analyst_upside": 72.8,
       "beta": 2.46,
       "short_pct": 2.2,
       "insiders_60d": null,
-      "alpha_1m": 13.45,
-      "alpha_3m": -20.72,
+      "alpha_1m": 20.68,
+      "alpha_3m": -25.29,
       "earnings_soon": null,
       "currency": " $",
       "currency_code": "USD"
@@ -6177,7 +6193,7 @@
         264.7,
         268.7,
         278.0,
-        279.6
+        279.4
       ],
       "series_1y": [
         {
@@ -7202,35 +7218,35 @@
         },
         {
           "d": "2026-12-22",
-          "p": 279.6
+          "p": 279.4
         }
       ],
-      "last_price": 279.6,
-      "day_pct": 0.5755395683453319,
-      "week_pct": 2.9834254143646493,
-      "month_pct": 23.820911385678233,
-      "three_month_pct": 22.4168126094571,
+      "last_price": 279.4,
+      "day_pct": 0.50359712230215,
+      "week_pct": 2.909760589318592,
+      "month_pct": 23.732341348921647,
+      "three_month_pct": 22.32924693520139,
       "month_low": 225.81,
-      "month_high": 279.6,
-      "high_52w": 279.6,
+      "month_high": 279.4,
+      "high_52w": 279.4,
       "drawdown_52w": 0.0,
-      "rsi14": 74.7,
+      "rsi14": 74.6,
       "mm50": 240.47,
       "mm200": 237.73,
-      "vs_mm50": 16.27,
-      "vs_mm200": 17.61,
+      "vs_mm50": 16.19,
+      "vs_mm200": 17.53,
       "ma_signal": "Golden Cross",
-      "rel_vol": 0.19,
+      "rel_vol": 0.2,
       "forward_pe": 22.6,
       "op_margin": 10.4,
       "rev_growth": 6.7,
       "target_mean": 286.32,
-      "analyst_upside": 2.4,
+      "analyst_upside": 2.5,
       "beta": 0.1,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 21.41,
-      "alpha_3m": 27.05,
+      "alpha_1m": 17.96,
+      "alpha_3m": 27.45,
       "earnings_soon": null,
       "currency": " €",
       "currency_code": "EUR"
@@ -7283,7 +7299,7 @@
         1299.0,
         1322.6,
         1295.4,
-        1250.2
+        1253.0
       ],
       "series_1y": [
         {
@@ -8308,35 +8324,35 @@
         },
         {
           "d": "2026-12-22",
-          "p": 1250.2
+          "p": 1253.0
         }
       ],
-      "last_price": 1250.2,
-      "day_pct": -3.48926972363749,
-      "week_pct": 4.409554033739766,
-      "month_pct": -1.7292878478226692,
-      "three_month_pct": -17.780832187929523,
+      "last_price": 1253.0,
+      "day_pct": -3.2731202717307464,
+      "week_pct": 4.643394020377476,
+      "month_pct": -1.5091966671906967,
+      "three_month_pct": -17.59669071466621,
       "month_low": 1131.6,
       "month_high": 1322.6,
       "high_52w": 1717.03,
-      "drawdown_52w": -27.19,
-      "rsi14": 48.6,
-      "mm50": 1314.97,
-      "mm200": 1400.03,
-      "vs_mm50": -4.93,
-      "vs_mm200": -10.7,
+      "drawdown_52w": -27.03,
+      "rsi14": 48.9,
+      "mm50": 1315.02,
+      "mm200": 1400.05,
+      "vs_mm50": -4.72,
+      "vs_mm200": -10.5,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.2,
-      "forward_pe": 21.9,
+      "rel_vol": 0.21,
+      "forward_pe": 22.0,
       "op_margin": 38.6,
       "rev_growth": 55.2,
       "target_mean": 1989.33,
-      "analyst_upside": 59.1,
+      "analyst_upside": 58.8,
       "beta": 1.37,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -4.14,
-      "alpha_3m": -13.15,
+      "alpha_1m": -7.28,
+      "alpha_3m": -12.47,
       "earnings_soon": null,
       "currency": " €",
       "currency_code": "EUR"
@@ -8410,11 +8426,11 @@
         },
         {
           "d": "2025-12-29",
-          "p": 626447.25
+          "p": 626447.31
         },
         {
           "d": "2025-12-30",
-          "p": 637214.31
+          "p": 637214.38
         },
         {
           "d": "2026-01-02",
@@ -8430,7 +8446,7 @@
         },
         {
           "d": "2026-01-07",
-          "p": 726287.19
+          "p": 726287.25
         },
         {
           "d": "2026-01-08",
@@ -8438,11 +8454,11 @@
         },
         {
           "d": "2026-01-09",
-          "p": 728244.88
+          "p": 728244.94
         },
         {
           "d": "2026-01-12",
-          "p": 733139.06
+          "p": 733139.0
         },
         {
           "d": "2026-01-13",
@@ -8450,11 +8466,11 @@
         },
         {
           "d": "2026-01-14",
-          "p": 726287.19
+          "p": 726287.25
         },
         {
           "d": "2026-01-15",
-          "p": 733139.06
+          "p": 733139.0
         },
         {
           "d": "2026-01-16",
@@ -8466,15 +8482,15 @@
         },
         {
           "d": "2026-01-20",
-          "p": 727266.12
+          "p": 727266.06
         },
         {
           "d": "2026-01-21",
-          "p": 724329.62
+          "p": 724329.56
         },
         {
           "d": "2026-01-22",
-          "p": 739011.94
+          "p": 739012.0
         },
         {
           "d": "2026-01-23",
@@ -8490,7 +8506,7 @@
         },
         {
           "d": "2026-01-28",
-          "p": 823190.88
+          "p": 823190.81
         },
         {
           "d": "2026-01-29",
@@ -8510,7 +8526,7 @@
         },
         {
           "d": "2026-02-04",
-          "p": 880941.38
+          "p": 880941.44
         },
         {
           "d": "2026-02-05",
@@ -8518,19 +8534,19 @@
         },
         {
           "d": "2026-02-06",
-          "p": 821233.12
+          "p": 821233.19
         },
         {
           "d": "2026-02-09",
-          "p": 868216.69
+          "p": 868216.75
         },
         {
           "d": "2026-02-10",
-          "p": 857449.62
+          "p": 857449.69
         },
         {
           "d": "2026-02-11",
-          "p": 841788.5
+          "p": 841788.44
         },
         {
           "d": "2026-02-12",
@@ -8546,7 +8562,7 @@
         },
         {
           "d": "2026-02-20",
-          "p": 928903.81
+          "p": 928903.75
         },
         {
           "d": "2026-02-23",
@@ -8574,7 +8590,7 @@
         },
         {
           "d": "2026-03-04",
-          "p": 832554.81
+          "p": 832554.88
         },
         {
           "d": "2026-03-05",
@@ -8586,7 +8602,7 @@
         },
         {
           "d": "2026-03-09",
-          "p": 819806.62
+          "p": 819806.69
         },
         {
           "d": "2026-03-10",
@@ -8594,7 +8610,7 @@
         },
         {
           "d": "2026-03-11",
-          "p": 936501.69
+          "p": 936501.62
         },
         {
           "d": "2026-03-12",
@@ -8606,11 +8622,11 @@
         },
         {
           "d": "2026-03-16",
-          "p": 955133.62
+          "p": 955133.56
         },
         {
           "d": "2026-03-17",
-          "p": 951211.12
+          "p": 951211.06
         },
         {
           "d": "2026-03-18",
@@ -8626,7 +8642,7 @@
         },
         {
           "d": "2026-03-23",
-          "p": 914927.81
+          "p": 914927.75
         },
         {
           "d": "2026-03-24",
@@ -8634,15 +8650,15 @@
         },
         {
           "d": "2026-03-25",
-          "p": 975726.88
+          "p": 975726.81
         },
         {
           "d": "2026-03-26",
-          "p": 914927.81
+          "p": 914927.75
         },
         {
           "d": "2026-03-27",
-          "p": 914927.81
+          "p": 914927.75
         },
         {
           "d": "2026-03-30",
@@ -8650,15 +8666,15 @@
         },
         {
           "d": "2026-03-31",
-          "p": 791368.44
+          "p": 791368.38
         },
         {
           "d": "2026-04-01",
-          "p": 879625.12
+          "p": 879625.06
         },
         {
           "d": "2026-04-02",
-          "p": 813922.88
+          "p": 813922.94
         },
         {
           "d": "2026-04-03",
@@ -8674,7 +8690,7 @@
         },
         {
           "d": "2026-04-08",
-          "p": 1012990.75
+          "p": 1012990.81
         },
         {
           "d": "2026-04-09",
@@ -8686,7 +8702,7 @@
         },
         {
           "d": "2026-04-13",
-          "p": 1019855.25
+          "p": 1019855.19
         },
         {
           "d": "2026-04-14",
@@ -8702,19 +8718,19 @@
         },
         {
           "d": "2026-04-17",
-          "p": 1106150.75
+          "p": 1106150.62
         },
         {
           "d": "2026-04-20",
-          "p": 1143414.62
+          "p": 1143414.5
         },
         {
           "d": "2026-04-21",
-          "p": 1200291.0
+          "p": 1200291.12
         },
         {
           "d": "2026-04-22",
-          "p": 1199310.5
+          "p": 1199310.38
         },
         {
           "d": "2026-04-23",
@@ -8726,7 +8742,7 @@
         },
         {
           "d": "2026-04-27",
-          "p": 1266973.88
+          "p": 1266974.0
         },
         {
           "d": "2026-04-28",
@@ -8746,7 +8762,7 @@
         },
         {
           "d": "2026-05-06",
-          "p": 1569988.5
+          "p": 1569988.62
         },
         {
           "d": "2026-05-07",
@@ -8754,11 +8770,11 @@
         },
         {
           "d": "2026-05-08",
-          "p": 1653342.12
+          "p": 1653342.25
         },
         {
           "d": "2026-05-11",
-          "p": 1843584.38
+          "p": 1843584.25
         },
         {
           "d": "2026-05-12",
@@ -8770,7 +8786,7 @@
         },
         {
           "d": "2026-05-14",
-          "p": 1931841.12
+          "p": 1931841.0
         },
         {
           "d": "2026-05-15",
@@ -8778,19 +8794,19 @@
         },
         {
           "d": "2026-05-18",
-          "p": 1804359.12
+          "p": 1804359.25
         },
         {
           "d": "2026-05-19",
-          "p": 1711199.38
+          "p": 1711199.25
         },
         {
           "d": "2026-05-20",
-          "p": 1711199.38
+          "p": 1711199.25
         },
         {
           "d": "2026-05-21",
-          "p": 1902422.25
+          "p": 1902422.12
         },
         {
           "d": "2026-05-22",
@@ -9397,8 +9413,8 @@
       "beta": 2.48,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 8.63,
-      "alpha_3m": -30.87,
+      "alpha_1m": 5.28,
+      "alpha_3m": -30.37,
       "earnings_soon": null,
       "currency": " KRW",
       "currency_code": "KRW"
@@ -9406,7 +9422,6 @@
     "NVIDIA": {
       "ticker": "NVDA",
       "dates": [
-        "19/11",
         "20/11",
         "23/11",
         "24/11",
@@ -9427,10 +9442,10 @@
         "16/12",
         "17/12",
         "18/12",
-        "21/12"
+        "21/12",
+        "22/12"
       ],
       "prices": [
-        145.75,
         125.33,
         164.79,
         155.13,
@@ -9451,7 +9466,8 @@
         123.28,
         137.77,
         141.22,
-        141.44
+        141.44,
+        134.32
       ],
       "series_1y": [
         {
@@ -9840,7 +9856,7 @@
         },
         {
           "d": "2026-05-12",
-          "p": 219.93
+          "p": 219.92
         },
         {
           "d": "2026-05-13",
@@ -10457,34 +10473,38 @@
         {
           "d": "2026-12-21",
           "p": 141.44
+        },
+        {
+          "d": "2026-12-22",
+          "p": 134.32
         }
       ],
-      "last_price": 141.44,
-      "day_pct": 0.1557852995326433,
-      "week_pct": 14.41514318071509,
-      "month_pct": -2.95711835334477,
-      "three_month_pct": -37.17965800577393,
+      "last_price": 134.32,
+      "day_pct": -5.033936651583714,
+      "week_pct": 12.66566012414024,
+      "month_pct": 7.17306311338067,
+      "three_month_pct": -40.0945499955401,
       "month_low": 119.22,
       "month_high": 164.79,
       "high_52w": 238.86,
-      "drawdown_52w": -40.79,
-      "rsi14": 46.3,
-      "mm50": 172.17,
-      "mm200": 198.23,
-      "vs_mm50": -17.85,
-      "vs_mm200": -28.65,
+      "drawdown_52w": -43.77,
+      "rsi14": 42.3,
+      "mm50": 170.33,
+      "mm200": 197.99,
+      "vs_mm50": -21.14,
+      "vs_mm200": -32.16,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.71,
-      "forward_pe": 8.5,
+      "rel_vol": 0.09,
+      "forward_pe": 8.1,
       "op_margin": 66.1,
       "rev_growth": 103.2,
       "target_mean": 231.21,
-      "analyst_upside": 63.5,
+      "analyst_upside": 72.1,
       "beta": 2.32,
       "short_pct": 1.4,
       "insiders_60d": "3 ventes (60j)",
-      "alpha_1m": -5.37,
-      "alpha_3m": -32.55,
+      "alpha_1m": 1.4,
+      "alpha_3m": -34.97,
       "earnings_soon": null,
       "currency": " $",
       "currency_code": "USD"
@@ -10492,7 +10512,6 @@
     "AMD": {
       "ticker": "AMD",
       "dates": [
-        "19/11",
         "20/11",
         "23/11",
         "24/11",
@@ -10513,10 +10532,10 @@
         "16/12",
         "17/12",
         "18/12",
-        "21/12"
+        "21/12",
+        "22/12"
       ],
       "prices": [
-        489.19,
         424.39,
         453.46,
         413.27,
@@ -10537,7 +10556,8 @@
         454.45,
         507.18,
         512.84,
-        504.94
+        504.94,
+        473.43
       ],
       "series_1y": [
         {
@@ -11543,34 +11563,38 @@
         {
           "d": "2026-12-21",
           "p": 504.94
+        },
+        {
+          "d": "2026-12-22",
+          "p": 473.43
         }
       ],
-      "last_price": 504.94,
-      "day_pct": -1.5404414632244041,
-      "week_pct": 23.60832313341493,
-      "month_pct": 3.2196079233017842,
-      "three_month_pct": -17.84383592847497,
+      "last_price": 473.43,
+      "day_pct": -6.240345387570799,
+      "week_pct": 13.862767262319917,
+      "month_pct": 11.555408939890201,
+      "three_month_pct": -24.764008517941708,
       "month_low": 406.03,
       "month_high": 512.84,
       "high_52w": 649.42,
-      "drawdown_52w": -22.25,
-      "rsi14": 56.2,
-      "mm50": 491.97,
-      "mm200": 453.91,
-      "vs_mm50": 2.64,
-      "vs_mm200": 11.24,
+      "drawdown_52w": -27.1,
+      "rsi14": 51.0,
+      "mm50": 489.55,
+      "mm200": 455.26,
+      "vs_mm50": -3.29,
+      "vs_mm200": 3.99,
       "ma_signal": "MM50 > MM200",
-      "rel_vol": 0.61,
-      "forward_pe": 28.6,
+      "rel_vol": 0.05,
+      "forward_pe": 26.8,
       "op_margin": 17.8,
       "rev_growth": 44.7,
       "target_mean": 643.13,
-      "analyst_upside": 27.4,
+      "analyst_upside": 35.8,
       "beta": 2.57,
       "short_pct": 2.7,
       "insiders_60d": "6 ventes (60j)",
-      "alpha_1m": 0.8,
-      "alpha_3m": -13.21,
+      "alpha_1m": 5.78,
+      "alpha_3m": -19.64,
       "earnings_soon": null,
       "currency": " $",
       "currency_code": "USD"
@@ -12634,13 +12658,13 @@
       "forward_pe": 10.4,
       "op_margin": 5.5,
       "rev_growth": 13.6,
-      "target_mean": 101.26,
-      "analyst_upside": 80.3,
+      "target_mean": 101.29,
+      "analyst_upside": 80.4,
       "beta": 0.39,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -10.67,
-      "alpha_3m": -25.49,
+      "alpha_1m": -14.03,
+      "alpha_3m": -24.99,
       "earnings_soon": null,
       "currency": " HKD",
       "currency_code": "HKD"
@@ -12693,7 +12717,7 @@
         309.5,
         313.2,
         321.4,
-        323.3
+        323.2
       ],
       "series_1y": [
         {
@@ -13718,25 +13742,25 @@
         },
         {
           "d": "2026-12-22",
-          "p": 323.3
+          "p": 323.2
         }
       ],
-      "last_price": 323.3,
-      "day_pct": 0.591163658991921,
-      "week_pct": 2.6349206349206384,
-      "month_pct": 6.876033057851244,
-      "three_month_pct": -3.865596193874517,
+      "last_price": 323.2,
+      "day_pct": 0.560049782202866,
+      "week_pct": 2.6031746031745997,
+      "month_pct": 6.842975206611566,
+      "three_month_pct": -3.8953315492120195,
       "month_low": 290.9,
       "month_high": 325.4,
       "high_52w": 363.6,
-      "drawdown_52w": -11.08,
-      "rsi14": 60.0,
-      "mm50": 303.63,
+      "drawdown_52w": -11.11,
+      "rsi14": 59.9,
+      "mm50": 303.62,
       "mm200": 313.03,
-      "vs_mm50": 6.48,
-      "vs_mm200": 3.28,
+      "vs_mm50": 6.45,
+      "vs_mm200": 3.25,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.18,
+      "rel_vol": 0.19,
       "forward_pe": 25.8,
       "op_margin": 13.9,
       "rev_growth": 16.0,
@@ -13745,8 +13769,8 @@
       "beta": 0.89,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 4.46,
-      "alpha_3m": 0.77,
+      "alpha_1m": 1.07,
+      "alpha_3m": 1.23,
       "earnings_soon": null,
       "currency": " €",
       "currency_code": "EUR"
@@ -13799,7 +13823,7 @@
         128.3,
         128.5,
         129.0,
-        129.3
+        129.2
       ],
       "series_1y": [
         {
@@ -14824,35 +14848,35 @@
         },
         {
           "d": "2026-12-22",
-          "p": 129.3
+          "p": 129.2
         }
       ],
-      "last_price": 129.3,
-      "day_pct": 0.23255813953489252,
-      "week_pct": 0.5443234836703088,
-      "month_pct": 2.70055599682288,
-      "three_month_pct": 3.8554216867469973,
+      "last_price": 129.2,
+      "day_pct": 0.15503875968991368,
+      "week_pct": 0.46656298600310603,
+      "month_pct": 2.6211278792692476,
+      "three_month_pct": 3.7751004016064167,
       "month_low": 125.9,
       "month_high": 129.9,
       "high_52w": 148.8,
-      "drawdown_52w": -13.1,
-      "rsi14": 64.7,
-      "mm50": 126.56,
+      "drawdown_52w": -13.17,
+      "rsi14": 64.1,
+      "mm50": 126.55,
       "mm200": 124.19,
-      "vs_mm50": 2.16,
-      "vs_mm200": 4.11,
+      "vs_mm50": 2.09,
+      "vs_mm200": 4.03,
       "ma_signal": "MM50 > MM200",
-      "rel_vol": 0.1,
-      "forward_pe": 32.9,
+      "rel_vol": 0.12,
+      "forward_pe": 32.8,
       "op_margin": 7.4,
       "rev_growth": 24.7,
       "target_mean": 137.67,
-      "analyst_upside": 6.5,
+      "analyst_upside": 6.6,
       "beta": 1.13,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 0.29,
-      "alpha_3m": 8.49,
+      "alpha_1m": -3.15,
+      "alpha_3m": 8.9,
       "earnings_soon": null,
       "currency": " €",
       "currency_code": "EUR"
@@ -14860,7 +14884,6 @@
     "Oracle": {
       "ticker": "ORCL",
       "dates": [
-        "19/11",
         "20/11",
         "23/11",
         "24/11",
@@ -14881,10 +14904,10 @@
         "16/12",
         "17/12",
         "18/12",
-        "21/12"
+        "21/12",
+        "22/12"
       ],
       "prices": [
-        110.57,
         101.19,
         113.68,
         109.5,
@@ -14905,7 +14928,8 @@
         112.42,
         120.01,
         120.46,
-        120.98
+        120.98,
+        117.53
       ],
       "series_1y": [
         {
@@ -15911,34 +15935,38 @@
         {
           "d": "2026-12-21",
           "p": 120.98
+        },
+        {
+          "d": "2026-12-22",
+          "p": 117.53
         }
       ],
-      "last_price": 120.98,
-      "day_pct": 0.4316785654989293,
-      "week_pct": 22.697768762677494,
-      "month_pct": 9.414850321063591,
-      "three_month_pct": -16.003610358952994,
+      "last_price": 117.53,
+      "day_pct": -2.8517110266159715,
+      "week_pct": 8.502584933530288,
+      "month_pct": 16.147840695720923,
+      "three_month_pct": -15.464288283104366,
       "month_low": 94.8,
       "month_high": 120.98,
       "high_52w": 246.38,
-      "drawdown_52w": -50.9,
-      "rsi14": 59.7,
-      "mm50": 117.96,
-      "mm200": 147.83,
-      "vs_mm50": 2.56,
-      "vs_mm200": -18.16,
+      "drawdown_52w": -52.3,
+      "rsi14": 55.8,
+      "mm50": 117.56,
+      "mm200": 147.67,
+      "vs_mm50": -0.03,
+      "vs_mm200": -20.41,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.66,
-      "forward_pe": 11.1,
+      "rel_vol": 0.04,
+      "forward_pe": 10.8,
       "op_margin": 35.3,
       "rev_growth": 37.6,
       "target_mean": 204.25,
-      "analyst_upside": 68.8,
+      "analyst_upside": 73.8,
       "beta": 1.81,
       "short_pct": 2.6,
       "insiders_60d": null,
-      "alpha_1m": 7.0,
-      "alpha_3m": -11.37,
+      "alpha_1m": 10.37,
+      "alpha_3m": -10.34,
       "earnings_soon": null,
       "currency": " $",
       "currency_code": "USD"
@@ -15946,7 +15974,6 @@
     "Astera Labs": {
       "ticker": "ALAB",
       "dates": [
-        "19/11",
         "20/11",
         "23/11",
         "24/11",
@@ -15967,10 +15994,10 @@
         "16/12",
         "17/12",
         "18/12",
-        "21/12"
+        "21/12",
+        "22/12"
       ],
       "prices": [
-        211.6,
         180.35,
         222.12,
         191.3,
@@ -15991,7 +16018,8 @@
         207.41,
         237.81,
         240.62,
-        224.49
+        224.49,
+        206.96
       ],
       "series_1y": [
         {
@@ -16997,34 +17025,38 @@
         {
           "d": "2026-12-21",
           "p": 224.49
+        },
+        {
+          "d": "2026-12-22",
+          "p": 206.96
         }
       ],
-      "last_price": 224.49,
-      "day_pct": -6.703515917213862,
-      "week_pct": 21.78040577194315,
-      "month_pct": 6.091682419659743,
-      "three_month_pct": -37.721245075736554,
+      "last_price": 206.96,
+      "day_pct": -7.808811082899016,
+      "week_pct": 10.202342917997868,
+      "month_pct": 14.754643748267265,
+      "three_month_pct": -42.59243848991706,
       "month_low": 179.5,
       "month_high": 240.62,
       "high_52w": 483.02,
-      "drawdown_52w": -53.52,
-      "rsi14": 53.0,
-      "mm50": 231.82,
-      "mm200": 265.95,
-      "vs_mm50": -3.16,
-      "vs_mm200": -15.59,
+      "drawdown_52w": -57.15,
+      "rsi14": 48.1,
+      "mm50": 229.48,
+      "mm200": 266.38,
+      "vs_mm50": -9.81,
+      "vs_mm200": -22.31,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.91,
-      "forward_pe": 31.0,
+      "rel_vol": 0.07,
+      "forward_pe": 28.6,
       "op_margin": 25.5,
       "rev_growth": 153.7,
       "target_mean": 326.3,
-      "analyst_upside": 45.4,
+      "analyst_upside": 57.7,
       "beta": 3.93,
       "short_pct": 7.0,
       "insiders_60d": "6 ventes (60j)",
-      "alpha_1m": 3.68,
-      "alpha_3m": -33.09,
+      "alpha_1m": 8.98,
+      "alpha_3m": -37.47,
       "earnings_soon": null,
       "currency": " $",
       "currency_code": "USD"
@@ -17082,11 +17114,11 @@
       "series_1y": [
         {
           "d": "2025-12-22",
-          "p": 107749.45
+          "p": 107749.46
         },
         {
           "d": "2025-12-23",
-          "p": 108724.57
+          "p": 108724.55
         },
         {
           "d": "2025-12-24",
@@ -17102,7 +17134,7 @@
         },
         {
           "d": "2025-12-30",
-          "p": 117483.81
+          "p": 117483.82
         },
         {
           "d": "2026-01-02",
@@ -17118,7 +17150,7 @@
         },
         {
           "d": "2026-01-07",
-          "p": 138158.59
+          "p": 138158.61
         },
         {
           "d": "2026-01-08",
@@ -17150,7 +17182,7 @@
         },
         {
           "d": "2026-01-19",
-          "p": 146291.34
+          "p": 146291.36
         },
         {
           "d": "2026-01-20",
@@ -17158,7 +17190,7 @@
         },
         {
           "d": "2026-01-21",
-          "p": 146487.31
+          "p": 146487.33
         },
         {
           "d": "2026-01-22",
@@ -17190,7 +17222,7 @@
         },
         {
           "d": "2026-02-02",
-          "p": 147369.19
+          "p": 147369.2
         },
         {
           "d": "2026-02-03",
@@ -17206,11 +17238,11 @@
         },
         {
           "d": "2026-02-06",
-          "p": 155403.95
+          "p": 155403.94
         },
         {
           "d": "2026-02-09",
-          "p": 163046.75
+          "p": 163046.77
         },
         {
           "d": "2026-02-10",
@@ -17222,7 +17254,7 @@
         },
         {
           "d": "2026-02-12",
-          "p": 175000.92
+          "p": 175000.91
         },
         {
           "d": "2026-02-13",
@@ -17238,7 +17270,7 @@
         },
         {
           "d": "2026-02-23",
-          "p": 189110.73
+          "p": 189110.72
         },
         {
           "d": "2026-02-24",
@@ -17266,7 +17298,7 @@
         },
         {
           "d": "2026-03-05",
-          "p": 187738.95
+          "p": 187738.94
         },
         {
           "d": "2026-03-06",
@@ -17302,15 +17334,15 @@
         },
         {
           "d": "2026-03-18",
-          "p": 204298.39
+          "p": 204298.38
         },
         {
           "d": "2026-03-19",
-          "p": 196459.58
+          "p": 196459.59
         },
         {
           "d": "2026-03-20",
-          "p": 195381.75
+          "p": 195381.77
         },
         {
           "d": "2026-03-23",
@@ -17318,7 +17350,7 @@
         },
         {
           "d": "2026-03-24",
-          "p": 185877.22
+          "p": 185877.23
         },
         {
           "d": "2026-03-25",
@@ -18085,8 +18117,8 @@
       "beta": 1.62,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -1.63,
-      "alpha_3m": -28.95,
+      "alpha_1m": -4.98,
+      "alpha_3m": -28.45,
       "earnings_soon": null,
       "currency": " KRW",
       "currency_code": "KRW"
@@ -18100,9 +18132,9 @@
       "handle": "PDG NVIDIA",
       "category": "Science & Tech",
       "impact_level": "fort",
-      "headline": "Jensen Huang s'engage à stopper la contrebande de puces électroniques",
-      "quote": "Le PDG de Nvidia s'est engagé personnellement à renforcer les contrôles pour empêcher le trafic illégal de ses processeurs.",
-      "market_impact": "Cette mesure vise à apaiser les régulateurs américains et internationaux, réduisant les risques de sanctions accrues sur les exportations de semi-conducteurs vers la Chine.",
+      "headline": "Nvidia s'engage à renforcer le contrôle des exportations de puces",
+      "quote": "Jensen Huang confirme son retour aux affaires et s'engage à empêcher la contrebande de puces électroniques.",
+      "market_impact": "Cette mesure vise à apaiser les régulateurs américains et à stabiliser l'action Nvidia face aux tensions géopolitiques sur les semi-conducteurs.",
       "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPbGFueW5sUXk3NkN0cjh1RmFjRmRCUmlMZWRNV1FydTREdEt0alh4YWdRMFpuczdiZ3BqbjRLd2JGX3d4c2sxdE42VEZQTjBndHdDMG9sSmRwSmktY0ZpZXBEX3FCQ25NSXBiZGQ1eXBXVVZnamxOOUJlM3d3bjBDOUxGZUwxcjV3VFh0UHhCSnktbzUtNzMyaGNWb2piLXhBdjEtWg?oc=5"
     },
     {
@@ -18110,9 +18142,9 @@
       "handle": "@realDonaldTrump",
       "category": "Géopolitique",
       "impact_level": "fort",
-      "headline": "Tensions persistantes sur les exportations de puces et la politique étrangère",
-      "quote": "L'administration Trump fait face à des impasses diplomatiques avec l'Iran, la Chine et des alliés mécontents concernant les restrictions technologiques.",
-      "market_impact": "L'incertitude sur le maintien ou le durcissement des restrictions d'exportation de puces pèse sur les chaînes d'approvisionnement mondiales et les valorisations des entreprises technologiques.",
+      "headline": "Tensions persistantes sur les exportations de puces avec la Chine et l'UE",
+      "quote": "La politique étrangère de fin d'année est marquée par des impasses avec l'Iran et des tensions commerciales persistantes avec la Chine et l'UE.",
+      "market_impact": "L'incertitude sur les restrictions d'exportation de technologies critiques pèse sur les chaînes d'approvisionnement mondiales et le secteur technologique.",
       "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPNVBZZTZGUW1aTE5NSXZkYjQ5SjZVZDZGRmNVTk9hLWlsMnhnNmdqdHlLVmh4a1ZKWVBYX3VsaWkwMk4yTlE3WTFDclF2S1RlVklsNWZWWHh4TUZ4YTVJTDd4NVgtdEpBMkdqTENRcDR6dVBtSkJEdFFneFpKUUNPSWxZbWt3Vjd6MWVqMUVvMVg5akFPMnp0RWctbmt6V3A1QVc2TXFrdw?oc=5"
     },
     {
@@ -18120,9 +18152,9 @@
       "handle": "BCE",
       "category": "Banques centrales",
       "impact_level": "fort",
-      "headline": "La BCE marque un tournant dans sa politique de taux",
-      "quote": "La Banque centrale européenne a acté une nouvelle hausse des taux directeurs sous la direction de Christine Lagarde.",
-      "market_impact": "Ce resserrement monétaire influence directement le coût du crédit en zone euro et pèse sur les perspectives de croissance économique à court terme.",
+      "headline": "La BCE marque la fin du cycle de hausse des taux",
+      "quote": "La Banque centrale européenne acte la dernière hausse des taux directeurs sous la direction de Christine Lagarde.",
+      "market_impact": "Ce pivot monétaire influence directement les marchés obligataires européens et les perspectives de croissance de la zone euro pour l'année à venir.",
       "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQVnhyMGdjZWhreG1ZNWw2aDd5X0JEOFM1OUJPZ1VEeHNJNjdNVWJPVzMxVURXTmtfdjViWWRncjFsMjhfb2FPd3RvM21TNE5zZVVSVVA5Zm9XQzlUYU1LNEZsM1A4MkJXcEc0cDI1V2tGQ2kyR3ZnWU1hQXBpU0k2Y3pvTWNzTXRyR3ZuY2NwM0FNUUFzQ0gwSUV3VmJDZTB6RUJDWHdrTkhYZDRnNjQ0?oc=5"
     },
     {
@@ -18131,8 +18163,8 @@
       "category": "Marchés",
       "impact_level": "moyen",
       "headline": "Transfert massif d'actions SpaceX vers des comptes liés à Trump",
-      "quote": "Elon Musk et SpaceX ont procédé à une donation d'actions d'une valeur de plusieurs milliards de dollars.",
-      "market_impact": "Ce mouvement financier souligne les liens étroits entre les intérêts de SpaceX et la sphère politique, pouvant influencer les futures régulations du secteur spatial.",
+      "quote": "Elon Musk et SpaceX ont procédé à une donation d'actions d'une valeur de plusieurs milliards de dollars vers des comptes Trump destinés aux enfants.",
+      "market_impact": "Ce mouvement financier souligne les liens étroits entre les intérêts de SpaceX et la sphère politique, pouvant influencer la perception des investisseurs sur la gouvernance.",
       "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQczd1SnFlNWNsdnNtMXMwMUJMb181UlRnMEN1Z2tHdU1LQ05TdzdxNjJ6WE1Nb3BwcHdxU08xSTY1VHdtZmxSamhJaWJmRVBoc282NmRUQXI5V19JNU9mTDhqZi01bzdtbXVobkJfNGJabFZiLWRFOWNTUmVXc3RncHBJR1hHOTA?oc=5"
     }
   ]

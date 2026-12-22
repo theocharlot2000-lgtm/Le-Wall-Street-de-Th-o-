@@ -1,10 +1,10 @@
 [
   {
     "date": "2026-12-22",
-    "company": "SpaceX",
-    "ticker": "SPCX",
-    "action": "acheter",
-    "price_at_signal": 151.77,
+    "company": "Intel",
+    "ticker": "INTC",
+    "action": "vendre",
+    "price_at_signal": 56.55,
     "currency": " $"
   },
   {
@@ -12,15 +12,7 @@
     "company": "Safran",
     "ticker": "SAF.PA",
     "action": "acheter",
-    "price_at_signal": 323.3,
-    "currency": " €"
-  },
-  {
-    "date": "2026-12-22",
-    "company": "Exail Technologies",
-    "ticker": "EXA.PA",
-    "action": "acheter",
-    "price_at_signal": 129.3,
+    "price_at_signal": 323.2,
     "currency": " €"
   }
 ]
