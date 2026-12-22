@@ -81,11 +81,16 @@ def friends_for(kind: str) -> list[str]:
     return [email for email, kinds in friends.items() if kind in kinds]
 
 
+def is_scheduled() -> bool:
+    """Vrai pour l'envoi programmé : lancé par le minuteur Google, ou à défaut par GitHub."""
+    return os.environ.get("PROGRAMME", "").lower() == "true" or os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+
+
 def scheduled_friends(kind: str) -> list[str]:
     """Pour l'e-mail du matin et le bilan : les amis ne reçoivent que l'envoi programmé.
     Un lancement à la main ne leur envoie rien (et changer la liste depuis le terminal n'envoie rien à personne)."""
     friends = friends_for(kind)
-    if friends and os.environ.get("GITHUB_EVENT_NAME") != "schedule":
+    if friends and not is_scheduled():
         print(f"Lancement manuel : rien n'est envoyé aux {len(friends)} ami(s) abonné(s).")
         return []
     return friends

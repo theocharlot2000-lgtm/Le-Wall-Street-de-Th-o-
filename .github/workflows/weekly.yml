@@ -1,12 +1,51 @@
 name: Bilan de la semaine (Dimanche soir)
+run-name: "${{ github.event.inputs.programme == 'true' && 'Minuteur Google : bilan de la semaine' || 'Bilan de la semaine (Dimanche soir)' }}"
 
 on:
   schedule:
-    - cron: "0 18 * * 0"
+    - cron: "37 18 * * 0"  # heure UTC, après le passage du minuteur Google (19h à Paris)
   workflow_dispatch:
+    inputs:
+      programme:
+        description: "Réservé au minuteur Google (minuteur_google.gs) : compte comme un envoi programmé"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: "bilan"
+  cancel-in-progress: false
 
 jobs:
+  # Le minuteur Google (minuteur_google.gs) lance le bilan à l'heure. Le lancement prévu par GitHub arrive
+  # souvent des heures après : il ne sert que de secours, si le minuteur n'a rien envoyé.
+  secours:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      deja_fait: ${{ steps.verif.outputs.deja_fait }}
+    steps:
+      - name: Le minuteur Google est-il déjà passé ?
+        id: verif
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          depuis=$(date -u -d '-4320 minutes' +%Y-%m-%dT%H:%M:%SZ)  # 3 jours : le bilan de la semaine passée ne compte pas
+          nb=$(gh run list -R "$GITHUB_REPOSITORY" --workflow weekly.yml --event workflow_dispatch --status success \
+            --created ">=$depuis" --limit 100 --json displayTitle \
+            --jq 'map(select(.displayTitle | startswith("Minuteur Google"))) | length' || echo 0)
+          if [ "${nb:-0}" -gt 0 ]; then
+            echo "Déjà envoyé à l'heure par le minuteur Google : rien à faire."
+            echo "deja_fait=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "Le minuteur Google n'a rien envoyé : GitHub s'en charge."
+          fi
+
   run-weekly:
+    needs: secours
+    if: ${{ !cancelled() && needs.secours.outputs.deja_fait != 'oui' }}
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le code
@@ -27,4 +66,5 @@ jobs:
           EMAILS_AMIS: ${{ secrets.EMAILS_AMIS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PORTFOLIO_JSON: ${{ secrets.PORTFOLIO_JSON }}
+          PROGRAMME: ${{ github.event.inputs.programme || 'false' }}
         run: python weekly.py

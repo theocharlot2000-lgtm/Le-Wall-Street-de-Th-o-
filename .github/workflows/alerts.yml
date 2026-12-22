@@ -1,7 +1,10 @@
 name: Alertes Mouvement Anormal
+run-name: "${{ github.event.inputs.programme == 'true' && 'Minuteur Google : alertes' || 'Alertes Mouvement Anormal' }}"
 
 on:
   schedule:
+    # Lancements de GitHub, souvent en retard : le minuteur Google (minuteur_google.gs) fait les contrôles à l'heure.
+    # Aucun risque de doublon : une alerte déjà envoyée est mémorisée dans alerts_state.json.
     # Heures UTC (Paris = UTC+1 en hiver, UTC+2 en été)
     - cron: "0 10 * * 1-5"   # Europe en séance
     - cron: "45 14 * * 1-5"  # Ouverture US
@@ -11,6 +14,11 @@ on:
     inputs:
       test_mode:
         description: "Forcer un e-mail d'aperçu même si aucun seuil n'est dépassé"
+        required: false
+        default: false
+        type: boolean
+      programme:
+        description: "Réservé au minuteur Google (minuteur_google.gs) : compte comme un envoi programmé"
         required: false
         default: false
         type: boolean
