@@ -47,7 +47,7 @@ jobs:
           for f in signals_history.json last_good_cache.json watchlist.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
-                    git diff --staged --quiet || (git commit -m "chore: update AI signals history & cache" && git push)
+                              git diff --staged --quiet || (git commit -m "chore: update AI signals history & cache" && git pull --rebase && git push)
 
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
