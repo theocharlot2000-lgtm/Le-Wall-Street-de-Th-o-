@@ -25,4 +25,5 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PORTFOLIO_JSON: ${{ secrets.PORTFOLIO_JSON }}
         run: python weekly.py
