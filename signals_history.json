@@ -78,5 +78,61 @@
     "action": "acheter",
     "price": 128.5,
     "currency": " €"
+  },
+  {
+    "date": "2026-12-22",
+    "company": "SpaceX",
+    "ticker": "SPCX",
+    "action": "acheter",
+    "price": 151.77,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-22",
+    "company": "Micron Technology",
+    "ticker": "MU",
+    "action": "acheter",
+    "price": 800.0,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-22",
+    "company": "Thales",
+    "ticker": "HO.PA",
+    "action": "vendre",
+    "price": 279.8,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-22",
+    "company": "SK Hynix",
+    "ticker": "000660.KS",
+    "action": "acheter",
+    "price": 1182000.0,
+    "currency": " KRW"
+  },
+  {
+    "date": "2026-12-22",
+    "company": "BYD",
+    "ticker": "1211.HK",
+    "action": "vendre",
+    "price": 56.15,
+    "currency": " HKD"
+  },
+  {
+    "date": "2026-12-22",
+    "company": "Safran",
+    "ticker": "SAF.PA",
+    "action": "acheter",
+    "price": 326.0,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-22",
+    "company": "Astera Labs",
+    "ticker": "ALAB",
+    "action": "vendre",
+    "price": 224.49,
+    "currency": " $"
   }
 ]
