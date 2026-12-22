@@ -89,6 +89,14 @@
   },
   {
     "date": "2026-12-22",
+    "company": "S&P 500",
+    "ticker": "^GSPC",
+    "action": "acheter",
+    "price": 7349.16,
+    "currency": ""
+  },
+  {
+    "date": "2026-12-22",
     "company": "Micron Technology",
     "ticker": "MU",
     "action": "acheter",
@@ -100,7 +108,7 @@
     "company": "Thales",
     "ticker": "HO.PA",
     "action": "vendre",
-    "price": 279.8,
+    "price": 279.9,
     "currency": " €"
   },
   {
@@ -113,18 +121,18 @@
   },
   {
     "date": "2026-12-22",
-    "company": "BYD",
-    "ticker": "1211.HK",
-    "action": "vendre",
-    "price": 56.15,
-    "currency": " HKD"
-  },
-  {
-    "date": "2026-12-22",
     "company": "Safran",
     "ticker": "SAF.PA",
     "action": "acheter",
-    "price": 326.0,
+    "price": 323.1,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-22",
+    "company": "Exail Technologies",
+    "ticker": "EXA.PA",
+    "action": "acheter",
+    "price": 129.2,
     "currency": " €"
   },
   {
