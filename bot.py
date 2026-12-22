@@ -5,6 +5,7 @@ from watchlist_resolver import resolve_and_save_watchlist
 from ai_engine import (
     SPX_TICKER,
     evaluate_live_track_record,
+    load_signal_history,
     record_ai_signals,
     save_signal_history,
     series_points,
@@ -26,6 +27,7 @@ from cache_manager import (
 )
 from config import (
     PORTFOLIO_RAW,
+    SEND_EMAILS,
     TERMINAL_URL,
     WATCHLIST,
     get_paris_now,
@@ -143,7 +145,10 @@ def main() -> None:
     print(f"Régime : {regime['score']}/100 ({regime['label']}) | Alertes détectées : {len(alerts)}")
 
     print("Archivage et évaluation du Track Record IA...")
-    history = record_ai_signals(structured_news, market_data, iso_date)
+    if SEND_EMAILS:
+        history = record_ai_signals(structured_news, market_data, iso_date)
+    else:  # la liste vient de changer : les signaux déjà envoyés ce matin restent, même ceux d'une valeur retirée
+        history = load_signal_history()
     series_by_ticker = {
         st["ticker"]: series_points(st.get("series_1y"))
         for st in market_data.values()
@@ -174,6 +179,10 @@ def main() -> None:
     )
     with open("site/index.html", "w", encoding="utf-8") as f:
         f.write(terminal_html)
+
+    if not SEND_EMAILS:
+        print("Terminé avec succès : terminal mis à jour, sans e-mail.")
+        return
 
     portfolio_summary = None
     try:

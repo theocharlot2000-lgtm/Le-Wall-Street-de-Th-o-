@@ -509,6 +509,11 @@ def build_terminal_html(
                 f_chips.append(f'<span class="q-chip funda">Insiders <b class="warn">{html.escape(stock["insiders_60d"])}</b></span>')
             if f_chips:
                 funda_html = f'<div class="quant-row">{"".join(f_chips)}</div>'
+        elif not cfg.get("yf"):
+            price_html = (
+                '<div class="card-price"><span class="warn">⚠︎ Symbole boursier introuvable : '
+                "vérifie le nom, ou indique le symbole dans ⚙️ Ma Watchlist</span></div>"
+            )
 
         reason_html = ""
         if action_reason:
@@ -549,13 +554,13 @@ def build_terminal_html(
                   {earnings_tag}
                 </div>
                 <div class="card-sector">{html.escape(sector)}</div>
-                {price_html}
               </div>
               <div class="badges-wrap">
                 <span class="badge {badge_cls}">{badge_label}</span>
                 <span class="action-pill {act_cls}">{act_label}</span>
               </div>
             </div>
+            {price_html}
             {quant_html}
             {funda_html}
             {reason_html}

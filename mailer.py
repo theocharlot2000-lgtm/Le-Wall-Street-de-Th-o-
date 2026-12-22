@@ -83,7 +83,7 @@ def friends_for(kind: str) -> list[str]:
 
 def scheduled_friends(kind: str) -> list[str]:
     """Pour l'e-mail du matin et le bilan : les amis ne reçoivent que l'envoi programmé.
-    Un lancement à la main, ou le bouton « Sauvegarder » du terminal, ne leur envoie rien."""
+    Un lancement à la main ne leur envoie rien (et changer la liste depuis le terminal n'envoie rien à personne)."""
     friends = friends_for(kind)
     if friends and os.environ.get("GITHUB_EVENT_NAME") != "schedule":
         print(f"Lancement manuel : rien n'est envoyé aux {len(friends)} ami(s) abonné(s).")

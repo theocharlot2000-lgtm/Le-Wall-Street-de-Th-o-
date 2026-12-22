@@ -156,42 +156,26 @@ __STYLE_CSS__
     <div id="pane-watchlist" class="tab-pane">
       <div class="panel">
         <div class="panel-bar">
-          <span>⚙️ Ma Watchlist — Actions, ETF &amp; Cryptos (Sync GitHub)</span>
+          <span>⚙️ Ma Watchlist — Actions, ETF &amp; Cryptos</span>
           <span class="sym" id="wl-count-badge">0 actifs</span>
         </div>
         <div class="wl-body">
           <div class="wl-auth">
-            <div class="wl-auth-inputs">
-              <input type="text" id="wl-repo-input" class="search-input" placeholder="Dépôt GitHub (ex: Pseudo/Le-Wall-Street-de-Th-o-)" />
-              <input type="password" id="wl-token-input" class="search-input" placeholder="Token GitHub Fine-Grained (stocké uniquement sur cet appareil)" />
-              <button type="button" id="wl-token-save" class="flt-btn active">🔐 Enregistrer clé</button>
-              <button type="button" id="wl-token-clear" class="flt-btn">Effacer</button>
-            </div>
-            <span class="wl-badge ko" id="wl-auth-badge">🔒 Non connecté</span>
+            <span class="wl-badge ko" id="wl-auth-badge">🔒 Appareil non connecté</span>
+            <button type="button" id="wl-auth-btn" class="flt-btn">Connecter cet appareil</button>
           </div>
 
-          <form class="wl-form" id="wl-add-form">
+          <form class="wl-form" id="wl-add-form" autocomplete="off">
             <div class="wl-field">
-              <label>Nom de l'actif *</label>
-              <input type="text" id="wl-name" placeholder="ex: Solana, Palantir, LVMH..." required />
+              <label for="wl-name">Nom de l'actif *</label>
+              <input type="text" id="wl-name" maxlength="60" placeholder="ex: Solana, Palantir, LVMH..." required />
             </div>
             <div class="wl-field">
-              <label>Secteur / Catégorie</label>
-              <select id="wl-sector">
-                <option value="Tech & IA">Tech &amp; IA</option>
-                <option value="Semi-conducteurs">Semi-conducteurs</option>
-                <option value="Crypto">Crypto</option>
-                <option value="Défense & Aéro">Défense &amp; Aéro</option>
-                <option value="Finance">Finance</option>
-                <option value="Énergie & Matières">Énergie &amp; Matières</option>
-                <option value="Luxe & Conso">Luxe &amp; Conso</option>
-                <option value="Indices & Macro">Indices &amp; Macro</option>
-                <option value="ETF">ETF</option>
-                <option value="Autres">Autres</option>
-              </select>
+              <label for="wl-sector">Secteur / Catégorie</label>
+              <select id="wl-sector"></select>
             </div>
             <div class="wl-field">
-              <label>Actus (langue)</label>
+              <label for="wl-lang">Actus (langue)</label>
               <select id="wl-lang">
                 <option value="both">FR + EN</option>
                 <option value="en">EN uniquement</option>
@@ -199,23 +183,23 @@ __STYLE_CSS__
               </select>
             </div>
             <div class="wl-field">
-              <label>Ticker Yahoo (optionnel)</label>
+              <label for="wl-yf">Ticker Yahoo (optionnel)</label>
               <input type="text" id="wl-yf" placeholder="Vide = auto-détecté" />
             </div>
             <div class="wl-field">
-              <label>Ticker TradingView (opt.)</label>
+              <label for="wl-tv">Ticker TradingView (opt.)</label>
               <input type="text" id="wl-tv" placeholder="Vide = auto-détecté" />
             </div>
             <div class="wl-field">
-              <label>Alerte Achat ≤</label>
+              <label for="wl-buy">Alerte Achat ≤</label>
               <input type="number" step="any" id="wl-buy" placeholder="ex: 120" />
             </div>
             <div class="wl-field">
-              <label>Alerte Vente ≥</label>
+              <label for="wl-sell">Alerte Vente ≥</label>
               <input type="number" step="any" id="wl-sell" placeholder="ex: 180" />
             </div>
             <div class="wl-field">
-              <label>Alerte variation ±%</label>
+              <label for="wl-alert">Alerte variation ±%</label>
               <input type="number" step="any" min="0" id="wl-alert" placeholder="5 par défaut, 0 = off" />
             </div>
             <div class="wl-field">
@@ -225,21 +209,21 @@ __STYLE_CSS__
 
           <div class="wl-actions-bar">
             <div class="flt-group">
-              <button type="button" id="wl-push-btn" class="wl-save-btn">💾 Sauvegarder sur GitHub &amp; Actualiser (~2 min)</button>
+              <button type="button" id="wl-push-btn" class="wl-save-btn">💾 Enregistrer</button>
               <button type="button" id="wl-copy-btn" class="flt-btn">📋 Copier le JSON</button>
             </div>
-            <span class="wl-status" id="wl-status">Modifie ta liste puis clique sur Sauvegarder.</span>
+            <span class="wl-status" id="wl-status"></span>
           </div>
 
           <div class="table-scroll">
-            <table class="pro-table">
+            <table class="pro-table wl-table">
               <thead>
                 <tr>
                   <th>Actif</th>
                   <th>Secteur</th>
+                  <th>Langue</th>
                   <th>Yahoo</th>
                   <th>TradingView</th>
-                  <th>Langue</th>
                   <th class="num">Achat ≤</th>
                   <th class="num">Vente ≥</th>
                   <th class="num" title="Vide = 5 % par défaut, 0 = pas d'alerte">Alerte ±%</th>
@@ -259,6 +243,19 @@ __STYLE_CSS__
         <button class="view-btn active" id="view-cards-btn">🗂️ Vue Cartes</button>
         <button class="view-btn" id="view-screener-btn">📋 Mode Screener</button>
       </div>
+    </div>
+
+    <!-- Appareil connecté : barre d'ajout, et « Retirer » sur chaque carte. Sinon : un simple bouton. -->
+    <div class="wl-quick">
+      <button type="button" class="flt-btn" id="wl-quick-open">✏️ Modifier la liste</button>
+      <form class="wl-quick-form" id="wl-quick-form" autocomplete="off" hidden>
+        <input type="text" id="wl-quick-name" class="search-input" maxlength="60" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Entreprise à ajouter" placeholder="Entreprise (ex. Airbus)" />
+        <button type="submit" class="wl-save-btn">Ajouter</button>
+        <select id="wl-quick-sector" class="sort-select" aria-label="Secteur de l'entreprise à ajouter"></select>
+        <button type="button" class="flt-btn" id="wl-quick-settings">⚙️ Réglages</button>
+      </form>
+      <p class="wl-quick-msg" id="wl-quick-msg" role="status"></p>
+      <div class="wl-chips" id="wl-chips"></div>
     </div>
 
     <div class="toolbar">
@@ -320,6 +317,39 @@ __STYLE_CSS__
       Les signaux « Acheter / Attendre / Vendre » sont générés par IA à titre indicatif et ne constituent pas un conseil financier.
     </footer>
   </main>
+
+  <div class="wl-bar" id="wl-bar" hidden>
+    <div class="wl-bar-text" role="status" aria-live="polite">
+      <b id="wl-bar-title"></b>
+      <span id="wl-bar-detail"></span>
+    </div>
+    <div class="wl-bar-btns" id="wl-bar-btns"></div>
+    <div class="wl-bar-progress" id="wl-bar-progress" hidden><i></i></div>
+  </div>
+
+  <dialog class="wl-dialog" id="wl-connect" aria-labelledby="wl-connect-title">
+    <div class="wl-dialog-head">
+      <h2 id="wl-connect-title">Connecter cet appareil</h2>
+      <button type="button" class="wl-dialog-close" id="wl-connect-close" aria-label="Fermer">✕</button>
+    </div>
+    <p>Ce terminal est public : pour être le seul à pouvoir changer la liste, il faut une clé GitHub. C'est à faire une seule fois par appareil.</p>
+    <ol>
+      <li>
+        Ouvre le formulaire, il est déjà rempli.
+        <a class="wl-save-btn" id="wl-key-link" href="#" target="_blank" rel="noopener">Créer ma clé sur GitHub</a>
+      </li>
+      <li>Sous <b>Repository access</b>, choisis <b>Only select repositories</b>, puis <b id="wl-key-repo"></b>. Tout en bas, appuie sur <b>Generate token</b>, puis confirme si GitHub le demande.</li>
+      <li>
+        Copie la clé (elle commence par <b>github_pat_</b>) et colle-la ici.
+        <form class="wl-key-form" id="wl-key-form" autocomplete="off">
+          <input type="password" id="wl-key-input" class="search-input" autocomplete="off" aria-label="Clé GitHub" placeholder="github_pat_..." />
+          <button type="submit" class="wl-save-btn" id="wl-key-save">Connecter</button>
+        </form>
+      </li>
+    </ol>
+    <p class="wl-dialog-msg" id="wl-connect-msg" role="alert"></p>
+    <p class="wl-dialog-note">La clé reste sur cet appareil. Au bout d'un an elle expire : il suffira d'en créer une autre.</p>
+  </dialog>
 
   <script>
     const ASSETS = __ASSETS_JSON__;
@@ -636,7 +666,7 @@ __STYLE_CSS__
     function applyFiltersAndSort() {
       const q = searchInput.value.trim().toLowerCase();
       const mode = sortSelect.value;
-      const cards = Array.from(cardsGrid.querySelectorAll(".card"));
+      const cards = Array.from(cardsGrid.querySelectorAll(".card:not(.wl-gone)"));
       const rows = Array.from(screenerTbody.querySelectorAll(".scr-row"));
 
       const cmp = (a, b) => {
@@ -968,206 +998,786 @@ __STYLE_CSS__
       renderPins();
     })();
 
-    // === Éditeur Ma Watchlist connecté à l'API GitHub ===
+    // === Ma liste : ajouter ou retirer une entreprise (cartes, barre d'ajout, onglet « Ma Watchlist ») ===
+    // - Rien ne change tant qu'on n'a pas appuyé sur « Enregistrer ».
+    // - L'enregistrement part de la liste présente sur GitHub, pas de celle de la page : deux appareils
+    //   peuvent la modifier sans s'écraser.
+    // - GitHub reconstruit ensuite le terminal (environ 2 min), sans envoyer d'e-mail.
     (() => {
-      const INITIAL_WATCHLIST = __WATCHLIST_JSON__;
-      const DEFAULT_REPO = __GH_REPO_JSON__;
-      let wlItems = Array.isArray(INITIAL_WATCHLIST) ? INITIAL_WATCHLIST.map((x) => ({ ...x })) : [];
+      const PAGE_LIST = __WATCHLIST_JSON__;  // la liste affichée par cette page
+      const PAGE_STAMP = "__UPDATED__";      // et sa date de fabrication
+      const TOKEN_KEY = "theo_gh_token";
+      const UPDATE_KEY = "theo_wl_update";
+      const WORKFLOW = "/actions/workflows/main.yml";
+      const BUILD_MS = 130000;               // durée habituelle d'une mise à jour, pour la barre de progression
+      const POLL_MS = 6000;
+      const NUMBERS = ["buy_below", "sell_above", "alert_pct"];
+      const MORE_SECTORS = [
+        "Semi-conducteurs & IA", "Aérospatial & Défense", "Tech & Cloud", "Tech & Auto", "Industrie & Énergie",
+        "Finance", "Santé", "Luxe & Conso", "Médias & Télécoms", "Immobilier", "Crypto", "ETF", "Indices & Macro", "Autres"
+      ];
 
-      const repoInput = document.getElementById("wl-repo-input");
-      const tokenInput = document.getElementById("wl-token-input");
-      const authBadge = document.getElementById("wl-auth-badge");
-      const tbody = document.getElementById("wl-tbody");
-      const countBadge = document.getElementById("wl-count-badge");
-      const statusEl = document.getElementById("wl-status");
-      const pushBtn = document.getElementById("wl-push-btn");
-      if (!tbody) return;
+      const $ = (id) => document.getElementById(id);
+      const keyOf = (name) => String(name ?? "").trim().toLowerCase();
+      const find = (list, key) => list.find((x) => keyOf(x.name) === key);
+      const clone = (list) => list.map((x) => ({ ...x }));
+      const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-      function esc(s) {
-        return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const memory = {};                     // si le navigateur refuse le stockage (navigation privée)
+      function load(key) {
+        try { return localStorage.getItem(key) ?? memory[key] ?? ""; } catch { return memory[key] ?? ""; }
       }
-      function utf8ToBase64(str) {
-        const bytes = new TextEncoder().encode(str);
-        let bin = "";
-        bytes.forEach((b) => { bin += String.fromCharCode(b); });
-        return btoa(bin);
-      }
-      function setStatus(msg, cls = "") {
-        statusEl.textContent = msg;
-        statusEl.className = "wl-status" + (cls ? " " + cls : "");
+      function store(key, value) {
+        memory[key] = value;
+        try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* gardé en mémoire */ }
       }
 
-      function refreshAuthUI() {
-        const savedRepo = localStorage.getItem("theo_gh_repo") || DEFAULT_REPO || "";
-        const savedTok = localStorage.getItem("theo_gh_token") || "";
-        repoInput.value = savedRepo;
-        tokenInput.value = savedTok;
-        if (savedTok && savedRepo) {
-          authBadge.textContent = "✅ Connecté à GitHub";
-          authBadge.className = "wl-badge ok";
-        } else {
-          authBadge.textContent = "🔒 Clé GitHub requise";
-          authBadge.className = "wl-badge ko";
+      const repo = __GH_REPO_JSON__ || load("theo_gh_repo");
+      const [repoOwner, repoName = ""] = repo.split("/");
+
+      let saved = clone(PAGE_LIST);          // ce qui est enregistré sur GitHub
+      let items = clone(PAGE_LIST);          // la même liste, avec les changements en attente
+      let phase = "";                        // "", saving, error, building, ready, failed, fresh
+      let update = null;                     // mise à jour du terminal en cours, gardée si on quitte la page
+      let note = "";
+      let tabNote = "";                      // message affiché dans l'onglet
+      let badKey = false;
+      let queued = false;
+
+      // --- GitHub ----------------------------------------------------------------
+
+      class GithubError extends Error {
+        constructor(status, message) { super(message); this.status = status; }
+      }
+
+      async function gh(path, method = "GET", body = null, key = load(TOKEN_KEY)) {
+        const headers = { Accept: "application/vnd.github+json" };
+        if (key) headers.Authorization = `Bearer ${key}`;
+        if (body) headers["Content-Type"] = "application/json";
+        try {
+          return await fetch(`https://api.github.com/repos/${repo}${path}`, {
+            method, headers, body: body ? JSON.stringify(body) : undefined,
+            cache: "no-store",               // sinon le navigateur ressert une réponse vieille d'une minute
+          });
+        } catch {
+          throw new GithubError(0, "GitHub ne répond pas. Vérifie ta connexion internet.");
         }
       }
 
-      document.getElementById("wl-token-save").addEventListener("click", () => {
-        localStorage.setItem("theo_gh_repo", repoInput.value.trim());
-        localStorage.setItem("theo_gh_token", tokenInput.value.trim());
-        refreshAuthUI();
-        setStatus("Clé enregistrée localement sur cet appareil.", "ok");
-      });
-      document.getElementById("wl-token-clear").addEventListener("click", () => {
-        localStorage.removeItem("theo_gh_token");
-        refreshAuthUI();
-        setStatus("Clé effacée de cet appareil.");
-      });
+      function refused(status) {
+        if (status === 401) return new GithubError(status, "Ta clé GitHub a expiré ou a été supprimée. Il en faut une nouvelle.");
+        if (status === 403 || status === 404) return new GithubError(status, `Ta clé GitHub n'a pas le droit de modifier ${repoName}. Il en faut une nouvelle.`);
+        if (status === 409) return new GithubError(status, "La liste est en train d'être modifiée ailleurs. Réessaie dans un instant.");
+        return new GithubError(status, `GitHub a un souci en ce moment (${status}). Réessaie dans quelques minutes.`);
+      }
 
-      function renderWatchlistTable() {
-        countBadge.textContent = `${wlItems.length} actifs`;
-        tbody.innerHTML = "";
-        wlItems.forEach((item, idx) => {
-          const tr = document.createElement("tr");
-          const buyVal = item.buy_below != null ? item.buy_below : "";
-          const sellVal = item.sell_above != null ? item.sell_above : "";
-          const alertVal = "alert_pct" in item ? (item.alert_pct == null ? 0 : item.alert_pct) : "";
-          tr.innerHTML = `
-            <td><strong>${esc(item.name)}</strong></td>
-            <td class="muted">${esc(item.sector || "Autres")}</td>
-            <td class="mono">${esc(item.yf || "⚡ auto")}</td>
-            <td class="mono">${esc(item.tv || "⚡ auto")}</td>
-            <td class="mono muted">${esc(item.lang || "fr")}</td>
-            <td class="num"><input type="number" step="any" class="wl-num-input wl-buy-edit" value="${esc(buyVal)}" placeholder="—" /></td>
-            <td class="num"><input type="number" step="any" class="wl-num-input wl-sell-edit" value="${esc(sellVal)}" placeholder="—" /></td>
-            <td class="num"><input type="number" step="any" min="0" class="wl-num-input wl-alert-edit" value="${esc(alertVal)}" placeholder="5" /></td>
-            <td class="num">
-              ${item.tv ? `<button type="button" class="mini-tv-btn wl-view" title="Voir courbe">📈</button>` : ""}
-              <button type="button" class="wl-del-btn" title="Retirer de la watchlist">✕</button>
-            </td>
-          `;
-          tr.querySelector(".wl-buy-edit").addEventListener("change", (e) => {
-            const v = e.target.value.trim();
-            if (v === "") delete wlItems[idx].buy_below;
-            else wlItems[idx].buy_below = Number(v);
+      function fromBase64(text) {
+        return new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+      }
+      function toBase64(text) {
+        let bin = "";
+        new TextEncoder().encode(text).forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+
+      async function readList() {
+        const res = await gh("/contents/watchlist.json?ref=main");
+        if (!res.ok) throw refused(res.status);
+        const file = await res.json();
+        return { list: JSON.parse(fromBase64(file.content)), sha: file.sha };
+      }
+
+      // Champ par champ : ce que tu as changé ici l'emporte, le reste vient de GitHub.
+      function mergeItem(base, mine, latest) {
+        const out = { ...latest };
+        new Set([...Object.keys(base), ...Object.keys(mine)]).forEach((f) => {
+          if (mine[f] === base[f]) return;
+          if (mine[f] === undefined) delete out[f]; else out[f] = mine[f];
+        });
+        return out;
+      }
+
+      function applyChanges(latest, ch) {
+        const out = latest
+          .filter((x) => !find(ch.removed, keyOf(x.name)))
+          .map((x) => {
+            const mine = find(ch.edited, keyOf(x.name));
+            return mine ? mergeItem(find(saved, keyOf(x.name)), mine, x) : x;
           });
-          tr.querySelector(".wl-sell-edit").addEventListener("change", (e) => {
-            const v = e.target.value.trim();
-            if (v === "") delete wlItems[idx].sell_above;
-            else wlItems[idx].sell_above = Number(v);
+        return out.concat(ch.added.filter((x) => !find(out, keyOf(x.name))));
+      }
+
+      async function writeList(ch) {
+        for (let attempt = 1; ; attempt++) {
+          const { list, sha } = await readList();
+          const merged = applyChanges(list, ch);
+          if (JSON.stringify(merged) === JSON.stringify(list)) return merged;  // déjà fait depuis un autre appareil
+          if (!merged.length) throw new GithubError(0, "Il faut garder au moins une valeur dans la liste.");
+          const res = await gh("/contents/watchlist.json", "PUT", {
+            message: `Liste : ${describe(ch, 8)}`,
+            content: toBase64(JSON.stringify(merged, null, 2) + "\n"),
+            sha, branch: "main",
           });
-          tr.querySelector(".wl-alert-edit").addEventListener("change", (e) => {
-            const v = e.target.value.trim();
-            if (v === "") delete wlItems[idx].alert_pct;
-            else wlItems[idx].alert_pct = Number(v);
-          });
-          const viewBtn = tr.querySelector(".wl-view");
-          if (viewBtn) {
-            viewBtn.addEventListener("click", () => {
-              selectSymbol(item.tv, item.name);
-              document.getElementById("pane-cockpit").scrollIntoView({ behavior: "smooth" });
-            });
+          if (res.ok) return merged;
+          if (res.status !== 409 || attempt === 4) throw refused(res.status);
+          await wait(700 * attempt);         // quelqu'un d'autre vient d'écrire : on relit et on recommence
+        }
+      }
+
+      // --- Changements en attente --------------------------------------------------
+
+      const sameItem = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every((f) => a[f] === b[f]);
+
+      function changes() {
+        return {
+          added: items.filter((x) => !find(saved, keyOf(x.name))),
+          removed: saved.filter((x) => !find(items, keyOf(x.name))),
+          edited: items.filter((x) => { const base = find(saved, keyOf(x.name)); return base && !sameItem(base, x); }),
+        };
+      }
+      const count = (ch) => ch.added.length + ch.removed.length + ch.edited.length;
+
+      function describe(ch, max = 4) {
+        const parts = [
+          ...ch.added.map((x) => `+ ${x.name}`),
+          ...ch.removed.map((x) => `− ${x.name}`),
+          ...ch.edited.map((x) => `réglages de ${x.name}`),
+        ];
+        const more = parts.length - max;
+        return parts.slice(0, max).join(", ") + (more > 0 ? ` et ${more} autre${more > 1 ? "s" : ""}` : "");
+      }
+
+      function rest() {                      // rien en attente : la barre parle de la dernière mise à jour, s'il y en a une
+        phase = !update || update.closed ? "" : update.failed ? "failed" : update.done ? "ready" : "building";
+        if (phase === "building") watch(0);
+      }
+
+      function changed(redrawTable = true) {
+        if (phase === "error" || phase === "fresh") rest();
+        tabNote = "";
+        render(redrawTable);
+      }
+
+      function putBack(key) {                // à sa place d'origine
+        const extra = items.filter((x) => !find(saved, keyOf(x.name)));
+        items = saved
+          .filter((x) => keyOf(x.name) === key || find(items, keyOf(x.name)))
+          .map((x) => find(items, keyOf(x.name)) || { ...x })
+          .concat(extra);
+      }
+
+      function toggle(key) {                 // retirer, ou garder finalement
+        if (phase === "saving") return;
+        if (find(items, key)) items = items.filter((x) => keyOf(x.name) !== key);
+        else putBack(key);
+        changed();
+      }
+
+      function cleanName(raw) {
+        const name = raw.replace(/[<>"\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
+        if (name !== name.toLowerCase() || !/^[\p{L}\s'’-]+$/u.test(name)) return name;
+        return name.replace(/(^|[\s-])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());  // airbus -> Airbus
+      }
+
+      // Renvoie "" si c'est fait, sinon pourquoi ça ne l'est pas.
+      function addItem(entry) {
+        if (phase === "saving") return "Enregistrement en cours, un instant.";
+        const key = keyOf(entry.name);
+        if (!key) return "Écris le nom d'une entreprise.";
+        const same = [key, keyOf(entry.yf)].filter(Boolean);
+        const twin = items.find((x) => [x.name, x.yf, x.tv].some((v) => same.includes(keyOf(v))));
+        if (twin) return `${twin.name} est déjà dans ta liste.`;
+        if (find(saved, key)) {              // retirée juste avant : on la remet avec ses réglages
+          putBack(key);
+          const item = find(items, key);
+          Object.entries(entry).forEach(([f, v]) => { if (v && f !== "name" && f !== "lang") item[f] = v; });
+        } else {
+          items.push(entry);
+        }
+        changed();
+        return "";
+      }
+
+      function discard() {
+        items = clone(saved);
+        rest();
+        render();
+      }
+
+      // --- Enregistrement, puis suivi de la mise à jour du terminal --------------------
+
+      async function save() {
+        const ch = changes();
+        if (phase === "saving" || !count(ch) || !items.length) return;
+        if (!load(TOKEN_KEY)) { openConnect(); return; }
+        phase = "saving";
+        badKey = false;
+        render(false);
+        try {
+          saved = await writeList(ch);
+        } catch (err) {
+          phase = "error";
+          note = err instanceof GithubError ? err.message : "Réponse inattendue de GitHub. Réessaie dans quelques minutes.";
+          badKey = [401, 403, 404].includes(err.status);
+          render(false);
+          return;
+        }
+        items = clone(saved);
+        update = {
+          added: saved.filter((x) => !find(PAGE_LIST, keyOf(x.name))),
+          removed: PAGE_LIST.filter((x) => !find(saved, keyOf(x.name))).map((x) => x.name),
+        };
+        await launch();
+      }
+
+      async function launch() {
+        const mine = update;
+        Object.assign(mine, {
+          stamp: PAGE_STAMP, at: Date.now(), runId: null, afterId: null, launched: false,
+          failed: "", url: "", closed: false, done: false, resumed: false, reloads: 0,
+        });
+        phase = "saving";                    // on n'annonce « tu peux quitter la page » qu'une fois la mise à jour lancée
+        queued = badKey = false;
+        remember();
+        render();
+        try {
+          const last = await gh(`${WORKFLOW}/runs?per_page=1`);
+          if (last.ok) mine.afterId = (await last.json()).workflow_runs?.[0]?.id ?? 0;
+          const res = await gh(`${WORKFLOW}/dispatches`, "POST", { ref: "main", inputs: { envoyer_email: "false" } });
+          if (res.status === 403 || res.status === 404) throw new GithubError(res.status, "Ta clé GitHub n'a pas le droit de relancer le terminal (« Actions »).");
+          if (!res.ok) throw refused(res.status);
+          if (res.status === 200) mine.runId = (await res.json()).workflow_run_id ?? null;  // sinon : retrouvé par fetchRun
+          mine.launched = true;
+          mine.at = Date.now();
+          phase = "building";
+          remember();
+          render(false);
+          watch();
+        } catch (err) {
+          if (leaving) return;               // page fermée en route : resume() relancera
+          badKey = [401, 403, 404].includes(err.status);
+          fail(err instanceof GithubError ? err.message : "Le terminal n'a pas pu être relancé.");
+        }
+      }
+
+      function remember() { store(UPDATE_KEY, update ? JSON.stringify(update) : ""); }
+
+      function fail(reason, url = "") {
+        Object.assign(update, { failed: reason, url });
+        phase = "failed";
+        remember();
+        render(false);
+      }
+
+      async function fetchRun(mine) {
+        if (!mine.runId) {
+          const res = await gh(`${WORKFLOW}/runs?event=workflow_dispatch&per_page=10`);
+          if (!res.ok) throw refused(res.status);
+          const runs = (await res.json()).workflow_runs || [];           // de la plus récente à la plus ancienne
+          const run = mine.afterId === null ? runs[0] : runs.filter((r) => r.id > mine.afterId).pop();
+          if (!run) return null;
+          mine.runId = run.id;
+          if (update === mine) remember();
+          return run;
+        }
+        const res = await gh(`/actions/runs/${mine.runId}`);
+        if (!res.ok) throw refused(res.status);
+        return res.json();
+      }
+
+      let leaving = false;
+      window.addEventListener("pagehide", () => { leaving = true; });
+      window.addEventListener("pageshow", () => { leaving = false; });
+
+      let timer = 0;
+      let checking = false;
+      function watch(delay = POLL_MS) {
+        clearTimeout(timer);
+        timer = setTimeout(check, delay);
+      }
+
+      async function check() {
+        if (phase !== "building" || checking || document.hidden) return;  // reprend au retour sur la page
+        const mine = update;
+        let run = null;
+        checking = true;
+        try { run = await fetchRun(mine); } catch { /* coupure passagère : on réessaie */ } finally { checking = false; }
+        if (update !== mine || phase !== "building") { if (phase === "building") watch(); return; }
+
+        if (run?.status === "completed") {
+          if (run.conclusion === "success") await ready(mine);
+          else fail("GitHub n'a pas réussi à reconstruire le terminal.", run.html_url);
+          return;
+        }
+        if (Date.now() - mine.at > 30 * 60000) { fail("C'est beaucoup plus long que d'habitude.", run?.html_url); return; }
+        if (run) mine.resumed = false;       // encore en route : on préviendra, sans recharger la page d'office
+        const waiting = run?.status === "pending";  // GitHub attend la fin d'un autre lancement
+        if (waiting !== queued) { queued = waiting; render(false); }
+        watch();
+      }
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && phase === "building") watch(0); });
+
+      async function ready(mine) {
+        if (mine.resumed) {
+          // Page rouverte après coup : le navigateur a ressorti une ancienne version, on va chercher la nouvelle.
+          if (!mine.reloads) { reload(); return; }
+          if (mine.stamp !== PAGE_STAMP) {   // déjà une version plus récente : la liste a encore changé depuis
+            forget();
+            return;
           }
-          tr.querySelector(".wl-del-btn").addEventListener("click", () => {
-            wlItems.splice(idx, 1);
-            renderWatchlistTable();
-            setStatus(`"${item.name}" retiré (clique sur Sauvegarder pour appliquer).`);
-          });
-          tbody.appendChild(tr);
+        }
+        try {                                // quels symboles ont été trouvés pour les entreprises ajoutées ?
+          const { list } = await readList();
+          mine.added = mine.added.map((x) => find(list, keyOf(x.name)) || x);
+          mine.checked = true;
+        } catch { /* simple confort */ }
+        if (update !== mine) return;
+        mine.done = true;
+        remember();
+        if (phase === "building") phase = "ready";
+        render(false);
+      }
+
+      function reload() {
+        update.reloads = (update.reloads || 0) + 1;
+        update.done = false;
+        remember();
+        location.replace(`${location.pathname}?v=${Date.now()}`);  // adresse nouvelle : pas de vieille copie
+      }
+
+      function forget() {
+        update = null;
+        phase = "";
+        saved = clone(PAGE_LIST);
+        items = clone(PAGE_LIST);
+        remember();
+        render();
+      }
+
+      function summary(rec) {
+        const unknown = rec.checked ? rec.added.filter((x) => !x.yf).map((x) => x.name) : [];
+        const done = [
+          ...rec.added.filter((x) => !unknown.includes(x.name)).map((x) => `+ ${x.name}${x.yf ? ` (${x.yf})` : ""}`),
+          ...rec.removed.map((name) => `− ${name}`),
+        ];
+        const text = done.length ? done.join(", ") + "." : unknown.length ? "" : "Tes réglages sont pris en compte.";
+        return (text + (unknown.length ? ` ⚠︎ Symbole introuvable pour ${unknown.join(", ")} : vérifie le nom.` : "")).trim();
+      }
+
+      // Au chargement : une mise à jour était-elle en cours sur cet appareil ?
+      function resume() {
+        let rec = null;
+        try { rec = JSON.parse(load(UPDATE_KEY) || "null"); } catch { /* illisible */ }
+        if (location.search.startsWith("?v=")) history.replaceState(null, "", location.pathname + location.hash);
+        if (!rec) return;
+        if (!Array.isArray(rec.added) || !Array.isArray(rec.removed) || Date.now() - rec.at > 24 * 3600000) {
+          store(UPDATE_KEY, "");
+          return;
+        }
+        const upToDate = rec.stamp !== PAGE_STAMP
+          && rec.added.every((x) => find(PAGE_LIST, keyOf(x.name)))
+          && rec.removed.every((name) => !find(PAGE_LIST, keyOf(name)));
+        if (upToDate) {
+          store(UPDATE_KEY, "");
+          update = { ...rec, checked: true, closed: true, added: rec.added.map((x) => find(PAGE_LIST, keyOf(x.name))) };
+          phase = "fresh";
+          return;
+        }
+        update = { ...rec, resumed: true, done: false };
+        saved = PAGE_LIST
+          .filter((x) => !rec.removed.some((name) => keyOf(name) === keyOf(x.name)))
+          .concat(rec.added.filter((x) => !find(PAGE_LIST, keyOf(x.name))))
+          .map((x) => ({ ...x }));
+        items = clone(saved);
+        if (rec.launched || rec.failed || rec.closed) rest();
+        else phase = "relaunch";             // page fermée juste après l'enregistrement : la mise à jour n'est pas partie
+      }
+
+      function closeBar() {                  // la liste reste enregistrée, on cesse seulement d'en parler
+        phase = "";
+        if (update) { update.closed = true; if (load(UPDATE_KEY)) remember(); }
+        render(false);
+      }
+
+      // --- Affichage ---------------------------------------------------------------
+
+      function barContent() {
+        const ch = changes();
+        const n = count(ch);
+        if (phase === "saving") return { title: "Enregistrement…", detail: describe(ch) || "Lancement de la mise à jour du terminal." };
+        if (phase === "error") {
+          return {
+            title: "L'enregistrement n'a pas abouti", detail: note, tone: "err",
+            buttons: [["Annuler", discard], badKey ? ["Nouvelle clé", openConnect] : ["Réessayer", save]],
+          };
+        }
+        if (n) {
+          const lostIndex = ch.removed.some((x) => keyOf(x.name) === "s&p 500");
+          const empty = !items.length;
+          return {
+            title: n > 1 ? `${n} changements` : "1 changement",
+            detail: empty ? "Garde au moins une valeur dans ta liste."
+              : describe(ch) + (lostIndex ? ". ⚠︎ Le S&P 500 sert de repère aux calculs des autres valeurs (Alpha) : mieux vaut le garder." : ""),
+            buttons: [["Annuler", discard], ["Enregistrer", save, empty]],
+          };
+        }
+        if (phase === "building") {
+          return {
+            title: "Le terminal se met à jour",
+            detail: queued ? "Une autre mise à jour se termine d'abord." : "Environ 2 min. Tu peux quitter la page, ça continue tout seul.",
+          };
+        }
+        if (phase === "ready") return { title: "C'est prêt", detail: summary(update), tone: "ok", buttons: [["Voir le résultat", reload]] };
+        if (phase === "failed") {
+          return {
+            title: "Ta liste est enregistrée, mais pas encore affichée", tone: "err",
+            detail: `${update.failed} Relance, ou attends la mise à jour du prochain matin.`,
+            buttons: [
+              ["Fermer", closeBar],
+              ...(update.url ? [["Détails", () => window.open(update.url, "_blank", "noopener")]] : []),
+              badKey ? ["Nouvelle clé", openConnect] : ["Relancer", launch],
+            ],
+          };
+        }
+        if (phase === "fresh") return { title: "Ta liste est à jour", detail: summary(update), tone: "ok", buttons: [["OK", closeBar]] };
+        return null;
+      }
+
+      let progressFor = 0;
+      function renderBar() {
+        const bar = barContent();
+        $("wl-bar").hidden = !bar;
+        document.body.classList.toggle("wl-bar-open", !!bar);
+        const running = !!update && phase === "building";
+        $("wl-bar-progress").hidden = !running;
+        if (running && progressFor !== update.at) {
+          progressFor = update.at;
+          const line = $("wl-bar-progress").firstElementChild;
+          const spent = Math.min(Date.now() - update.at, BUILD_MS * 0.95);
+          line.style.transition = "none";
+          line.style.width = `${(spent / BUILD_MS) * 100}%`;
+          void line.offsetWidth;
+          line.style.transition = `width ${BUILD_MS * 0.95 - spent}ms linear`;
+          line.style.width = "95%";
+        }
+        if (!bar) return;
+        $("wl-bar").className = `wl-bar ${bar.tone || ""}`;
+        $("wl-bar-title").textContent = bar.title;
+        $("wl-bar-detail").textContent = bar.detail;
+        const buttons = bar.buttons || [];
+        $("wl-bar-btns").replaceChildren(...buttons.map(([label, action, off], i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = i === buttons.length - 1 ? "wl-save-btn" : "flt-btn";
+          btn.textContent = label;
+          btn.disabled = !!off;
+          btn.addEventListener("click", action);
+          return btn;
+        }));
+      }
+
+      function addCardButtons() {
+        document.querySelectorAll("#cards-grid .card, #screener-tbody .scr-row").forEach((el) => {
+          const key = keyOf(el.dataset.name);
+          if (!find(PAGE_LIST, key)) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "wl-card-btn";
+          btn.addEventListener("click", () => toggle(key));
+          if (el.matches(".card")) el.querySelector(".card-foot").prepend(btn);
+          else el.lastElementChild.append(btn);
         });
       }
 
-      document.getElementById("wl-add-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = document.getElementById("wl-name").value.trim();
-        if (!name) return;
-        if (wlItems.some((x) => x.name.toLowerCase() === name.toLowerCase())) {
-          setStatus(`"${name}" est déjà dans ta watchlist.`, "err");
-          return;
-        }
-        const entry = {
-          name,
-          sector: document.getElementById("wl-sector").value,
-          lang: document.getElementById("wl-lang").value,
-          yf: document.getElementById("wl-yf").value.trim(),
-          tv: document.getElementById("wl-tv").value.trim(),
-        };
-        const buyRaw = document.getElementById("wl-buy").value.trim();
-        const sellRaw = document.getElementById("wl-sell").value.trim();
-        if (buyRaw !== "") entry.buy_below = Number(buyRaw);
-        if (sellRaw !== "") entry.sell_above = Number(sellRaw);
-        const alertRaw = document.getElementById("wl-alert").value.trim();
-        if (alertRaw !== "") entry.alert_pct = Number(alertRaw);
+      let goneBefore = "";
+      function renderCards() {
+        document.querySelectorAll(".wl-card-btn").forEach((btn) => {
+          const el = btn.closest(".card, .scr-row");
+          const key = keyOf(el.dataset.name);
+          const { name } = find(PAGE_LIST, key);
+          const out = !find(items, key);
+          el.classList.toggle("wl-gone", !find(saved, key));      // retirée et enregistrée
+          el.classList.toggle("wl-out", out);                     // retirée, pas encore enregistrée
+          const small = el.matches(".scr-row");
+          btn.textContent = out ? (small ? "↩︎" : "↩︎ Garder") : (small ? "✕" : "✕ Retirer");
+          btn.title = out ? `Garder ${name}` : `Retirer ${name} de la liste`;
+          btn.setAttribute("aria-label", btn.title);
+        });
+        const gone = PAGE_LIST.filter((x) => !find(saved, keyOf(x.name))).map((x) => x.name).join("|");
+        if (gone !== goneBefore) { goneBefore = gone; applyFiltersAndSort(); }
+      }
 
-        wlItems.push(entry);
-        renderWatchlistTable();
-        e.target.reset();
-        setStatus(`"${name}" ajouté ! Clique sur Sauvegarder pour synchroniser.`, "ok");
-      });
+      function renderChips() {               // entreprises qui n'ont pas encore de carte sur cette page
+        const list = saved.concat(items.filter((x) => !find(saved, keyOf(x.name)))).filter((x) => !find(PAGE_LIST, keyOf(x.name)));
+        $("wl-chips").replaceChildren(...list.map((x) => {
+          const key = keyOf(x.name);
+          const kept = !!find(items, key);
+          const chip = document.createElement("span");
+          chip.className = `wl-chip${kept ? "" : " out"}`;
+          const label = document.createElement("span");
+          label.textContent = !kept ? `− ${x.name}` : find(saved, key) ? `⏳ ${x.name} arrive` : `+ ${x.name}`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = kept ? "✕" : "↩︎";
+          btn.setAttribute("aria-label", kept ? `Ne pas ajouter ${x.name}` : `Garder ${x.name}`);
+          btn.addEventListener("click", () => toggle(key));
+          chip.append(label, btn);
+          return chip;
+        }));
+      }
 
-      document.getElementById("wl-copy-btn").addEventListener("click", async () => {
-        const txt = JSON.stringify(wlItems, null, 2);
-        try {
-          await navigator.clipboard.writeText(txt);
-          setStatus("watchlist.json copié dans le presse-papiers.", "ok");
-        } catch {
-          setStatus("Copie refusée par le navigateur.", "err");
-        }
-      });
+      function sectorOptions(select, value = "", autoLabel = "Automatique") {
+        const known = [...new Set([...items, ...saved].map((x) => x.sector).filter(Boolean))];
+        const all = [...known, ...MORE_SECTORS.filter((s) => !known.includes(s))];
+        select.replaceChildren(new Option(autoLabel, ""), ...all.map((s) => new Option(s, s)));
+        select.value = value;
+      }
 
-      pushBtn.addEventListener("click", async () => {
-        const repo = (localStorage.getItem("theo_gh_repo") || repoInput.value || "").trim();
-        const token = (localStorage.getItem("theo_gh_token") || tokenInput.value || "").trim();
-        if (!repo || !token) {
-          setStatus("Entre d'abord ton dépôt et ta clé GitHub ci-dessus.", "err");
-          return;
-        }
+      function shown(item, field) {
+        if (field === "alert_pct" && "alert_pct" in item && item.alert_pct == null) return "0";  // null = pas d'alerte
+        return item[field] == null ? "" : String(item[field]);
+      }
 
-        pushBtn.disabled = true;
-        setStatus("Envoi de watchlist.json vers GitHub...");
-        const headers = {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json",
-        };
+      function renderTable() {
+        const rows = saved.concat(items.filter((x) => !find(saved, keyOf(x.name))));
+        $("wl-tbody").replaceChildren(...rows.map((row) => {
+          const key = keyOf(row.name);
+          const item = find(items, key) || row;
+          const out = !find(items, key);
+          const tr = document.createElement("tr");
+          tr.dataset.key = key;
+          tr.className = out ? "wl-out" : "";
 
-        try {
-          const fileUrl = `https://api.github.com/repos/${repo}/contents/watchlist.json`;
-          const getResp = await fetch(fileUrl, { headers });
-          if (!getResp.ok) throw new Error(`Lecture impossible (${getResp.status}) — vérifie le token et le dépôt.`);
-          const fileMeta = await getResp.json();
+          const cell = (label, node, num = false) => {
+            const td = document.createElement("td");
+            td.dataset.label = label;
+            if (num) td.className = "num";
+            td.append(node);
+            tr.append(td);
+            return node;
+          };
+          const input = (field, placeholder, number = false) => {
+            const el = document.createElement("input");
+            el.type = number ? "number" : "text";
+            if (number) { el.step = "any"; if (field === "alert_pct") el.min = "0"; }
+            el.className = number ? "wl-num-input" : "wl-txt-input";
+            el.dataset.field = field;
+            el.value = shown(item, field);
+            el.placeholder = placeholder;
+            el.disabled = out;
+            return el;
+          };
 
-          const contentJson = JSON.stringify(wlItems, null, 2) + "\n";
-          const putResp = await fetch(fileUrl, {
-            method: "PUT",
-            headers,
-            body: JSON.stringify({
-              message: "chore: update watchlist from Terminal",
-              content: utf8ToBase64(contentJson),
-              sha: fileMeta.sha,
-            }),
+          const name = document.createElement("strong");
+          name.textContent = row.name;
+          cell("Actif", name);
+          const sector = cell("Secteur", document.createElement("select"));
+          sectorOptions(sector, item.sector || "");
+          const lang = cell("Langue", document.createElement("select"));
+          lang.append(new Option("FR + EN", "both"), new Option("EN", "en"), new Option("FR", "fr"));
+          lang.value = item.lang || "fr";
+          [[sector, "sector"], [lang, "lang"]].forEach(([el, field]) => {
+            el.className = "wl-txt-input";
+            el.dataset.field = field;
+            el.disabled = out;
           });
-          if (!putResp.ok) throw new Error(`Écriture refusée (${putResp.status}) — vérifie la permission Contents: Read & write.`);
+          cell("Yahoo", input("yf", "auto"));
+          cell("TradingView", input("tv", "auto"));
+          cell("Achat ≤", input("buy_below", "—", true), true);
+          cell("Vente ≥", input("sell_above", "—", true), true);
+          cell("Alerte ±%", input("alert_pct", "5", true), true);
 
-          setStatus("Watchlist enregistrée ! Lancement de la mise à jour du Terminal...");
-          const runResp = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/main.yml/dispatches`, {
-            method: "POST",
-            headers,
-            body: JSON.stringify({ ref: "main" }),
-          });
-          if (!runResp.ok) {
-            setStatus("✅ Watchlist sauvée sur GitHub, mais lancement auto refusé (vérifie Actions: Read & write).", "err");
-          } else {
-            setStatus("✅ Synchronisé ! GitHub Actions reconstruit ton Terminal (~2 min, puis fais F5).", "ok");
+          const actions = document.createElement("div");
+          actions.className = "wl-row-btns";
+          if (item.tv && !out) {
+            const view = document.createElement("button");
+            view.type = "button";
+            view.className = "mini-tv-btn";
+            view.title = `Voir la courbe de ${row.name}`;
+            view.textContent = "📈";
+            view.addEventListener("click", () => {
+              selectSymbol(item.tv, item.name);
+              $("pane-cockpit").scrollIntoView({ behavior: "smooth" });
+            });
+            actions.append(view);
           }
-        } catch (err) {
-          setStatus(`Erreur : ${err.message}`, "err");
-        } finally {
-          pushBtn.disabled = false;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "wl-del-btn";
+          del.textContent = out ? "↩︎" : "✕";
+          del.title = out ? `Garder ${row.name}` : `Retirer ${row.name} de la liste`;
+          del.setAttribute("aria-label", del.title);
+          del.addEventListener("click", () => toggle(key));
+          actions.append(del);
+          cell("", actions, true);
+          return tr;
+        }));
+      }
+
+      $("wl-tbody").addEventListener("change", (e) => {
+        const field = e.target.dataset.field;
+        const tr = e.target.closest("tr");
+        const item = field && find(items, tr.dataset.key);
+        if (!item || phase === "saving") return;
+        const base = find(saved, tr.dataset.key);
+        const value = ["yf", "tv"].includes(field) ? e.target.value.trim().toUpperCase() : e.target.value.trim();
+        const set = (f, v) => {
+          if (base && shown(base, f) === v) { if (f in base) item[f] = base[f]; else delete item[f]; }  // retour à la valeur d'avant
+          else if (NUMBERS.includes(f)) { if (v === "") delete item[f]; else item[f] = Number(v); }
+          else if (f === "sector" && v === "") delete item[f];
+          else item[f] = v;
+        };
+        set(field, value);
+        if (field === "yf" && base && (item.tv === base.tv || !item.tv)) {  // autre valeur : le symbole TradingView est à retrouver
+          set("tv", item.yf === base.yf ? shown(base, "tv") : "");
+          tr.querySelector('[data-field="tv"]').value = item.tv || "";
         }
+        changed(false);                      // sans redessiner le tableau : le curseur reste à sa place
       });
 
-      refreshAuthUI();
-      renderWatchlistTable();
+      function render(redrawTable = true) {
+        const connected = !!load(TOKEN_KEY);
+        const ch = changes();
+        const n = count(ch);
+        document.body.classList.toggle("wl-owner", connected);
+        document.body.classList.toggle("wl-busy", phase === "saving");
+        $("wl-quick-open").hidden = connected;
+        $("wl-quick-form").hidden = !connected;
+        $("wl-auth-badge").textContent = connected ? "✅ Appareil connecté" : "🔒 Appareil non connecté";
+        $("wl-auth-badge").className = `wl-badge ${connected ? "ok" : "ko"}`;
+        $("wl-auth-btn").textContent = connected ? "Déconnecter cet appareil" : "Connecter cet appareil";
+        $("wl-count-badge").textContent = `${items.length} actifs`;
+        $("wl-push-btn").disabled = !n || !items.length || phase === "saving";
+        $("wl-status").textContent = tabNote || (n ? `À enregistrer : ${describe(ch)}` : "Aucun changement en attente.");
+        renderCards();
+        renderChips();
+        renderBar();
+        if (redrawTable) renderTable();
+      }
+
+      // --- Connexion de l'appareil ----------------------------------------------------
+
+      const dialog = $("wl-connect");
+      function tellConnect(message, tone = "err") {
+        $("wl-connect-msg").textContent = message;
+        $("wl-connect-msg").className = `wl-dialog-msg ${tone}`;
+      }
+
+      function openConnect() {
+        const when = new Date().toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const device = window.matchMedia("(pointer: coarse)").matches ? "telephone" : "ordinateur";
+        $("wl-key-link").href = "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({
+          name: `Terminal ${device} ${when}`,   // GitHub refuse deux clés du même nom
+          description: `Modifier la liste du terminal ${repoName}`,
+          target_name: repoOwner, expires_in: "366", contents: "write", actions: "write",
+        });
+        $("wl-key-repo").textContent = repoName;
+        $("wl-key-input").value = "";
+        tellConnect("");
+        if (dialog.showModal) { if (!dialog.open) dialog.showModal(); } else dialog.setAttribute("open", "");
+      }
+      function closeConnect() {
+        if (dialog.close) dialog.close(); else dialog.removeAttribute("open");
+      }
+
+      // Deux essais sans effet sur le dépôt : un fragment de texte isolé, et le lancement d'une branche qui n'existe pas.
+      async function keyProblem(key) {
+        const again = `Recommence à l'étape 1, en choisissant bien « Only select repositories », puis ${repoName}.`;
+        const write = await gh("/git/blobs", "POST", { content: "test", encoding: "utf-8" }, key);
+        if (write.status === 401) return "GitHub ne reconnaît pas cette clé. Est-elle copiée en entier ?";
+        if (write.status === 403 || write.status === 404) return `Cette clé ne peut pas modifier ton dépôt. ${again}`;
+        if (!write.ok) return refused(write.status).message;
+        const run = await gh(`${WORKFLOW}/dispatches`, "POST", { ref: "essai-de-la-cle" }, key);
+        if (run.status === 403) return `Il manque à cette clé le droit « Actions : Read and write ». ${again}`;
+        return "";
+      }
+
+      $("wl-key-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const key = $("wl-key-input").value.replace(/\s/g, "");
+        if (!/^(github_pat_|ghp_)\w{20,}$/.test(key)) {
+          tellConnect("Ce n'est pas une clé GitHub : elle commence par github_pat_ et elle est très longue.");
+          return;
+        }
+        $("wl-key-save").disabled = true;
+        tellConnect("Vérification…", "");
+        let problem = "";
+        try { problem = await keyProblem(key); } catch (err) { problem = err.message; }
+        $("wl-key-save").disabled = false;
+        if (problem) { tellConnect(problem); return; }
+        store(TOKEN_KEY, key);
+        badKey = false;
+        if (phase === "error") rest();
+        closeConnect();
+        render();
+        $("wl-quick-msg").textContent = "✅ Appareil connecté. Ajoute une entreprise ici, ou appuie sur « Retirer » en bas d'une carte.";
+      });
+
+      $("wl-quick-open").addEventListener("click", openConnect);
+      $("wl-connect-close").addEventListener("click", closeConnect);
+      $("wl-auth-btn").addEventListener("click", () => {
+        if (!load(TOKEN_KEY)) { openConnect(); return; }
+        store(TOKEN_KEY, "");
+        render();
+      });
+
+      // --- Formulaires -------------------------------------------------------------
+
+      $("wl-quick-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = cleanName($("wl-quick-name").value);
+        const sector = $("wl-quick-sector").value;
+        const problem = addItem({ name, yf: "", tv: "", lang: "both", ...(sector ? { sector } : {}) });
+        $("wl-quick-msg").textContent = problem;
+        if (problem) return;
+        e.target.reset();
+        $("wl-quick-name").blur();           // ferme le clavier : la barre « Enregistrer » est dessous
+      });
+      $("wl-quick-name").addEventListener("input", () => { $("wl-quick-msg").textContent = ""; });
+      $("wl-quick-settings").addEventListener("click", () => {
+        activateTab("pane-watchlist");
+        $("pane-watchlist").scrollIntoView({ behavior: "smooth" });
+      });
+
+      $("wl-add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entry = { name: cleanName($("wl-name").value), yf: $("wl-yf").value.trim().toUpperCase(), tv: $("wl-tv").value.trim().toUpperCase(), lang: $("wl-lang").value };
+        if ($("wl-sector").value) entry.sector = $("wl-sector").value;
+        [["wl-buy", "buy_below"], ["wl-sell", "sell_above"], ["wl-alert", "alert_pct"]].forEach(([id, field]) => {
+          const v = $(id).value.trim();
+          if (v !== "") entry[field] = Number(v);
+        });
+        tabNote = addItem(entry);
+        if (!tabNote) e.target.reset();
+        render(false);
+      });
+
+      $("wl-push-btn").addEventListener("click", save);
+      $("wl-copy-btn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(items, null, 2));
+          tabNote = "Liste copiée.";
+        } catch {
+          tabNote = "Copie refusée par le navigateur.";
+        }
+        render(false);
+      });
+
+      // --- Démarrage -----------------------------------------------------------------
+
+      resume();
+      addCardButtons();
+      sectorOptions($("wl-quick-sector"), "", "Secteur : automatique");
+      sectorOptions($("wl-sector"));
+      render();
+      if (phase === "relaunch") launch();
+      if (phase === "fresh" && update.added.length) {
+        const card = [...document.querySelectorAll("#cards-grid .card")].find((el) => find(update.added, keyOf(el.dataset.name)));
+        if (card) {
+          card.classList.add("wl-new");
+          setTimeout(() => card.scrollIntoView({ block: "center" }), 100);
+        }
+      }
     })();
   </script>
 </body>

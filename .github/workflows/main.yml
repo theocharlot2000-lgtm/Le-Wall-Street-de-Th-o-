@@ -1,9 +1,16 @@
 name: Le Wall Street de Théo
+run-name: ${{ github.event.inputs.envoyer_email == 'false' && 'Mise à jour de la liste' || 'Le Wall Street de Théo' }}
 
 on:
   schedule:
     - cron: "0 6 * * 1-5"
   workflow_dispatch:
+    inputs:
+      envoyer_email:
+        description: "Envoyer aussi l'e-mail du matin (décoché : met seulement le terminal à jour)"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -13,6 +20,7 @@ permissions:
 concurrency:
   group: "pages"
   cancel-in-progress: false
+  queue: max  # chacun attend son tour : enregistrer la liste n'annule jamais l'e-mail du matin
 
 jobs:
   run-bot:
@@ -23,6 +31,8 @@ jobs:
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}  # la version la plus récente, même après avoir attendu son tour
 
       - name: Installer Python
         uses: actions/setup-python@v5
@@ -39,6 +49,7 @@ jobs:
           EMAILS_AMIS: ${{ secrets.EMAILS_AMIS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PORTFOLIO_JSON: ${{ secrets.PORTFOLIO_JSON }}
+          ENVOYER_EMAIL: ${{ github.event.inputs.envoyer_email || 'true' }}
         run: python bot.py
 
       - name: Sauvegarder l'historique et le cache
@@ -48,7 +59,14 @@ jobs:
           for f in signals_history.json last_good_cache.json watchlist.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
-              git diff --staged --quiet || (git commit -m "chore: update AI signals history & cache" && git pull --rebase && git push)
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: update AI signals history & cache"
+          # Si la liste a changé pendant la mise à jour, c'est ta version qui gagne (-X ours).
+          for i in 1 2 3; do
+            git pull --rebase -X ours && git push && exit 0
+            sleep 5
+          done
+          exit 1
 
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5

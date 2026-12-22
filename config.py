@@ -10,6 +10,8 @@ GMAIL_USER = os.environ["GMAIL_USER"]
 BREVO_API_KEY = os.environ["BREVO_API_KEY"]
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 PORTFOLIO_RAW = os.environ.get("PORTFOLIO_JSON", "").strip()
+# "false" quand la mise à jour est lancée par le bouton « Enregistrer » de la liste : terminal seul, sans e-mail.
+SEND_EMAILS = os.environ.get("ENVOYER_EMAIL", "").strip().lower() != "false"
 
 GH_REPO = os.environ.get("GITHUB_REPOSITORY", "")
 if "/" in GH_REPO:
