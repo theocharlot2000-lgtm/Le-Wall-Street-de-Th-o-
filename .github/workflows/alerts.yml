@@ -2,9 +2,11 @@ name: Alertes Mouvement Anormal
 
 on:
   schedule:
-    - cron: "0 10 * * 1-5"
-    - cron: "45 14 * * 1-5"
-    - cron: "30 16 * * 1-5"
+    # Heures UTC (Paris = UTC+1 en hiver, UTC+2 en été)
+    - cron: "0 10 * * 1-5"   # Europe en séance
+    - cron: "45 14 * * 1-5"  # Ouverture US
+    - cron: "30 16 * * 1-5"  # Clôture Europe
+    - cron: "15 21 * * 1-5"  # Après la clôture US (21h en hiver, 20h en été)
   workflow_dispatch:
     inputs:
       test_mode:
@@ -12,6 +14,13 @@ on:
         required: false
         default: false
         type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "alerts"
+  cancel-in-progress: false
 
 jobs:
   check-alerts:
@@ -25,12 +34,26 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Installer yfinance
-        run: pip install yfinance
+      - name: Installer yfinance et feedparser
+        run: pip install yfinance feedparser
 
-      - name: Vérifier les mouvements anormaux
+      - name: Vérifier les seuils
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           TEST_MODE: ${{ github.event.inputs.test_mode || 'false' }}
         run: python alerts.py
+
+      - name: Mémoriser les alertes envoyées
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f alerts_state.json ] || exit 0
+          git add alerts_state.json
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: update alerts state"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 5
+          done
+          exit 1
