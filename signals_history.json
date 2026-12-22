@@ -4,24 +4,8 @@
     "company": "Intel",
     "ticker": "INTC",
     "action": "vendre",
-    "price_at_signal": 55.81,
+    "price_at_signal": 56.87,
     "currency": " $"
-  },
-  {
-    "date": "2026-12-22",
-    "company": "SpaceX",
-    "ticker": "SPCX",
-    "action": "acheter",
-    "price_at_signal": 147.86,
-    "currency": " $"
-  },
-  {
-    "date": "2026-12-22",
-    "company": "ASML",
-    "ticker": "ASML.AS",
-    "action": "vendre",
-    "price_at_signal": 1254.0,
-    "currency": " €"
   },
   {
     "date": "2026-12-22",
@@ -30,21 +14,5 @@
     "action": "acheter",
     "price_at_signal": 323.6,
     "currency": " €"
-  },
-  {
-    "date": "2026-12-22",
-    "company": "Exail Technologies",
-    "ticker": "EXA.PA",
-    "action": "acheter",
-    "price_at_signal": 129.6,
-    "currency": " €"
-  },
-  {
-    "date": "2026-12-22",
-    "company": "Samsung Electronics",
-    "ticker": "005930.KS",
-    "action": "acheter",
-    "price_at_signal": 185600.0,
-    "currency": " KRW"
   }
 ]
