@@ -1,4 +1,5 @@
 import os
+from functools import partial
 
 from watchlist_resolver import resolve_and_save_watchlist
 from ai_engine import (
@@ -24,14 +25,12 @@ from cache_manager import (
     save_cache,
 )
 from config import (
-    BREVO_API_KEY,
-    GMAIL_USER,
     PORTFOLIO_RAW,
     TERMINAL_URL,
     WATCHLIST,
     get_paris_now,
 )
-from email_builder import build_morning_email_html, send_brevo_email
+from email_builder import build_morning_email_html, morning_subject
 from fetchers import (
     compute_sector_pulse,
     enrich_relative_strength,
@@ -43,6 +42,7 @@ from fetchers import (
     fetch_fx_to_eur,
     fetch_stock_data,
 )
+from mailer import scheduled_friends, send_email, send_to_friends
 from portfolio import (
     PORTFOLIO_BENCHMARKS,
     benchmark_perf,
@@ -54,6 +54,9 @@ from portfolio import (
 )
 from pwa_assets import generate_pwa_assets
 from terminal_builder import build_terminal_html
+
+
+SENDER_NAME = "Le Wall Street de Théo"
 
 
 def build_portfolio_summary(market_data: dict, series_by_ticker: dict, today) -> dict | None:
@@ -179,7 +182,8 @@ def main() -> None:
         print(f"Bloc portefeuille indisponible ({type(e).__name__}).")  # pas de détail : journaux publics
 
     print("Génération et envoi de l'e-mail privé...")
-    newsletter_html = build_morning_email_html(
+    build_page = partial(
+        build_morning_email_html,
         structured_news,
         market_overview,
         macro_highlights,
@@ -190,12 +194,19 @@ def main() -> None:
         WATCHLIST,
         regime=regime,
         radar_x=radar_x,
-        alerts=alerts,
         terminal_url=TERMINAL_URL,
-        portfolio_raw=PORTFOLIO_RAW,
-        portfolio_summary=portfolio_summary,
     )
-    send_brevo_email(newsletter_html, date_str, GMAIL_USER, BREVO_API_KEY, alerts=alerts)
+    page = build_page(alerts=alerts, portfolio_raw=PORTFOLIO_RAW, portfolio_summary=portfolio_summary)
+    send_email(morning_subject(date_str, alerts), page, SENDER_NAME)
+
+    try:
+        friends = scheduled_friends("matin")
+        if friends:
+            public_alerts = [a for a in alerts if a["tag"] != "DONNÉES"]  # message technique, pour Théo seulement
+            friends_page = build_page(alerts=public_alerts, for_friend=True)  # sans portefeuille
+            send_to_friends(friends, morning_subject(date_str, public_alerts), friends_page, SENDER_NAME)
+    except Exception as e:  # ne doit empêcher ni la sauvegarde de l'historique, ni la mise en ligne du terminal
+        print(f"Envoi aux amis impossible ({type(e).__name__}).")
     print("Terminé avec succès !")
 
 

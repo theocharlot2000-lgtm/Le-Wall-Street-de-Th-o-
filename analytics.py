@@ -217,14 +217,14 @@ def detect_conditional_alerts(
             alerts.append({
                 "level": "opp",
                 "tag": "SEUIL ACHAT",
-                "title": f"{name} sous ton seuil cible ({price}{cur} ≤ {buy_b})",
+                "title": f"{name} sous le seuil d'achat ({price}{cur} ≤ {buy_b})",
                 "detail": f"Variation 24h : {st.get('day_pct', 0):+.2f}% | RSI14 : {st.get('rsi14', '—')}",
             })
         if sell_a is not None and price >= float(sell_a):
             alerts.append({
                 "level": "warn",
                 "tag": "SEUIL VENTE",
-                "title": f"{name} au-dessus de ton objectif ({price}{cur} ≥ {sell_a})",
+                "title": f"{name} au-dessus de l'objectif de vente ({price}{cur} ≥ {sell_a})",
                 "detail": f"Variation 24h : {st.get('day_pct', 0):+.2f}% | RSI14 : {st.get('rsi14', '—')}",
             })
 

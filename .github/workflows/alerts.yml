@@ -41,6 +41,7 @@ jobs:
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          EMAILS_AMIS: ${{ secrets.EMAILS_AMIS }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TEST_MODE: ${{ github.event.inputs.test_mode || 'false' }}
         run: python alerts.py

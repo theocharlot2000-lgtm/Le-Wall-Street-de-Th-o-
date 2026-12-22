@@ -6,7 +6,6 @@ Le portefeuille n'apparaît que dans l'e-mail : il n'est ni envoyé à l'IA, ni 
 
 import html
 import json
-import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -22,9 +21,7 @@ from ai_engine import (
     weekly_track_record,
 )
 from config import (
-    BREVO_API_KEY,
     GEMINI_API_KEY,
-    GMAIL_USER,
     PORTFOLIO_RAW,
     TERMINAL_URL,
     WATCHLIST,
@@ -34,6 +31,7 @@ from config import (
 )
 from email_builder import minify_html, sign_color, signed_eur, stale_mark
 from fetchers import fetch_close_series, fetch_weekly_quote
+from mailer import friend_footer, scheduled_friends, send_email, send_to_friends
 from portfolio import (
     compute_weekly_portfolio,
     parse_portfolio,
@@ -42,6 +40,7 @@ from portfolio import (
     week_pct_in_eur,
 )
 
+SENDER_NAME = "Le Wall Street de Théo"
 CAC_TICKER = "^FCHI"
 WEEKDAYS = ("Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim.")
 
@@ -372,7 +371,7 @@ def build_calendar_block(events: list[dict], end: date, no_calendar: list[str], 
         )
         body = f'<table width="100%" cellpadding="0" cellspacing="0">{rows}</table>'
     else:
-        body = '<div style="font-size: 13px; color: #cbd5e1;">Yahoo n\'annonce aucun résultat ni dividende pour tes valeurs sur cette période.</div>'
+        body = '<div style="font-size: 13px; color: #cbd5e1;">Yahoo n\'annonce aucun résultat ni dividende pour ces valeurs sur cette période.</div>'
 
     notes = []
     if any(e["held"] for e in events):
@@ -524,7 +523,7 @@ def build_weekly_html(ctx: dict) -> str:
                 <tr>
                   <td align="center" style="padding: 16px 8px 4px 8px; font-size: 11.5px; line-height: 1.5; color: #64748b;">
                     Édition Spéciale Week-end • Générée automatiquement par GitHub Actions (Google News, Yahoo Finance &amp; Gemini)<br />
-                    Signaux IA purement indicatifs, pas un conseil en investissement.
+                    {ctx["footer"]}
                   </td>
                 </tr>
               </table>
@@ -534,28 +533,6 @@ def build_weekly_html(ctx: dict) -> str:
       </body>
     </html>
     """
-
-
-def send_email(html_content: str, date_str: str):
-    payload = json.dumps({
-        "sender": {"name": "Le Wall Street de Théo", "email": GMAIL_USER},
-        "to": [{"email": GMAIL_USER}],
-        "subject": f"🏆 Bilan de la semaine & Agenda — {date_str}",
-        "htmlContent": html_content,
-    }).encode("utf-8")
-
-    req = urllib.request.Request(
-        "https://api.brevo.com/v3/smtp/email",
-        data=payload,
-        headers={
-            "accept": "application/json",
-            "api-key": BREVO_API_KEY,
-            "content-type": "application/json",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        print("Statut envoi Brevo :", resp.status)
 
 
 # --- Assemblage ------------------------------------------------------------------
@@ -664,19 +641,36 @@ def main() -> None:
     except Exception as e:
         print(f"Synthèse IA indisponible, le bilan part sans elle : {type(e).__name__} {e}")
 
-    weekly_html = minify_html(build_weekly_html({
+    common = {
         "date_str": date_str,
         "week_title": week_title(monday, today),
         "ai": ai_weekly,
         "perfs": perfs,
         "skipped": skipped,
-        "portfolio_html": portfolio_html,
         "track_html": track_html,
+    }
+    subject = f"🏆 Bilan de la semaine & Agenda — {date_str}"
+    weekly_html = minify_html(build_weekly_html({
+        **common,
+        "portfolio_html": portfolio_html,
         "calendar_html": build_calendar_block(events, calendar_end, no_calendar, yahoo_ok=bool(quotes)),
+        "footer": "Signaux IA purement indicatifs, pas un conseil en investissement.",
     }))
     print(f"Envoi du bilan hebdomadaire ({len(weekly_html.encode('utf-8')) / 1024:.0f} Ko)...")
-    send_email(weekly_html, date_str)
+    send_email(subject, weekly_html, SENDER_NAME)
     print("Bilan hebdomadaire envoyé avec succès !")
+
+    friends = scheduled_friends("bilan")
+    if friends:
+        # Sans portefeuille : ni le bloc, ni les 💼 du calendrier, ni les dates des lignes hors watchlist
+        public_events = collect_events(watchlist, quotes, [], {})
+        friends_html = minify_html(build_weekly_html({
+            **common,
+            "portfolio_html": "",
+            "calendar_html": build_calendar_block(public_events, calendar_end, no_calendar, yahoo_ok=bool(quotes)),
+            "footer": friend_footer(ai_signals=True),
+        }))
+        send_to_friends(friends, subject, friends_html, SENDER_NAME)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 import html
 import json
 import re
-import urllib.request
 from urllib.parse import quote
 
 from cache_manager import stale_text
+from mailer import friend_footer
 
 
 MAX_EMAIL_BYTES = 95_000      # Gmail tronque au-delà de 102 Ko : on garde une marge
@@ -81,7 +81,7 @@ def _build_compact_table(
             f'<td align="right" style="{cell} color: {act_color}; font-weight: 700; white-space: nowrap;">{act_label}</td></tr>'
         )
 
-    title = "Le reste de la watchlist" if has_cards else "Ta watchlist"
+    title = "Le reste de la watchlist" if has_cards else "Toute la watchlist"
     th = "padding: 4px 3px; font-size: 10px; color: #64748b; text-transform: uppercase;"
     more = ""
     if terminal_url:
@@ -433,7 +433,19 @@ def build_morning_email_html(
     terminal_url: str = "",
     portfolio_raw: str = "",
     portfolio_summary: dict | None = None,
+    for_friend: bool = False,
 ) -> str:
+    if for_friend:
+        # Double sécurité : même transmis par erreur, le portefeuille n'entre pas dans la version des amis
+        # (ni son bloc, ni l'ordre des cartes, qui met en avant les lignes détenues).
+        portfolio_raw, portfolio_summary = "", None
+        footer = f"Sources : Google News &amp; Yahoo Finance<br />{friend_footer(ai_signals=True)}"
+    else:
+        footer = (
+            "Envoyé automatiquement par ton bot GitHub Actions • Sources : Google News &amp; Yahoo Finance<br />"
+            "Signaux IA purement indicatifs — ne constituent pas un conseil en investissement."
+        )
+
     badges = {
         "haussier": ("▲ Haussier", "#052e16", "#4ade80", "#166534"),
         "baissier": ("▼ Baissier", "#450a0a", "#f87171", "#991b1b"),
@@ -754,8 +766,7 @@ def build_morning_email_html(
                 <tr><td>{cards_html}</td></tr>
                 <tr>
                   <td align="center" style="padding: 16px 8px 4px 8px; font-size: 11.5px; color: #64748b; line-height: 1.5;">
-                    Envoyé automatiquement par ton bot GitHub Actions • Sources : Google News &amp; Yahoo Finance<br />
-                    Signaux IA purement indicatifs — ne constituent pas un conseil en investissement.
+                    {footer}
                   </td>
                 </tr>
               </table>
@@ -804,37 +815,13 @@ def build_morning_email_html(
             break
         n_detailed -= 1
 
-    print(f"E-mail du matin : {size / 1024:.0f} Ko, {n_detailed} carte(s) détaillée(s) + {len(rest)} valeur(s) en tableau.")
+    print(f"E-mail du matin{' (version amis)' if for_friend else ''} : {size / 1024:.0f} Ko, {n_detailed} carte(s) détaillée(s) + {len(rest)} valeur(s) en tableau.")
     if size > MAX_EMAIL_BYTES:
         print("Attention : l'e-mail reste au-dessus de la limite Gmail, il risque d'être tronqué.")
     return page
 
 
-def send_brevo_email(
-    html_content: str,
-    date_str: str,
-    gmail_user: str,
-    brevo_api_key: str,
-    alerts: list[dict] | None = None,
-) -> None:
+def morning_subject(date_str: str, alerts: list[dict] | None) -> str:
     has_high = any(a.get("level") == "high" for a in (alerts or []))
     prefix = "🚨 Alerte • " if has_high else "📈 "
-    payload = json.dumps({
-        "sender": {"name": "Le Wall Street de Théo", "email": gmail_user},
-        "to": [{"email": gmail_user}],
-        "subject": f"{prefix}Le Wall Street de Théo — {date_str}",
-        "htmlContent": html_content,
-    }).encode("utf-8")
-
-    req = urllib.request.Request(
-        "https://api.brevo.com/v3/smtp/email",
-        data=payload,
-        headers={
-            "accept": "application/json",
-            "api-key": brevo_api_key,
-            "content-type": "application/json",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req) as resp:
-        print("Statut envoi Brevo :", resp.status)
+    return f"{prefix}Le Wall Street de Théo — {date_str}"

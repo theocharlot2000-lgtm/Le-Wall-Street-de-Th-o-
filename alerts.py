@@ -1,16 +1,15 @@
 import html
 import json
 import os
-import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 import yfinance as yf
 
+from mailer import friend_footer, friends_for, load_friends, send_email, send_to_friends
 from notify import send_push
 
-GMAIL_USER = os.environ["GMAIL_USER"]
-BREVO_API_KEY = os.environ["BREVO_API_KEY"]
+SENDER_NAME = "Alertes — Wall Street de Théo"
 TEST_MODE = os.environ.get("TEST_MODE", "false").lower() == "true"
 
 GH_REPO = os.environ.get("GITHUB_REPOSITORY", "")
@@ -249,7 +248,15 @@ def _headlines_html(headlines: list[dict]) -> str:
             </tr>"""
 
 
-def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
+def build_alert_html(alerts: list[dict], time_str: str, is_test: bool, for_friend: bool = False, test_note: str = "") -> str:
+    """E-mail d'alerte. for_friend : même contenu, mais les textes parlent des seuils et de la watchlist de Théo."""
+    if for_friend:
+        buy_txt, sell_txt, whose = "Sous le seuil d'achat de Théo", "Au-dessus de l'objectif de vente de Théo", "la watchlist de Théo"
+        footer = f"Une seule alerte par valeur et par séance<br />{friend_footer()}"
+    else:
+        buy_txt, sell_txt, whose = "Sous ton seuil d'achat", "Au-dessus de ton objectif de vente", "ta watchlist"
+        footer = "Alerte automatique GitHub Actions • Une seule alerte par valeur et par séance • Seuils modifiables dans watchlist.json ou dans le Terminal"
+
     rows_html = ""
     for a in alerts:
         is_up = a["day_pct"] >= 0
@@ -261,10 +268,10 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
 
         if a["kind"] == "buy":
             icon = "🎯"
-            subtitle = f"Sous ton seuil d'achat (≤ {format_level(a['threshold'])}{cur})"
+            subtitle = f"{buy_txt} (≤ {format_level(a['threshold'])}{cur})"
         elif a["kind"] == "sell":
             icon = "🎯"
-            subtitle = f"Au-dessus de ton objectif de vente (≥ {format_level(a['threshold'])}{cur})"
+            subtitle = f"{sell_txt} (≥ {format_level(a['threshold'])}{cur})"
         else:
             icon = "🚀" if is_up else "🔻"
             subtitle = f"Seuil configuré : ±{a['threshold']:.1f}%"
@@ -302,7 +309,8 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
         """
 
     test_banner = (
-        '<div style="background-color: #422006; border: 1px solid #facc15; color: #fde047; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 14px;">MODE TEST : simple aperçu, rien n\'est mémorisé.</div>'
+        '<div style="background-color: #422006; border: 1px solid #facc15; color: #fde047; padding: 8px 12px; border-radius: 8px; font-size: 12px; line-height: 1.6; font-weight: 700; margin-bottom: 14px;">'
+        f"{test_note or 'MODE TEST : simple aperçu, rien n’est mémorisé.'}</div>"
         if is_test else ""
     )
 
@@ -320,7 +328,7 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
                       FLASH SÉANCE • {time_str}
                     </div>
                     <div style="font-size: 22px; font-weight: 800; color: #ffffff;">
-                      🚨 Seuil franchi sur ta watchlist
+                      🚨 Seuil franchi sur {whose}
                     </div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 5px;">
                       {len(alerts)} alerte(s) : variation anormale ou seuil d'achat / de vente atteint.
@@ -330,8 +338,8 @@ def build_alert_html(alerts: list[dict], time_str: str, is_test: bool) -> str:
                 <tr><td style="height: 14px;"></td></tr>
                 <tr><td>{test_banner}{rows_html}</td></tr>
                 <tr>
-                  <td align="center" style="padding: 12px 8px 4px 8px; font-size: 11.5px; color: #64748b;">
-                    Alerte automatique GitHub Actions • Une seule alerte par valeur et par séance • Seuils modifiables dans watchlist.json ou dans le Terminal
+                  <td align="center" style="padding: 12px 8px 4px 8px; font-size: 11.5px; line-height: 1.6; color: #64748b;">
+                    {footer}
                   </td>
                 </tr>
               </table>
@@ -393,26 +401,30 @@ def build_push(alerts: list[dict], is_test: bool) -> tuple[str, str, str]:
     return title, "\n".join(lines), click
 
 
-def send_email(subject: str, html_content: str):
-    payload = json.dumps({
-        "sender": {"name": "Alertes — Wall Street de Théo", "email": GMAIL_USER},
-        "to": [{"email": GMAIL_USER}],
-        "subject": subject,
-        "htmlContent": html_content,
-    }).encode("utf-8")
+def friends_test_note(friends: dict[str, tuple[str, ...]], unknown: list[str]) -> str:
+    """Récapitulatif envoyé à Théo seul en mode test : un secret GitHub ne peut plus être relu une fois enregistré."""
+    lines = ["MODE TEST : voici la version que reçoivent tes amis. Rien ne leur a été envoyé."]
+    lines += [f"• {html.escape(email)} : {', '.join(kinds)}" for email, kinds in friends.items()]
+    if not friends:
+        lines.append("Aucune adresse valide dans EMAILS_AMIS.")
+    if unknown:
+        lines.append(f"⚠︎ Non reconnu, donc ignoré : {html.escape(', '.join(unknown))}")
+    if any(k != "alertes" for kinds in friends.values() for k in kinds):
+        lines.append("Pour « matin » et « bilan », la ligne EMAILS_AMIS doit aussi figurer dans main.yml et weekly.yml.")
+    return "<br />".join(lines)
 
-    req = urllib.request.Request(
-        "https://api.brevo.com/v3/smtp/email",
-        data=payload,
-        headers={
-            "accept": "application/json",
-            "api-key": BREVO_API_KEY,
-            "content-type": "application/json",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        print("Statut envoi Brevo :", resp.status)
+
+def share_with_friends(alerts: list[dict], time_str: str) -> None:
+    """Après l'e-mail de Théo. En mode test, seul Théo reçoit l'aperçu de la version de ses amis."""
+    if TEST_MODE:
+        friends, unknown = load_friends()
+        if friends or unknown:
+            page = build_alert_html(alerts, time_str, True, for_friend=True, test_note=friends_test_note(friends, unknown))
+            send_email(f"[TEST] Version pour tes amis ({len(friends)})", page, SENDER_NAME)
+        return
+    friends = friends_for("alertes")
+    if friends:
+        send_to_friends(friends, build_subject(alerts, False), build_alert_html(alerts, time_str, False, for_friend=True), SENDER_NAME)
 
 
 if __name__ == "__main__":
@@ -436,8 +448,12 @@ if __name__ == "__main__":
         for a in triggered[:6]:
             a["headlines"] = fetch_headlines(a["item"])
         send_push(*build_push(triggered, TEST_MODE))  # ne bloque jamais l'e-mail
-        send_email(build_subject(triggered, TEST_MODE), build_alert_html(triggered, time_str, TEST_MODE))
+        send_email(build_subject(triggered, TEST_MODE), build_alert_html(triggered, time_str, TEST_MODE), SENDER_NAME)
         print("Alerte envoyée avec succès !")
+        try:
+            share_with_friends(triggered, time_str)
+        except Exception as e:  # l'alerte est déjà chez Théo : elle doit être mémorisée quoi qu'il arrive ici
+            print(f"Envoi aux amis impossible ({type(e).__name__}).")
         sent_at = now.isoformat(timespec="minutes")
         for key in to_mark["moves"]:
             state["moves"][key] = sent_at
