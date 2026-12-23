@@ -393,7 +393,7 @@ def build_push(alerts: list[dict], is_test: bool) -> tuple[str, str, str]:
         lines.append(f"{a['name']} {a['day_pct']:+.2f}% à {format_price(a['price'])}{a['currency']}, {reason}")
         lines += [f"▸ {h['title']}" for h in a.get("headlines", [])[:1 if others else 2]]
     if len(alerts) > PUSH_MAX_ALERTS:
-        lines.append(f"… et {len(alerts) - PUSH_MAX_ALERTS} autre(s), détail dans l'e-mail.")
+        lines.append(f"… et {len(alerts) - PUSH_MAX_ALERTS} autre(s) sur ton terminal.")
 
     click = TERMINAL_URL
     if TERMINAL_URL and top["tv"]:
@@ -447,8 +447,9 @@ if __name__ == "__main__":
     else:
         for a in triggered[:6]:
             a["headlines"] = fetch_headlines(a["item"])
-        send_push(*build_push(triggered, TEST_MODE))  # ne bloque jamais l'e-mail
-        send_email(build_subject(triggered, TEST_MODE), build_alert_html(triggered, time_str, TEST_MODE), SENDER_NAME)
+        # Notification sur le téléphone, sans e-mail. L'e-mail ne sert que de secours, pour ne jamais perdre une alerte.
+        if not send_push(*build_push(triggered, TEST_MODE)):
+            send_email(build_subject(triggered, TEST_MODE), build_alert_html(triggered, time_str, TEST_MODE), SENDER_NAME)
         print("Alerte envoyée avec succès !")
         try:
             share_with_friends(triggered, time_str)
