@@ -13,6 +13,48 @@
     "ticker": "SAF.PA",
     "action": "acheter",
     "price_at_signal": 323.6,
+    "currency": " €",
+    "entry_date": "2026-12-22",
+    "entry_price": 323.6
+  },
+  {
+    "date": "2026-12-23",
+    "company": "Intel",
+    "ticker": "INTC",
+    "action": "acheter",
+    "price_at_signal": 59.2,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-23",
+    "company": "ASML",
+    "ticker": "ASML.AS",
+    "action": "vendre",
+    "price_at_signal": 1257.0,
     "currency": " €"
+  },
+  {
+    "date": "2026-12-23",
+    "company": "NVIDIA",
+    "ticker": "NVDA",
+    "action": "vendre",
+    "price_at_signal": 141.44,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-23",
+    "company": "Safran",
+    "ticker": "SAF.PA",
+    "action": "acheter",
+    "price_at_signal": 328.6,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-23",
+    "company": "Samsung Electronics",
+    "ticker": "005930.KS",
+    "action": "acheter",
+    "price_at_signal": 180800.0,
+    "currency": " KRW"
   }
 ]
