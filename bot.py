@@ -60,7 +60,7 @@ from suivi import build_reminders_block, journal_reminders
 from terminal_builder import build_terminal_html
 
 
-SENDER_NAME = "Le Wall Street de Théo"
+SENDER_NAME = "Théo-ring & Trading"
 
 
 def build_portfolio_summary(market_data: dict, series_by_ticker: dict, today) -> dict | None:

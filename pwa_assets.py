@@ -111,8 +111,8 @@ def generate_pwa_assets(site_dir: str = "site") -> None:
             f.write(_render_icon_png(sz))
 
     manifest = {
-        "name": "Le Terminal de Théo",
-        "short_name": "Terminal Théo",
+        "name": "Théo-ring & Trading",
+        "short_name": "Théo-ring",
         "description": "Cross-Asset, fondamentaux, Radar X & Track Record IA",
         "start_url": "./",
         "scope": "./",

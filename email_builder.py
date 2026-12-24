@@ -750,7 +750,7 @@ def build_morning_email_html(
                     <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #facc15; font-family: ui-monospace, monospace; margin-bottom: 8px;">
                       NYSE • NASDAQ • EURONEXT &nbsp;|&nbsp; {date_str}
                     </div>
-                    <div style="font-size: 25px; font-weight: 800; color: #ffffff;">📈 Le Wall Street de Théo</div>
+                    <div style="font-size: 25px; font-weight: 800; color: #ffffff;">📈 Théo-ring &amp; Trading</div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">
                       Briefing — Régime de marché, Radar X, fondamentaux &amp; alertes ({len(items)} valeurs)
                     </div>
@@ -828,4 +828,4 @@ def build_morning_email_html(
 def morning_subject(date_str: str, alerts: list[dict] | None) -> str:
     has_high = any(a.get("level") == "high" for a in (alerts or []))
     prefix = "🚨 Alerte • " if has_high else "📈 "
-    return f"{prefix}Le Wall Street de Théo — {date_str}"
+    return f"{prefix}Théo-ring & Trading — {date_str}"

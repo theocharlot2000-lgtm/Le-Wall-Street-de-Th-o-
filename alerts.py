@@ -9,7 +9,7 @@ import yfinance as yf
 from mailer import friend_footer, friends_for, load_friends, send_email, send_to_friends
 from notify import send_push
 
-SENDER_NAME = "Alertes — Wall Street de Théo"
+SENDER_NAME = "Alertes — Théo-ring & Trading"
 TEST_MODE = os.environ.get("TEST_MODE", "false").lower() == "true"
 
 GH_REPO = os.environ.get("GITHUB_REPOSITORY", "")

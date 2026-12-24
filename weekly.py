@@ -44,7 +44,7 @@ from portfolio import (
 )
 from suivi import build_dividends_block, build_journal_block, build_risk_block
 
-SENDER_NAME = "Le Wall Street de Théo"
+SENDER_NAME = "Théo-ring & Trading"
 CAC_TICKER = "^FCHI"
 WEEKDAYS = ("Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim.")
 
@@ -463,7 +463,7 @@ def build_weekly_html(ctx: dict) -> str:
         cta_html = f"""
         <div style="margin-top: 14px;">
           <a href="{html.escape(TERMINAL_URL, quote=True)}" style="display: inline-block; background-color: #facc15; color: #071221; text-decoration: none; font-weight: 800; font-size: 13px; padding: 9px 16px; border-radius: 8px;">
-            🖥️ Ouvrir le Terminal de Théo →
+            🖥️ Ouvrir Théo-ring &amp; Trading →
           </a>
         </div>
         """

@@ -159,7 +159,7 @@ def send_to_friends(friends: list[str], subject: str, html_content: str, sender_
 def friend_footer(ai_signals: bool = False) -> str:
     """Pied de page des versions pour les amis : pourquoi ils reçoivent l'e-mail, et comment l'arrêter."""
     source = "Les signaux Acheter / Vendre sont générés par une IA, à titre indicatif" if ai_signals else "Information automatique"
-    link = html.escape(f"mailto:{GMAIL_USER}?subject={quote('Stop les e-mails du Wall Street')}", quote=True)
+    link = html.escape(f"mailto:{GMAIL_USER}?subject={quote('Stop les e-mails de Théo-ring & Trading')}", quote=True)
     return (
         "Tu reçois cet e-mail parce que Théo t'a ajouté à sa liste. "
         f'<a href="{link}" style="color: #94a3b8;">Demander à ne plus le recevoir</a><br />'

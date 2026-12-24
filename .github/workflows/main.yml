@@ -1,5 +1,5 @@
-name: Le Wall Street de Théo
-run-name: "${{ github.event.inputs.envoyer_email == 'false' && 'Mise à jour de la liste' || github.event.inputs.programme == 'true' && 'Minuteur Google : e-mail du matin' || 'Le Wall Street de Théo' }}"
+name: Théo-ring & Trading
+run-name: "${{ github.event.inputs.envoyer_email == 'false' && 'Mise à jour de la liste' || github.event.inputs.programme == 'true' && 'Minuteur Google : e-mail du matin' || 'Théo-ring & Trading' }}"
 
 on:
   schedule:
