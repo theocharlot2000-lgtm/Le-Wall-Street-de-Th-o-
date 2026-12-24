@@ -5,7 +5,9 @@
     "ticker": "INTC",
     "action": "vendre",
     "price_at_signal": 56.87,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-22",
+    "entry_price": 56.87
   },
   {
     "date": "2026-12-22",
@@ -23,7 +25,9 @@
     "ticker": "INTC",
     "action": "acheter",
     "price_at_signal": 59.2,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-23",
+    "entry_price": 58.0
   },
   {
     "date": "2026-12-23",
@@ -39,7 +43,9 @@
     "ticker": "NVDA",
     "action": "vendre",
     "price_at_signal": 141.44,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-23",
+    "entry_price": 140.81
   },
   {
     "date": "2026-12-23",
@@ -55,6 +61,56 @@
     "ticker": "005930.KS",
     "action": "acheter",
     "price_at_signal": 180800.0,
+    "currency": " KRW",
+    "entry_date": "2026-12-23",
+    "entry_price": 180800.0
+  },
+  {
+    "date": "2026-12-24",
+    "company": "Intel",
+    "ticker": "INTC",
+    "action": "vendre",
+    "price_at_signal": 58.0,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-24",
+    "company": "SpaceX",
+    "ticker": "SPCX",
+    "action": "acheter",
+    "price_at_signal": 150.35,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-24",
+    "company": "ASML",
+    "ticker": "ASML.AS",
+    "action": "vendre",
+    "price_at_signal": 1254.0,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-24",
+    "company": "Safran",
+    "ticker": "SAF.PA",
+    "action": "acheter",
+    "price_at_signal": 323.6,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-24",
+    "company": "Exail Technologies",
+    "ticker": "EXA.PA",
+    "action": "acheter",
+    "price_at_signal": 129.6,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-24",
+    "company": "Samsung Electronics",
+    "ticker": "005930.KS",
+    "action": "acheter",
+    "price_at_signal": 184700.0,
     "currency": " KRW"
   }
 ]
