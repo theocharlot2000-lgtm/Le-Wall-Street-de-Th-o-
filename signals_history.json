@@ -35,7 +35,9 @@
     "ticker": "ASML.AS",
     "action": "vendre",
     "price_at_signal": 1257.0,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-23",
+    "entry_price": 1262.2
   },
   {
     "date": "2026-12-23",
@@ -53,7 +55,9 @@
     "ticker": "SAF.PA",
     "action": "acheter",
     "price_at_signal": 328.6,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-23",
+    "entry_price": 328.9
   },
   {
     "date": "2026-12-23",
@@ -67,10 +71,18 @@
   },
   {
     "date": "2026-12-24",
+    "company": "Air Liquide",
+    "ticker": "AI.PA",
+    "action": "acheter",
+    "price_at_signal": 186.0,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-24",
     "company": "Intel",
     "ticker": "INTC",
     "action": "vendre",
-    "price_at_signal": 58.0,
+    "price_at_signal": 57.07,
     "currency": " $"
   },
   {
@@ -78,39 +90,23 @@
     "company": "SpaceX",
     "ticker": "SPCX",
     "action": "acheter",
-    "price_at_signal": 150.35,
+    "price_at_signal": 155.15,
     "currency": " $"
   },
   {
     "date": "2026-12-24",
-    "company": "ASML",
-    "ticker": "ASML.AS",
-    "action": "vendre",
-    "price_at_signal": 1254.0,
-    "currency": " €"
-  },
-  {
-    "date": "2026-12-24",
-    "company": "Safran",
-    "ticker": "SAF.PA",
+    "company": "Oracle",
+    "ticker": "ORCL",
     "action": "acheter",
-    "price_at_signal": 323.6,
-    "currency": " €"
-  },
-  {
-    "date": "2026-12-24",
-    "company": "Exail Technologies",
-    "ticker": "EXA.PA",
-    "action": "acheter",
-    "price_at_signal": 129.6,
-    "currency": " €"
+    "price_at_signal": 119.9,
+    "currency": " $"
   },
   {
     "date": "2026-12-24",
     "company": "Samsung Electronics",
     "ticker": "005930.KS",
     "action": "acheter",
-    "price_at_signal": 184700.0,
+    "price_at_signal": 180800.0,
     "currency": " KRW"
   }
 ]
