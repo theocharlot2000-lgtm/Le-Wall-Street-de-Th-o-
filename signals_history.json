@@ -83,7 +83,9 @@
     "ticker": "INTC",
     "action": "vendre",
     "price_at_signal": 57.07,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-24",
+    "entry_price": 57.07
   },
   {
     "date": "2026-12-24",
@@ -91,7 +93,9 @@
     "ticker": "SPCX",
     "action": "acheter",
     "price_at_signal": 155.15,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-24",
+    "entry_price": 155.15
   },
   {
     "date": "2026-12-24",
@@ -99,7 +103,9 @@
     "ticker": "ORCL",
     "action": "acheter",
     "price_at_signal": 119.9,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-24",
+    "entry_price": 120.04
   },
   {
     "date": "2026-12-24",
@@ -107,6 +113,8 @@
     "ticker": "005930.KS",
     "action": "acheter",
     "price_at_signal": 180800.0,
-    "currency": " KRW"
+    "currency": " KRW",
+    "entry_date": "2026-12-24",
+    "entry_price": 183700.0
   }
 ]
