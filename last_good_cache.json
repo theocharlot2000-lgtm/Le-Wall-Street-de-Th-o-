@@ -1,5 +1,5 @@
 {
-  "updated_str": "25/12/2026 à 00h03",
+  "updated_str": "25/12/2026 à 07h01",
   "thermometer": [
     {
       "label": "VIX",
@@ -17,10 +17,10 @@
     },
     {
       "label": "EUR/USD",
-      "value_str": "1,0700",
-      "pct": -0.03,
+      "value_str": "1,0711",
+      "pct": 0.34,
       "invert_color": false,
-      "date": "2026-12-24"
+      "date": "2026-12-25"
     },
     {
       "label": "Or",
@@ -31,8 +31,8 @@
     },
     {
       "label": "Brent",
-      "value_str": "88,22 $",
-      "pct": -2.68,
+      "value_str": "90,80 $",
+      "pct": 0.17,
       "invert_color": false,
       "date": "2026-12-24"
     },
@@ -5056,7 +5056,7 @@
       "vs_mm50": 0.34,
       "vs_mm200": 0.54,
       "ma_signal": "MM50 > MM200",
-      "rel_vol": 0.2,
+      "rel_vol": 0.37,
       "forward_pe": null,
       "op_margin": null,
       "rev_growth": null,
@@ -8438,7 +8438,7 @@
       "series_1y": [
         {
           "d": "2025-12-24",
-          "p": 575548.38
+          "p": 575548.44
         },
         {
           "d": "2025-12-26",
@@ -8454,7 +8454,7 @@
         },
         {
           "d": "2026-01-02",
-          "p": 662663.69
+          "p": 662663.75
         },
         {
           "d": "2026-01-05",
@@ -8474,7 +8474,7 @@
         },
         {
           "d": "2026-01-09",
-          "p": 728245.0
+          "p": 728244.94
         },
         {
           "d": "2026-01-12",
@@ -8498,11 +8498,11 @@
         },
         {
           "d": "2026-01-19",
-          "p": 747821.44
+          "p": 747821.38
         },
         {
           "d": "2026-01-20",
-          "p": 727266.12
+          "p": 727266.06
         },
         {
           "d": "2026-01-21",
@@ -8514,7 +8514,7 @@
         },
         {
           "d": "2026-01-23",
-          "p": 750757.81
+          "p": 750757.88
         },
         {
           "d": "2026-01-26",
@@ -8534,7 +8534,7 @@
         },
         {
           "d": "2026-01-30",
-          "p": 889750.81
+          "p": 889750.88
         },
         {
           "d": "2026-02-02",
@@ -8546,11 +8546,11 @@
         },
         {
           "d": "2026-02-04",
-          "p": 880941.44
+          "p": 880941.38
         },
         {
           "d": "2026-02-05",
-          "p": 824169.62
+          "p": 824169.56
         },
         {
           "d": "2026-02-06",
@@ -8562,11 +8562,11 @@
         },
         {
           "d": "2026-02-10",
-          "p": 857449.62
+          "p": 857449.69
         },
         {
           "d": "2026-02-11",
-          "p": 841788.5
+          "p": 841788.44
         },
         {
           "d": "2026-02-12",
@@ -8574,11 +8574,11 @@
         },
         {
           "d": "2026-02-13",
-          "p": 861365.0
+          "p": 861364.94
         },
         {
           "d": "2026-02-19",
-          "p": 875068.5
+          "p": 875068.56
         },
         {
           "d": "2026-02-20",
@@ -12696,7 +12696,7 @@
       "forward_pe": 10.5,
       "op_margin": 5.5,
       "rev_growth": 13.6,
-      "target_mean": 101.7,
+      "target_mean": 101.66,
       "analyst_upside": 78.4,
       "beta": 0.39,
       "short_pct": null,
@@ -17178,7 +17178,7 @@
         },
         {
           "d": "2025-12-30",
-          "p": 117483.81
+          "p": 117483.82
         },
         {
           "d": "2026-01-02",
@@ -17194,7 +17194,7 @@
         },
         {
           "d": "2026-01-07",
-          "p": 138158.59
+          "p": 138158.61
         },
         {
           "d": "2026-01-08",
@@ -17226,7 +17226,7 @@
         },
         {
           "d": "2026-01-19",
-          "p": 146291.34
+          "p": 146291.36
         },
         {
           "d": "2026-01-20",
@@ -17234,7 +17234,7 @@
         },
         {
           "d": "2026-01-21",
-          "p": 146487.31
+          "p": 146487.33
         },
         {
           "d": "2026-01-22",
@@ -17266,7 +17266,7 @@
         },
         {
           "d": "2026-02-02",
-          "p": 147369.19
+          "p": 147369.2
         },
         {
           "d": "2026-02-03",
@@ -17282,11 +17282,11 @@
         },
         {
           "d": "2026-02-06",
-          "p": 155403.95
+          "p": 155403.94
         },
         {
           "d": "2026-02-09",
-          "p": 163046.75
+          "p": 163046.77
         },
         {
           "d": "2026-02-10",
@@ -17298,7 +17298,7 @@
         },
         {
           "d": "2026-02-12",
-          "p": 175000.92
+          "p": 175000.91
         },
         {
           "d": "2026-02-13",
@@ -17314,7 +17314,7 @@
         },
         {
           "d": "2026-02-23",
-          "p": 189110.73
+          "p": 189110.72
         },
         {
           "d": "2026-02-24",
@@ -17342,7 +17342,7 @@
         },
         {
           "d": "2026-03-05",
-          "p": 187738.95
+          "p": 187738.94
         },
         {
           "d": "2026-03-06",
@@ -17378,15 +17378,15 @@
         },
         {
           "d": "2026-03-18",
-          "p": 204298.39
+          "p": 204298.38
         },
         {
           "d": "2026-03-19",
-          "p": 196459.58
+          "p": 196459.59
         },
         {
           "d": "2026-03-20",
-          "p": 195381.75
+          "p": 195381.77
         },
         {
           "d": "2026-03-23",
@@ -17394,7 +17394,7 @@
         },
         {
           "d": "2026-03-24",
-          "p": 185877.22
+          "p": 185877.23
         },
         {
           "d": "2026-03-25",
@@ -18190,9 +18190,9 @@
       "handle": "@realDonaldTrump",
       "category": "Géopolitique",
       "impact_level": "fort",
-      "headline": "Trump valide des contrôles stricts sur les exportations de puces vers la Chine",
-      "quote": "Donald Trump a confirmé qu'il signerait la loi restreignant l'accès de la Chine aux puces d'IA malgré les risques de guerre commerciale.",
-      "market_impact": "Cette décision risque de peser sur les actions des fabricants de semi-conducteurs et d'intensifier les tensions technologiques entre les États-Unis et la Chine.",
+      "headline": "Trump restreint l'accès de la Chine aux puces d'IA avancées",
+      "quote": "Le président s'apprête à signer une loi imposant des contrôles stricts sur les exportations de puces informatiques vers la Chine.",
+      "market_impact": "Cette mesure risque de provoquer des représailles commerciales de Pékin et d'impacter directement les revenus des fabricants de semi-conducteurs américains.",
       "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQVGUzaHMzTlBpejdiQzZQU1VYUUZWdUpPTDdpR0U4ZmpvLUlxb3lxY2VYV2F5WmdmZDNDcGMtaURZUFpqVkFLOXgtRTBHaF9JQkh4ZWN0aHQ4eThKZ3VOZjA5NlM0cjhqb0NFNXAxbkVyT1IyWmZNTzZpU3FYMDFaSnM3OTktYU1pOEpoUWhJcWtlTExleGxhaWxSekZ3enlwZVBDcGNoWQ?oc=5"
     },
     {
@@ -18200,20 +18200,20 @@
       "handle": "PDG OpenAI",
       "category": "Science & Tech",
       "impact_level": "fort",
-      "headline": "Sam Altman appelle à une régulation fédérale urgente de l'intelligence artificielle",
-      "quote": "Le patron d'OpenAI estime que les modèles d'IA dépassent désormais les capacités humaines et réclame une supervision gouvernementale claire.",
-      "market_impact": "Un cadre réglementaire strict pourrait ralentir le déploiement des modèles d'IA et modifier la structure concurrentielle du secteur technologique.",
+      "headline": "Sam Altman appelle à une régulation fédérale urgente de l'IA",
+      "quote": "Le dirigeant d'OpenAI estime que les modèles d'IA dépassent désormais les capacités humaines et réclame une supervision gouvernementale.",
+      "market_impact": "Une telle régulation pourrait modifier radicalement le paysage concurrentiel de l'IA et imposer des barrières à l'entrée pour les nouveaux acteurs du secteur.",
       "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPVllLRDR5Q05ualFESFI2QmZUa3VEQ0xDTUs5cEZEcEhjT0NXdDVpV1FIdmtpSFc1SUdvSEdpNGUzX09HdTY1QWdXY2UzTDVaaFVzVHd4TW5KRFQwZ0NvclJnU09ENEp3WnlwRFNDQURJc2trbkVjXzY3VUxrSHdRTlFsWnNYWENsRC11RDhZU2QxeWVCS1p0T29OeHRrdzRfcTBPOXljbklPYTJmUFIw?oc=5"
     },
     {
-      "person": "Donald Trump",
-      "handle": "@realDonaldTrump",
+      "person": "Elon Musk",
+      "handle": "@elonmusk",
       "category": "Géopolitique",
       "impact_level": "moyen",
-      "headline": "Extension de six mois de la trêve commerciale entre les États-Unis et la Chine",
-      "quote": "L'administration Trump a convenu de prolonger la trêve commerciale avec Pékin pour une durée de six mois supplémentaires.",
-      "market_impact": "Cette mesure offre un répit temporaire aux marchés mondiaux, bien que les restrictions sur les technologies critiques restent en vigueur.",
-      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOTk9DR0hxVUFIQk1GZjg5NXNtVWt2c1J4cnJOaV9FVjZuZHpVWERLa2pKNGlodGhGWTk2dlo4VWEwVmZsMnJLUVNqWklIT0k1V05LMGRsd0tpRFJqUnlkSDBHbnhjM0FzaWhHaWRDdnlsc25SYjVkV0E1ZS1nRUdWWWkzUHlWV3NhQmlSZTlxRXY2WHRPTDVybWVRUFczeFozUWhmM1I0aWFZUjY3QkZJYTlLejg5R2NnS2xySzVoMkNETW1tZEVhMEtqcE9qRmc?oc=5"
+      "headline": "SpaceX reconnaît avoir limité l'usage de Starlink en Ukraine",
+      "quote": "L'entreprise a admis avoir restreint l'accès à son service internet pour empêcher l'usage militaire non autorisé de drones.",
+      "market_impact": "Cette décision souligne la dépendance géopolitique aux infrastructures privées et pourrait entraîner des enquêtes parlementaires sur les contrats de défense.",
+      "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOeHMwSHNxNzZYSE10Qi1jSGtEVmV4WUs0UzlFa3FlRXRsQkkwb0N2cWo4S3JOUWlhRjFIZF9XVm4tMV94STlPU2ZndTJpLTVuN2FEQU0teVNuc0tibTJCdDgxQ2hPbEtUUVhiTW9zWnRNUU1DcTRya2JsNHpqeUx0MEZXVTFjVmJnQ2luVHNZZmYyblRMTlljOHdQblNvS1hLTnNiUjUwd1NjTWc0VERndW5IbGJvM0RmRURhdnVGbk51RHFsbGdMMDV4NVVtWkpid1JBLUFKYVRERlhoVzVnRFV3?oc=5"
     },
     {
       "person": "Elon Musk",
@@ -18221,9 +18221,19 @@
       "category": "Marchés",
       "impact_level": "moyen",
       "headline": "Le Cybercab à 29 990 $ de Tesla interroge les investisseurs",
-      "quote": "Le lancement annoncé du Cybercab à un prix agressif de 29 990 $ constitue un tournant stratégique majeur pour Tesla.",
-      "market_impact": "Cette stratégie de prix pourrait impacter les marges de Tesla tout en forçant les constructeurs automobiles traditionnels à accélérer leur transition vers l'autonomie.",
+      "quote": "Le lancement annoncé d'un véhicule autonome à bas coût marque un tournant stratégique majeur pour Tesla.",
+      "market_impact": "Ce positionnement tarifaire agressif pourrait bouleverser le marché des véhicules autonomes et impacter la valorisation boursière de Tesla à long terme.",
       "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPc1hBNi1ka2xhQkMyY1NIYUpWR0ZxUHB3Y0w1U1p3ZzBsRXE3R0pELXVRRDYzUDJZZUlpNjVUZTZsMGxubUpETVRsVk9XSkpOaTcyd0lqWEhGdlRKM2VVaTE3US02VXoxZWtqZDdnYTRSQVk1ZmJnT2pESVk2Qk0ya0gxS0VEa0N5ZGVmNG5JOVEyZTJNLUpGQTM0OUpGbXpJbGlmTUtRXzZMUFNKS2NEamIzbXlGMHJLVWZuSUUwVW53MEN6UE80RkxjdHdrUQ?oc=5"
+    },
+    {
+      "person": "Donald Trump",
+      "handle": "@realDonaldTrump",
+      "category": "Marchés",
+      "impact_level": "moyen",
+      "headline": "Tarifs douaniers de 100% imposés sur le charbon anthracite",
+      "quote": "Le gouvernement a officialisé des droits de douane punitifs sur les importations de charbon anthracite.",
+      "market_impact": "Cette décision protectionniste affecte les chaînes d'approvisionnement industrielles et signale une volonté de renforcer la production nationale au détriment des importations.",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOYzRLSnV6c2NRaGhpclJpRC1BdkVkS1l5N2tpMm1FMWtORzlLcHBHdlJNRnYzcE9NZ3hJdXdsUmRmaUlYM0tqSXBiTzVzSG5sYTAwdTVfMkdITm11UjRiN0htRVFXZUEwdWN1ZHZ3UDg0N1RtMmdQVTJsUEhWZkFoTkJScGtob2hEUXR6ajVVWGxGODZT0gGaAUFVX3lxTE9NLXdCOWNEWUFpN3VVdEppTEhfcXRCUlVKVC1PR1hvRWdGMWpqSm1fVTQ2OEVqeVlXMmFZVUwtT3dBTW0wVjZraEdzZEh6Q192UFB1Rk5GZnpXaW1OeEo4LVRaOWgwYkRHUkxHend2WDZtTzY0a1dSV2wtbzBvSkFtT3hSRC16LTN3Z0h6ZW5McDdTYWh6NWE4R0E?oc=5"
     }
   ]
 }

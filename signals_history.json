@@ -116,5 +116,45 @@
     "currency": " KRW",
     "entry_date": "2026-12-24",
     "entry_price": 183700.0
+  },
+  {
+    "date": "2026-12-25",
+    "company": "Intel",
+    "ticker": "INTC",
+    "action": "vendre",
+    "price_at_signal": 57.07,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-25",
+    "company": "SpaceX",
+    "ticker": "SPCX",
+    "action": "acheter",
+    "price_at_signal": 155.15,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-25",
+    "company": "BYD",
+    "ticker": "1211.HK",
+    "action": "acheter",
+    "price_at_signal": 57.0,
+    "currency": " HKD"
+  },
+  {
+    "date": "2026-12-25",
+    "company": "Oracle",
+    "ticker": "ORCL",
+    "action": "acheter",
+    "price_at_signal": 120.04,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-25",
+    "company": "Samsung Electronics",
+    "ticker": "005930.KS",
+    "action": "acheter",
+    "price_at_signal": 183700.0,
+    "currency": " KRW"
   }
 ]
