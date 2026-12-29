@@ -125,7 +125,9 @@
     "ticker": "INTC",
     "action": "vendre",
     "price_at_signal": 57.07,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-28",
+    "entry_price": 58.44
   },
   {
     "date": "2026-12-25",
@@ -133,7 +135,9 @@
     "ticker": "SPCX",
     "action": "acheter",
     "price_at_signal": 155.15,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-28",
+    "entry_price": 154.47
   },
   {
     "date": "2026-12-25",
@@ -141,7 +145,9 @@
     "ticker": "1211.HK",
     "action": "acheter",
     "price_at_signal": 57.0,
-    "currency": " HKD"
+    "currency": " HKD",
+    "entry_date": "2026-12-28",
+    "entry_price": 55.0
   },
   {
     "date": "2026-12-25",
@@ -149,7 +155,9 @@
     "ticker": "ORCL",
     "action": "acheter",
     "price_at_signal": 120.04,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-28",
+    "entry_price": 117.71
   },
   {
     "date": "2026-12-25",
@@ -157,7 +165,9 @@
     "ticker": "005930.KS",
     "action": "acheter",
     "price_at_signal": 183700.0,
-    "currency": " KRW"
+    "currency": " KRW",
+    "entry_date": "2026-12-28",
+    "entry_price": 178700.0
   },
   {
     "date": "2026-12-28",
@@ -173,7 +183,9 @@
     "ticker": "INTC",
     "action": "vendre",
     "price_at_signal": 57.07,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-28",
+    "entry_price": 58.44
   },
   {
     "date": "2026-12-28",
@@ -189,7 +201,9 @@
     "ticker": "AMD",
     "action": "acheter",
     "price_at_signal": 481.1,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-28",
+    "entry_price": 484.13
   },
   {
     "date": "2026-12-28",
@@ -197,7 +211,9 @@
     "ticker": "ORCL",
     "action": "acheter",
     "price_at_signal": 120.04,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-28",
+    "entry_price": 117.71
   },
   {
     "date": "2026-12-28",
@@ -205,6 +221,48 @@
     "ticker": "005930.KS",
     "action": "vendre",
     "price_at_signal": 179550.0,
-    "currency": " KRW"
+    "currency": " KRW",
+    "entry_date": "2026-12-28",
+    "entry_price": 178700.0
+  },
+  {
+    "date": "2026-12-29",
+    "company": "Intel",
+    "ticker": "INTC",
+    "action": "vendre",
+    "price_at_signal": 58.44,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-29",
+    "company": "SpaceX",
+    "ticker": "SPCX",
+    "action": "acheter",
+    "price_at_signal": 154.47,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-29",
+    "company": "ASML",
+    "ticker": "ASML.AS",
+    "action": "acheter",
+    "price_at_signal": 1298.0,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-29",
+    "company": "BYD",
+    "ticker": "1211.HK",
+    "action": "acheter",
+    "price_at_signal": 55.95,
+    "currency": " HKD"
+  },
+  {
+    "date": "2026-12-29",
+    "company": "Oracle",
+    "ticker": "ORCL",
+    "action": "vendre",
+    "price_at_signal": 117.71,
+    "currency": " $"
   }
 ]
