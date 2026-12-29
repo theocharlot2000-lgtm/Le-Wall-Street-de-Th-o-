@@ -89,7 +89,7 @@ __STYLE_CSS__
         <button class="tv-tab" data-tab="pane-track"><svg class="ico" aria-hidden="true"><use href="#ico-track" /></svg>Track Record IA</button>
         <button class="tv-tab" data-tab="pane-history"><svg class="ico" aria-hidden="true"><use href="#ico-history" /></svg>Historique</button>
         <p class="side-lbl">Réglages</p>
-        <button class="tv-tab" data-tab="pane-watchlist"><svg class="ico" aria-hidden="true"><use href="#ico-watch" /></svg>Ma Watchlist</button>
+        <button class="tv-tab" data-tab="pane-watchlist" id="wl-tab" disabled><svg class="ico" aria-hidden="true"><use href="#ico-watch" /></svg>Ma Watchlist <small id="wl-tab-lock">🔒 Privé</small></button>
         <button class="tv-tab" data-tab="pane-portfolio" disabled><svg class="ico" aria-hidden="true"><use href="#ico-wallet" /></svg>Portefeuille <small>Coming soon</small></button>
         <a class="tv-tab" id="admin-link" href="https://cloud.umami.is/" target="_blank" rel="noopener noreferrer" hidden><svg class="ico" aria-hidden="true"><use href="#ico-radar" /></svg>Admin <small>Visiteurs</small></a>
       </nav>
@@ -2148,6 +2148,8 @@ __STYLE_CSS__
         document.body.classList.toggle("wl-owner", connected);
         document.body.classList.toggle("wl-busy", phase === "saving");
         $("my-list").hidden = connected;
+        $("wl-tab").disabled = !connected;   // onglet grisé pour les visiteurs
+        $("wl-tab-lock").hidden = connected;
         $("wl-quick-form").hidden = !connected;
         $("wl-auth-badge").textContent = connected ? "✅ Appareil connecté" : "🔒 Appareil non connecté";
         $("wl-auth-badge").className = `wl-badge ${connected ? "ok" : "ko"}`;
@@ -2244,6 +2246,7 @@ __STYLE_CSS__
         store(TOKEN_KEY, "");
         checkAdmin();
         render();
+        if ($("pane-watchlist").classList.contains("active")) goTo("pane-list");
       });
 
       // --- Formulaires -------------------------------------------------------------
