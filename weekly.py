@@ -31,7 +31,7 @@ from config import (
     get_paris_now,
 )
 from email_builder import minify_html, sign_color, signed_eur, stale_mark
-from email_kit import CELL, MONO, NOTE, NUM, TH, block
+from email_kit import CELL, MONO, NOTE, NUM, TH, block, logo
 from fetchers import fetch_close_series, fetch_weekly_quote
 from idees import build_ideas_block, find_ideas
 from mailer import friend_footer, scheduled_friends, send_email, send_to_friends
@@ -487,7 +487,7 @@ def build_weekly_html(ctx: dict) -> str:
                       ÉDITION SPÉCIALE WEEK-END &nbsp;|&nbsp; {ctx["date_str"]}
                     </div>
                     <div style="font-size: 25px; font-weight: 800; color: #ffffff;">
-                      🏆 Bilan de la semaine &amp; Agenda
+                      {logo(TERMINAL_URL, "🏆")} Bilan de la semaine &amp; Agenda
                     </div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">
                       {html.escape(ctx["week_title"])}

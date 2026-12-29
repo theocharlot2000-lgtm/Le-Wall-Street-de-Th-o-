@@ -4,6 +4,7 @@ import re
 from urllib.parse import quote
 
 from cache_manager import stale_text
+from email_kit import logo
 from mailer import friend_footer
 
 
@@ -750,7 +751,7 @@ def build_morning_email_html(
                     <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #facc15; font-family: ui-monospace, monospace; margin-bottom: 8px;">
                       NYSE • NASDAQ • EURONEXT &nbsp;|&nbsp; {date_str}
                     </div>
-                    <div style="font-size: 25px; font-weight: 800; color: #ffffff;">📈 Golden Bull Trading</div>
+                    <div style="font-size: 25px; font-weight: 800; color: #ffffff;">{logo(terminal_url, "📈")} Golden Bull Trading</div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">
                       Briefing — Régime de marché, Radar X, fondamentaux &amp; alertes ({len(items)} valeurs)
                     </div>
