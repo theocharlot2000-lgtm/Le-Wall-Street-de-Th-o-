@@ -387,6 +387,7 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
             ],
             "financial_currency": info.get("financialCurrency") or currency_code,
             "yahoo_sector": info.get("sector") or "",
+            "country": info.get("country") or "",
             "yahoo_industry": info.get("industry") or "",
             "currency": currency,
             "currency_code": currency_code,

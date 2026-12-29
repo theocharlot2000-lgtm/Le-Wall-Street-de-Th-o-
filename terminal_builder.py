@@ -79,6 +79,15 @@ def _upcoming_events(market_data: dict) -> list[dict]:
     ]
 
 
+def _risk_assets(market_data: dict) -> list[dict]:
+    """Onglet « Risques » : les valeurs suivies (hors indices et taux) ; les cours sont déjà dans COMPARE_DATA."""
+    return [
+        {"name": name, "beta": stock.get("beta"), "country": stock.get("country") or ""}
+        for name, cfg in WATCHLIST.items()
+        if (stock := market_data.get(name)) and stock.get("series_1y") and not str(cfg.get("yf") or "").startswith("^")
+    ]
+
+
 def _radar_people(path: str = "radar.json") -> list[dict]:
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -688,6 +697,7 @@ def build_terminal_html(
         .replace("__UPDATED__", html.escape(updated_str))
         .replace("__STALE_NOTICE__", _stale_notice(market_data, thermometer))
         .replace("__CHANGES__", changes)
+        .replace("__RISK_JSON__", _json_script(_risk_assets(market_data)))
         .replace("__RADAR_JSON__", _json_script(_radar_people()))
         .replace("__EVENTS_JSON__", _json_script(_upcoming_events(market_data)))
         .replace("__SIMULATOR_JSON__", _json_script(simulator or {"spx": [], "fx": {}}))

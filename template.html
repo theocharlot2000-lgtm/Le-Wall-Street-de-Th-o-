@@ -59,6 +59,7 @@ __STYLE_CSS__
       <button class="tv-tab" data-tab="pane-track">🎯 Track Record IA</button>
       <button class="tv-tab" data-tab="pane-history">📜 Historique</button>
       <button class="tv-tab" data-tab="pane-radar">𝕏 Radar Influence</button>
+      <button class="tv-tab" data-tab="pane-risk">🛡️ Risques</button>
       <button class="tv-tab" data-tab="pane-corr">🧬 Corrélations</button>
       <button class="tv-tab" data-tab="pane-news">📰 Actus Live</button>
       <button class="tv-tab" data-tab="pane-watchlist">⚙️ Ma Watchlist</button>
@@ -168,6 +169,53 @@ __STYLE_CSS__
           </div>
           <div id="sim-out" aria-live="polite"></div>
           <div class="sim-chart" id="sim-chart-wrap" hidden><canvas id="sim-canvas"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pane-risk" class="tab-pane">
+      <div class="panel">
+        <div class="panel-bar"><span>🛡️ Risques — ce que tu pourrais perdre</span></div>
+        <div class="tool-body">
+          <div class="flt-group">
+            <button type="button" class="flt-btn active" aria-pressed="true">⚖️ À parts égales</button>
+            <button type="button" class="flt-btn rk-soon" disabled>✍️ Mes montants <small>Coming soon</small></button>
+          </div>
+          <p class="hist-text" id="rk-intro"></p>
+          <ul class="rk-brief" id="rk-brief"></ul>
+          <div class="rk-grid">
+            <section class="rk-card rk-wide">
+              <h3>📉 Pire chute sur 1 an</h3>
+              <div id="rk-dd"></div>
+              <div class="sim-chart rk-chart" id="rk-chart-wrap" hidden><canvas id="rk-canvas"></canvas></div>
+              <details class="rk-more"><summary>Pire chute de chaque entreprise</summary><div id="rk-dd-all"></div></details>
+            </section>
+            <section class="rk-card">
+              <h3>💥 Test de choc</h3>
+              <div class="rk-shock">
+                <select id="rk-what" class="sort-select" aria-label="Ce qui chute"></select>
+                <div class="flt-group" id="rk-size">
+                  <button type="button" class="flt-btn" data-pct="10">−10 %</button>
+                  <button type="button" class="flt-btn active" data-pct="20">−20 %</button>
+                  <button type="button" class="flt-btn" data-pct="30">−30 %</button>
+                  <button type="button" class="flt-btn" data-pct="50">−50 %</button>
+                </div>
+              </div>
+              <div id="rk-shock-out" aria-live="polite"></div>
+            </section>
+            <section class="rk-card">
+              <h3>🧬 Valeurs qui bougent ensemble</h3>
+              <div id="rk-pairs"></div>
+            </section>
+            <section class="rk-card"><h3>🏭 Par secteur</h3><div id="rk-sectors"></div></section>
+            <section class="rk-card">
+              <h3>🌍 Par pays et par devise</h3>
+              <div id="rk-countries"></div>
+              <h4>Devises</h4>
+              <div id="rk-currencies"></div>
+            </section>
+          </div>
+          <p class="tool-note">Calculé en euros sur la dernière année de cours, dividendes compris (sauf pour le S&amp;P 500). Une vraie crise peut faire bien pire que cette année-là. Le pays est celui du siège : une entreprise peut vendre dans le monde entier. Ce n'est pas un conseil d'investissement.</p>
         </div>
       </div>
     </div>
@@ -2225,6 +2273,153 @@ __STYLE_CSS__
         simulate();
       });
 
+      // --- Risques : portefeuille fictif à parts égales sur les valeurs suivies
+      const RISK = __RISK_JSON__;
+      const pc = (v, d = 0) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+      const COUNTRIES = { France: "🇫🇷 France", "United States": "🇺🇸 États-Unis", Netherlands: "🇳🇱 Pays-Bas", Germany: "🇩🇪 Allemagne", "South Korea": "🇰🇷 Corée du Sud", China: "🇨🇳 Chine", "Hong Kong": "🇭🇰 Hong Kong", Taiwan: "🇹🇼 Taïwan", Japan: "🇯🇵 Japon", "United Kingdom": "🇬🇧 Royaume-Uni", Switzerland: "🇨🇭 Suisse", Italy: "🇮🇹 Italie", Spain: "🇪🇸 Espagne", Belgium: "🇧🇪 Belgique", Denmark: "🇩🇰 Danemark", Sweden: "🇸🇪 Suède", Norway: "🇳🇴 Norvège", Finland: "🇫🇮 Finlande", Ireland: "🇮🇪 Irlande", Luxembourg: "🇱🇺 Luxembourg", Canada: "🇨🇦 Canada", India: "🇮🇳 Inde", Israel: "🇮🇱 Israël" };
+      const MONEY = { EUR: "Euro", USD: "Dollar américain", KRW: "Won coréen", HKD: "Dollar de Hong Kong", GBP: "Livre sterling", CHF: "Franc suisse", JPY: "Yen", CAD: "Dollar canadien", SEK: "Couronne suédoise", DKK: "Couronne danoise", TWD: "Dollar de Taïwan" };
+
+      const wholeEuros = (v) => Math.round(v).toLocaleString("fr-FR") + " €";
+      function worstFall(points) {           // plus grande baisse entre un sommet et le creux qui suit
+        let peak = points[0], worst = { pct: 0, from: points[0], to: points[0] };
+        points.forEach((pt) => {
+          if (pt.v > peak.v) peak = pt;
+          const fall = (pt.v / peak.v - 1) * 100;
+          if (fall < worst.pct) worst = { pct: fall, from: peak, to: pt };
+        });
+        const back = points.find((pt) => pt.d > worst.to.d && pt.v >= worst.from.v);
+        return { ...worst, back: back ? back.d : "", now: (points[points.length - 1].v / peak.v - 1) * 100 };
+      }
+      // Moyenne des variations du jour des valeurs déjà cotées ; un marché fermé garde son dernier cours
+      function equalMix(list) {
+        const days = [...new Set(list.flatMap((a) => a.euros.map((pt) => pt.d)))].sort();
+        const cursor = list.map(() => ({ i: 0, last: null }));
+        let v = 100;
+        return days.map((d) => {
+          const moves = [];
+          list.forEach((a, k) => {
+            const c = cursor[k], old = c.last;
+            while (c.i < a.euros.length && a.euros[c.i].d <= d) c.last = a.euros[c.i++].v;
+            if (old !== null) moves.push(c.last / old - 1);
+          });
+          if (moves.length) v *= 1 + moves.reduce((s, m) => s + m, 0) / moves.length;
+          return { d, v };
+        });
+      }
+      function sameMoves(a, b) {             // corrélation sur 60 séances, comme l'onglet Corrélations
+        const moves = (s) => new Map(s.points.slice(-61).map((pt, i, l) => [pt.d, i ? pt.p / l[i - 1].p - 1 : null]).slice(1));
+        const x = moves(a), y = moves(b);
+        const days = [...x.keys()].filter((d) => y.has(d));
+        if (days.length < 15) return null;
+        const mean = (m) => days.reduce((s, d) => s + m.get(d), 0) / days.length;
+        const mx = mean(x), my = mean(y);
+        let xy = 0, xx = 0, yy = 0;
+        days.forEach((d) => { const p = x.get(d) - mx, q = y.get(d) - my; xy += p * q; xx += p * p; yy += q * q; });
+        return xx && yy ? xy / Math.sqrt(xx * yy) : null;
+      }
+      function shares(list, label) {
+        const sum = new Map();
+        list.forEach((a) => sum.set(label(a), (sum.get(label(a)) || 0) + 100 / list.length));
+        return [...sum].sort((a, b) => b[1] - a[1]);
+      }
+      function bars(rows, limit, show) {
+        const ul = el("ul", "rk-bars");
+        ul.append(...rows.map(([name, v]) => {
+          const li = el("li", limit && v >= limit ? "high" : "");
+          const track = el("i");
+          track.style.width = `${Math.max(1, Math.min(100, Math.abs(v)))}%`;
+          li.append(el("span", "", name), el("b", "", show(v)), track);
+          return li;
+        }));
+        return ul;
+      }
+
+      onOpen("pane-risk", () => {
+        const list = RISK.map((r) => ({ ...r, ...COMPARE_DATA.find((s) => s.name === r.name) })).filter((a) => a.points && a.points.length > 1);
+        list.forEach((a) => { a.euros = path(a.points, a.cur || "EUR", 1, "").points; });
+        if (list.length < 2) { $("rk-intro").textContent = "Il faut au moins deux entreprises dans ta liste pour mesurer les risques."; document.querySelector("#pane-risk .rk-grid").hidden = true; return; }
+        $("rk-intro").textContent = `Calcul comme si tu avais mis la même somme sur chacune de tes ${list.length} entreprises.`;
+
+        const mix = equalMix(list), fall = worstFall(mix);
+        const spx = SIMULATOR.spx.length > 1 ? path(SIMULATOR.spx, "USD", 100, mix[0].d) : null;
+        const low = 1000 * (1 + fall.pct / 100);
+        const big = el("div", "sim-big");
+        big.append(el("b", "neg", pc(fall.pct, 1)), el("span", "", `1 000 € placés au plus haut, le ${shortDate(fall.from.d)}, seraient tombés à ${wholeEuros(low)} le ${shortDate(fall.to.d)}.`));
+        const facts = el("ul", "sim-facts");
+        const fact = (label, value) => { const li = el("li"); li.append(el("span", "", label), el("b", "", value)); facts.append(li); };
+        fact("Perte effacée", fall.back ? `le ${shortDate(fall.back)}` : "pas encore");
+        fact("Aujourd'hui, sous le plus haut", pc(fall.now, 1));
+        if (spx) fact("Pire chute du S&P 500 (en euros)", pc(worstFall(spx.points).pct, 1));
+        $("rk-dd").replaceChildren(big, facts);
+        const falls = list.map((a) => [a.name, worstFall(a.euros).pct]).sort((a, b) => a[1] - b[1]);
+        $("rk-dd-all").replaceChildren(bars(falls, 0, (v) => pc(v)));
+
+        const sectors = shares(list, (a) => a.sector || "Autres");
+        const countries = shares(list, (a) => COUNTRIES[a.country] || a.country || "Pays non connu");
+        const currencies = shares(list, (a) => MONEY[a.cur] || a.cur || "Devise non connue");
+        $("rk-sectors").replaceChildren(bars(sectors, 40, (v) => pc(v)));
+        $("rk-countries").replaceChildren(bars(countries, 60, (v) => pc(v)));
+        $("rk-currencies").replaceChildren(bars(currencies, 60, (v) => pc(v)));
+
+        const pairs = [];
+        list.forEach((a, i) => list.slice(i + 1).forEach((b) => { const c = sameMoves(a, b); if (c !== null) pairs.push([a.name, b.name, c]); }));
+        pairs.sort((a, b) => b[2] - a[2]);
+        const twins = pairs.filter((p) => p[2] >= 0.6).slice(0, 4);
+        const alone = list.map((a) => { const own = pairs.filter((p) => p[0] === a.name || p[1] === a.name); return [a.name, own.reduce((s, p) => s + p[2], 0) / own.length]; })
+          .filter((x) => Number.isFinite(x[1])).sort((a, b) => a[1] - b[1]).slice(0, 2).map((x) => x[0]);
+        const twinList = el("ul", "sim-facts");
+        twins.forEach((p) => { const li = el("li"); li.append(el("span", "", `${p[0]} et ${p[1]}`), el("b", "", p[2].toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))); twinList.append(li); });
+        $("rk-pairs").replaceChildren(
+          el("p", "hist-text", twins.length ? "Ces paires montent et baissent souvent le même jour. Avoir les deux protège peu : si l'une chute, l'autre risque de suivre." : "Aucune paire ne bouge vraiment ensemble en ce moment : bonne nouvelle."),
+          twinList, el("p", "tool-note", (alone.length === 2 ? `À l'inverse, ${alone[0]} et ${alone[1]} suivent le moins les autres. ` : "") + "1 = elles bougent pareil, 0 = aucun lien. Mesuré sur 60 séances. Tout le détail est dans l'onglet « 🧬 Corrélations »."));
+
+        const brief = [];
+        if (sectors[0][1] >= 40) brief.push(["⚠️", `${pc(sectors[0][1])} de l'argent serait dans un seul secteur : ${sectors[0][0]}.`]);
+        else brief.push(["✅", `Aucun secteur ne dépasse 40 % (le plus gros : ${sectors[0][0]}, ${pc(sectors[0][1])}).`]);
+        if (currencies[0][1] >= 60) brief.push(["⚠️", `${pc(currencies[0][1])} serait dans une seule monnaie : ${currencies[0][0]}.`]);
+        if (twins.length) brief.push(["⚠️", `${twins[0][0]} et ${twins[0][1]} bougent presque ensemble : compte-les un peu comme une seule position.`]);
+        $("rk-brief").replaceChildren(...brief.map(([icon, text]) => { const li = el("li"); li.append(el("span", "", icon), el("span", "", text)); return li; }));
+
+        let size = 20;
+        $("rk-what").replaceChildren(new Option("Toute la Bourse", "*"), ...sectors.map((s) => new Option(s[0], s[0])));
+        if (sectors[0]) $("rk-what").value = sectors[0][0];
+        function shock() {
+          const what = $("rk-what").value, all = what === "*";
+          const loss = list.reduce((s, a) => s + Math.min(100, all ? size * (a.beta ?? 1) : (a.sector || "Autres") === what ? size : 0), 0) / list.length;
+          const res = el("div", "sim-big");
+          res.append(el("span", "", `Si ${all ? "la Bourse entière" : `« ${what} »`} perd ${size} %, sur 1 000 € :`), el("b", loss > 0 ? "neg" : "pos", `${loss > 0 ? "−" : "+"}${wholeEuros(Math.abs(loss) * 10)}`), el("span", "", `soit ${pc(-loss, 1)}`));
+          $("rk-shock-out").replaceChildren(res, el("p", "tool-note", all
+            ? "Estimation avec le bêta de chaque entreprise, c'est-à-dire sa sensibilité habituelle au marché. En vraie crise, l'écart peut être grand."
+            : "On suppose que les autres secteurs ne bougent pas. En vrai, ils baisseraient sûrement aussi : la perte serait plus grosse."));
+        }
+        $("rk-what").addEventListener("change", shock);
+        document.querySelectorAll("#rk-size .flt-btn").forEach((btn) => btn.addEventListener("click", () => {
+          size = Number(btn.dataset.pct);
+          document.querySelectorAll("#rk-size .flt-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          shock();
+        }));
+        shock();
+
+        if (typeof Chart === "undefined") return;
+        $("rk-chart-wrap").hidden = false;
+        const under = (points) => { let peak = 0; return points.map((pt) => { peak = Math.max(peak, pt.v); return { d: pt.d, p: (pt.v / peak - 1) * 100 }; }); };
+        const own = under(mix), ref = spx ? under(spx.points) : null;
+        const sets = [{ label: "Tes entreprises", data: own.map((pt) => pt.p), borderColor: "#f87171", backgroundColor: "rgba(248,113,113,0.18)", fill: "origin", borderWidth: 2, pointRadius: 0, tension: 0.15 }];
+        if (ref) sets.push({ label: "S&P 500", data: own.map((pt) => at(ref, pt.d)), borderColor: "#38bdf8", backgroundColor: "#38bdf8", borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0, tension: 0.15 });
+        new Chart($("rk-canvas").getContext("2d"), {
+          type: "line",
+          data: { labels: own.map((pt) => shortDate(pt.d)), datasets: sets },
+          options: {
+            responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+            plugins: { legend: { labels: { color: "#e2e8f0" } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label} : ${pc(c.parsed.y, 1)} sous le plus haut` } } },
+            scales: {
+              x: { ticks: { color: "#94a3b8", maxTicksLimit: 5, maxRotation: 0 }, grid: { display: false } },
+              y: { max: 0, ticks: { color: "#cbd5e1", callback: (v) => pc(v) }, grid: { color: "rgba(148,163,184,0.1)" } },
+            },
+          },
+        });
+      });
+
       // --- Historique
       const ACTIONS = { acheter: ["⚡ Acheter", "act-buy"], attendre: ["⏳ Attendre", "act-hold"], vendre: ["✕ Vendre", "act-sell"] };
       let histDays = [], histAsked = 0;
@@ -2317,6 +2512,7 @@ __STYLE_CSS__
           vs("Les ventes augmentent.", "Les ventes reculent.")],
         ["Bêta", "Bêta", "La sensibilité de l'action aux mouvements du marché. Avec un bêta de 1,5, elle bouge en général une fois et demie plus que le marché, à la hausse comme à la baisse.",
           (v) => (v > 1.3 ? "Plus agitée que le marché." : v < 0.8 ? "Plus calme que le marché." : "Proche du marché.")],
+        ["Pire chute", "Pire chute (maximum drawdown)", "La plus grosse baisse entre un sommet et le point le plus bas qui a suivi. Elle montre ce que tu aurais pu perdre en achetant au pire moment. L'onglet « 🛡️ Risques » la calcule."],
         ["Short", "Ventes à découvert", "La part des actions en circulation sur laquelle des investisseurs parient à la baisse.",
           (v) => (v >= 8 ? "Élevée : beaucoup parient sur une baisse. Si le cours monte, ils doivent racheter vite, ce qui peut accélérer la hausse." : "Niveau habituel.")],
         ["Insiders", "Achats et ventes des dirigeants", "Ce que les dirigeants ont acheté ou vendu dans leur propre entreprise sur 60 jours. Un achat est souvent bon signe. Une vente dit peu de choses : ils vendent aussi pour des raisons personnelles."],
