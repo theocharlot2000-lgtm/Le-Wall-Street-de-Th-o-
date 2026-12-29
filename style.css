@@ -55,6 +55,7 @@ body {
   border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600;
 }
 .market i { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+.market b { color: var(--text); }
 .market.open { color: var(--text); border-color: #166534; }
 .market.open i { background: #4ade80; animation: market-pulse 2s ease-out infinite; }
 @keyframes market-pulse { from { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6); } 70%, to { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); } }
@@ -584,6 +585,13 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
   .wl-table td:last-child { grid-column: 5 / 7; grid-row: 1; align-items: flex-end; }
   .wl-table .wl-num-input, .wl-table .wl-txt-input { width: 100%; min-width: 0; min-height: 40px; }
   .wl-table .wl-row-btns button { min-width: 40px; min-height: 40px; }
+}
+
+/* Voyants des Bourses sur téléphone : 3 par ligne (2 sur un très petit écran), nom puis horaire dessous */
+@media (max-width: 768px) {
+  .markets { display: grid; grid-template-columns: repeat(auto-fit, minmax(103px, 1fr)); gap: 6px; }
+  .market { display: grid; grid-template-columns: 8px 1fr; gap: 1px 6px; border-radius: 9px; padding: 6px 8px; font-size: 11px; white-space: nowrap; }
+  .market span { grid-column: 1 / -1; font-weight: 500; }
 }
 
 /* Animations coupées dans les réglages de l'appareil : on respecte */

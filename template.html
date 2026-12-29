@@ -1936,7 +1936,7 @@ __STYLE_CSS__
 
     // === Un peu de vie : tout se joue à l'ouverture ou à l'apparition, puis se calme ===
     (() => {
-      // --- Voyants Paris / New York : jours fériés et fermetures anticipées compris
+      // --- Voyants des Bourses (heures affichées : celles de Paris) : jours fériés et fermetures anticipées compris
       const utc = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
       const iso = (d) => d.toISOString().slice(0, 10);
       const plus = (d, n) => new Date(d.getTime() + n * 86400000);
@@ -1951,11 +1951,59 @@ __STYLE_CSS__
       // Férié américain : reporté au vendredi s'il tombe un samedi, au lundi s'il tombe un dimanche
       const observed = (d) => plus(d, d.getUTCDay() === 6 ? -1 : d.getUTCDay() === 0 ? 1 : 0);
 
+      const weekend = (d) => [0, 6].includes(d.getUTCDay());
+      // Dernier jour de semaine jusqu'à cette date comprise
+      const weekdayUpTo = (d) => { while (weekend(d)) d = plus(d, -1); return d; };
+      // Lundi (jour 1) le plus tardif du mois
+      const lastMonday = (y, m) => { let d = plus(utc(y, m + 1, 1), -1); while (d.getUTCDay() !== 1) d = plus(d, -1); return d; };
+      // Règle anglaise : un férié tombé le week-end passe au premier jour de semaine libre
+      const moved = (days) => days.reduce((done, d) => {
+        while (weekend(d) || done.some((x) => iso(x) === iso(d))) d = plus(d, 1);
+        return [...done, d];
+      }, []);
+      function japan(y) {
+        const equinox = (base) => Math.floor(base + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+        const days = [
+          utc(y, 1, 1), nth(y, 1, 1, 2), utc(y, 2, 11), utc(y, 2, 23), utc(y, 3, equinox(20.8431)), utc(y, 4, 29),
+          utc(y, 5, 3), utc(y, 5, 4), utc(y, 5, 5), nth(y, 7, 1, 3), utc(y, 8, 11), nth(y, 9, 1, 3),
+          utc(y, 9, equinox(23.2488)), nth(y, 10, 1, 2), utc(y, 11, 3), utc(y, 11, 23),
+        ];
+        const off = new Set(days.map(iso));
+        days.forEach((d) => {
+          if (d.getUTCDay() === 0) { while (off.has(iso(d))) d = plus(d, 1); off.add(iso(d)); }  // dimanche : reporté
+          else if (off.has(iso(plus(d, 2)))) off.add(iso(plus(d, 1)));                           // jour coincé entre deux fériés
+        });
+        return [...[...off].map((x) => new Date(x)), utc(y, 1, 2), utc(y, 1, 3), utc(y, 12, 31)];
+      }
+      // Hong Kong suit le calendrier lunaire : dates officielles à compléter chaque année.
+      // Sans liste pour l'année en cours, le voyant de Hong Kong ne s'affiche pas.
+      const HONG_KONG = {
+        2026: { closed: ["12-25"], early: ["12-24", "12-31"] },
+        2027: {
+          closed: ["01-01", "02-08", "02-09", "03-26", "03-29", "04-05", "05-13", "06-09", "07-01", "09-16", "10-01", "10-08", "12-27"],
+          early: ["02-05", "12-24", "12-31"],
+        },
+      };
+      const hongKong = (y, kind) => HONG_KONG[y][kind].map((d) => new Date(`${y}-${d}`));
+
       const MARKETS = [
         {
           name: "Paris", zone: "Europe/Paris", open: 540, close: 1050,
           closed: (y) => [utc(y, 1, 1), plus(easter(y), -2), plus(easter(y), 1), utc(y, 5, 1), utc(y, 12, 25), utc(y, 12, 26)],
           early: (y) => [utc(y, 12, 24), utc(y, 12, 31)], earlyClose: 845,
+        },
+        {
+          name: "Londres", zone: "Europe/London", open: 480, close: 990,
+          closed: (y) => [
+            ...moved([utc(y, 1, 1)]), plus(easter(y), -2), plus(easter(y), 1), nth(y, 5, 1, 1), lastMonday(y, 5), lastMonday(y, 8),
+            ...moved([utc(y, 12, 25), utc(y, 12, 26)]),
+          ],
+          early: (y) => [weekdayUpTo(utc(y, 12, 24)), weekdayUpTo(utc(y, 12, 31))], earlyClose: 750,
+        },
+        {
+          name: "Francfort", zone: "Europe/Berlin", open: 540, close: 1050,
+          closed: (y) => [utc(y, 1, 1), plus(easter(y), -2), plus(easter(y), 1), utc(y, 5, 1), utc(y, 12, 24), utc(y, 12, 25), utc(y, 12, 26), utc(y, 12, 31)],
+          early: (y) => [weekdayUpTo(utc(y, 12, 30))], earlyClose: 840,
         },
         {
           name: "New York", zone: "America/New_York", open: 570, close: 960,
@@ -1967,6 +2015,11 @@ __STYLE_CSS__
           ],
           early: (y) => [utc(y, 7, 3), plus(nth(y, 11, 4, 4), 1), utc(y, 12, 24)], earlyClose: 780,
         },
+        { name: "Tokyo", zone: "Asia/Tokyo", open: 540, close: 930, lunch: [690, 750], closed: japan, early: () => [] },
+        {
+          name: "Hong Kong", zone: "Asia/Hong_Kong", open: 570, close: 960, lunch: [720, 780],
+          closed: (y) => hongKong(y, "closed"), early: (y) => hongKong(y, "early"), earlyClose: 720, years: HONG_KONG,
+        },
       ];
 
       function marketState(market, now) {
@@ -1977,23 +2030,33 @@ __STYLE_CSS__
         const day = `${p.year}-${p.month}-${p.day}`;
         const minutes = Number(p.hour) * 60 + Number(p.minute);
         const has = (list) => list.some((d) => iso(d) === day);
-        const weekend = [0, 6].includes(new Date(`${day}T00:00:00Z`).getUTCDay());
+        if (market.years && !market.years[year]) return null;
         const hourAt = (m) => new Date(now.getTime() + (m - minutes) * 60000)
           .toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).replace(":", "h");
-        if (weekend || has(market.closed(year))) return { open: false, text: "fermée aujourd'hui" };
+        if (weekend(new Date(day))) return { open: false, text: "week-end" };
+        if (has(market.closed(year))) return { open: false, text: "jour férié" };
         const close = has(market.early(year)) ? market.earlyClose : market.close;
         if (minutes < market.open) return { open: false, text: `ouvre à ${hourAt(market.open)}` };
         if (minutes >= close) return { open: false, text: "fermée" };
-        return { open: true, text: `ouverte jusqu'à ${hourAt(close)}` };
+        if (market.lunch && close > market.lunch[1] && minutes >= market.lunch[0] && minutes < market.lunch[1]) {
+          return { open: false, text: `reprend à ${hourAt(market.lunch[1])}` };
+        }
+        return { open: true, text: `ferme à ${hourAt(close)}` };
       }
 
       function drawMarkets() {
-        document.getElementById("markets").replaceChildren(...MARKETS.map((m) => {
+        document.getElementById("markets").replaceChildren(...MARKETS.flatMap((m) => {
           const state = marketState(m, new Date());
+          if (!state) return [];
           const chip = document.createElement("span");
           chip.className = `market${state.open ? " open" : ""}`;
-          chip.append(document.createElement("i"), `${m.name} : ${state.text}`);
-          return chip;
+          chip.title = `Bourse de ${m.name} ${state.open ? "ouverte" : "fermée"} (heure de Paris)`;
+          const name = document.createElement("b");
+          name.textContent = m.name;
+          const text = document.createElement("span");
+          text.textContent = state.text;
+          chip.append(document.createElement("i"), name, " ", text);
+          return [chip];
         }));
       }
       drawMarkets();
