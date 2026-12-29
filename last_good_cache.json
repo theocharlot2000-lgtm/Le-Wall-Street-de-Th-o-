@@ -1,45 +1,45 @@
 {
-  "updated_str": "29/12/2026 à 17h00",
+  "updated_str": "29/12/2026 à 17h09",
   "thermometer": [
     {
       "label": "VIX",
-      "value_str": "15,56",
-      "pct": 0.84,
+      "value_str": "15,75",
+      "pct": 2.07,
       "invert_color": true,
       "date": "2026-12-29"
     },
     {
       "label": "US 10Y",
-      "value_str": "5,07%",
-      "pct": 0.6,
+      "value_str": "5,06%",
+      "pct": 0.56,
       "invert_color": true,
       "date": "2026-12-29"
     },
     {
       "label": "EUR/USD",
-      "value_str": "1,0664",
-      "pct": -0.32,
+      "value_str": "1,0662",
+      "pct": -0.34,
       "invert_color": false,
       "date": "2026-12-29"
     },
     {
       "label": "Or",
-      "value_str": "3 574 $",
-      "pct": -0.81,
+      "value_str": "3 576 $",
+      "pct": -0.75,
       "invert_color": false,
       "date": "2026-12-29"
     },
     {
       "label": "Brent",
-      "value_str": "88,30 $",
-      "pct": -2.05,
+      "value_str": "88,12 $",
+      "pct": -2.25,
       "invert_color": false,
       "date": "2026-12-29"
     },
     {
       "label": "SOX Semi",
-      "value_str": "9 719",
-      "pct": -1.08,
+      "value_str": "9 708",
+      "pct": -1.19,
       "invert_color": false,
       "date": "2026-12-29"
     }
@@ -93,7 +93,7 @@
         235.85,
         235.85,
         236.95,
-        237.6
+        237.55
       ],
       "series_1y": [
         {
@@ -1122,26 +1122,26 @@
         },
         {
           "d": "2026-12-29",
-          "p": 237.6
+          "p": 237.55
         }
       ],
-      "last_price": 237.6,
-      "day_pct": 0.2743194766828469,
-      "week_pct": 2.634989200863928,
-      "month_pct": 7.901907356948231,
-      "three_month_pct": -18.796992481203016,
+      "last_price": 237.55,
+      "day_pct": 0.2532179784764814,
+      "week_pct": 2.613390928725707,
+      "month_pct": 7.879200726612182,
+      "three_month_pct": -18.814080656185922,
       "month_low": 220.2,
       "month_high": 237.9,
       "high_52w": 311.0,
-      "drawdown_52w": -23.6,
-      "rsi14": 56.7,
+      "drawdown_52w": -23.62,
+      "rsi14": 56.6,
       "mm50": 233.46,
-      "mm200": 263.87,
-      "vs_mm50": 1.77,
-      "vs_mm200": -9.96,
+      "mm200": 263.86,
+      "vs_mm50": 1.75,
+      "vs_mm200": -9.97,
       "ma_signal": "MM50 < MM200",
       "rel_vol": 0.15,
-      "forward_pe": 18.9,
+      "forward_pe": 18.8,
       "op_margin": 17.9,
       "rev_growth": 9.8,
       "target_mean": 315.18,
@@ -1149,8 +1149,8 @@
       "beta": 1.21,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 6.56,
-      "alpha_3m": -15.45,
+      "alpha_1m": 6.53,
+      "alpha_3m": -15.48,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -1218,7 +1218,7 @@
         184.88,
         186.0,
         186.54,
-        186.36
+        186.44
       ],
       "series_1y": [
         {
@@ -2247,23 +2247,23 @@
         },
         {
           "d": "2026-12-29",
-          "p": 186.36
+          "p": 186.44
         }
       ],
-      "last_price": 186.36,
-      "day_pct": -0.09649404953360051,
-      "week_pct": 2.2495336332711635,
-      "month_pct": -2.9172744321733663,
-      "three_month_pct": 11.968276856524882,
+      "last_price": 186.44,
+      "day_pct": -0.05360780529644812,
+      "week_pct": 2.2934269724569334,
+      "month_pct": -2.8755990831423266,
+      "three_month_pct": 12.01634222542658,
       "month_low": 181.44,
       "month_high": 195.0,
       "high_52w": 195.0,
-      "drawdown_52w": -4.43,
-      "rsi14": 50.2,
+      "drawdown_52w": -4.39,
+      "rsi14": 50.5,
       "mm50": 186.12,
       "mm200": 171.89,
-      "vs_mm50": 0.13,
-      "vs_mm200": 8.42,
+      "vs_mm50": 0.17,
+      "vs_mm200": 8.46,
       "ma_signal": "MM50 > MM200",
       "rel_vol": 0.09,
       "forward_pe": 26.0,
@@ -2274,8 +2274,8 @@
       "beta": 0.59,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -4.26,
-      "alpha_3m": 15.32,
+      "alpha_1m": -4.23,
+      "alpha_3m": 15.35,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -2343,7 +2343,7 @@
         58.0,
         57.07,
         58.44,
-        57.7
+        57.62
       ],
       "series_1y": [
         {
@@ -3352,35 +3352,35 @@
         },
         {
           "d": "2026-12-29",
-          "p": 57.7
+          "p": 57.62
         }
       ],
-      "last_price": 57.7,
-      "day_pct": -1.266255989048588,
-      "week_pct": -2.5337837837837838,
-      "month_pct": 0.5226480836237007,
-      "three_month_pct": -52.00865008733261,
+      "last_price": 57.62,
+      "day_pct": -1.4031485284052025,
+      "week_pct": -2.6689189189189277,
+      "month_pct": 0.3832752613240399,
+      "three_month_pct": -52.0751892206604,
       "month_low": 51.32,
       "month_high": 63.06,
       "high_52w": 140.94,
-      "drawdown_52w": -59.06,
-      "rsi14": 47.6,
-      "mm50": 63.51,
+      "drawdown_52w": -59.12,
+      "rsi14": 47.4,
+      "mm50": 63.5,
       "mm200": 88.93,
-      "vs_mm50": -9.15,
-      "vs_mm200": -35.12,
+      "vs_mm50": -9.26,
+      "vs_mm200": -35.21,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.19,
-      "forward_pe": 32.2,
+      "rel_vol": 0.2,
+      "forward_pe": 32.1,
       "op_margin": 10.3,
       "rev_growth": 20.9,
       "target_mean": 86.81,
-      "analyst_upside": 50.4,
+      "analyst_upside": 50.7,
       "beta": 2.44,
       "short_pct": 3.5,
       "insiders_60d": "1 achat (60j)",
-      "alpha_1m": -0.82,
-      "alpha_3m": -48.66,
+      "alpha_1m": -0.97,
+      "alpha_3m": -48.74,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -3448,7 +3448,7 @@
         154.91,
         155.15,
         154.47,
-        157.48
+        157.33
       ],
       "series_1y": [
         {
@@ -4001,35 +4001,35 @@
         },
         {
           "d": "2026-12-29",
-          "p": 157.48
+          "p": 157.33
         }
       ],
-      "last_price": 157.48,
-      "day_pct": 1.9485984333527488,
-      "week_pct": 3.7622718587335964,
-      "month_pct": 17.883075080470086,
-      "three_month_pct": 4.388174466392666,
+      "last_price": 157.33,
+      "day_pct": 1.8514921991325266,
+      "week_pct": 3.663438097120644,
+      "month_pct": 17.770791226888246,
+      "three_month_pct": 4.288744531353571,
       "month_low": 128.2,
-      "month_high": 157.48,
+      "month_high": 157.33,
       "high_52w": 211.39,
-      "drawdown_52w": -25.5,
-      "rsi14": 63.9,
-      "mm50": 141.93,
+      "drawdown_52w": -25.57,
+      "rsi14": 63.8,
+      "mm50": 141.92,
       "mm200": null,
-      "vs_mm50": 10.96,
+      "vs_mm50": 10.86,
       "vs_mm200": null,
       "ma_signal": null,
-      "rel_vol": 0.25,
+      "rel_vol": 0.27,
       "forward_pe": 47.3,
       "op_margin": 1.8,
       "rev_growth": 161.4,
       "target_mean": 254.1,
-      "analyst_upside": 61.4,
+      "analyst_upside": 61.5,
       "beta": null,
       "short_pct": 2.5,
       "insiders_60d": "1 vente (60j)",
-      "alpha_1m": 16.54,
-      "alpha_3m": 7.74,
+      "alpha_1m": 16.42,
+      "alpha_3m": 7.63,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -4097,7 +4097,7 @@
         7378.44,
         7430.93,
         7418.97,
-        7395.36
+        7396.16
       ],
       "series_1y": [
         {
@@ -5106,25 +5106,25 @@
         },
         {
           "d": "2026-12-29",
-          "p": 7395.36
+          "p": 7396.16
         }
       ],
-      "last_price": 7395.36,
-      "day_pct": -0.3182382460098987,
-      "week_pct": 0.6286432735169709,
-      "month_pct": 1.341146065290941,
-      "three_month_pct": -3.3480841765187175,
+      "last_price": 7396.16,
+      "day_pct": -0.3074550779960075,
+      "week_pct": 0.639528871326791,
+      "month_pct": 1.352108738758122,
+      "three_month_pct": -3.3376287649283687,
       "month_low": 6893.46,
       "month_high": 7430.93,
       "high_52w": 7818.93,
-      "drawdown_52w": -5.42,
+      "drawdown_52w": -5.41,
       "rsi14": 55.1,
-      "mm50": 7393.91,
+      "mm50": 7393.92,
       "mm200": 7398.88,
-      "vs_mm50": 0.02,
-      "vs_mm200": -0.05,
+      "vs_mm50": 0.03,
+      "vs_mm200": -0.04,
       "ma_signal": "Death Cross",
-      "rel_vol": 0.07,
+      "rel_vol": 0.08,
       "forward_pe": null,
       "op_margin": null,
       "rev_growth": null,
@@ -5195,7 +5195,7 @@
         770.88,
         760.04,
         746.26,
-        732.4
+        729.75
       ],
       "series_1y": [
         {
@@ -6204,35 +6204,35 @@
         },
         {
           "d": "2026-12-29",
-          "p": 732.4
+          "p": 729.75
         }
       ],
-      "last_price": 732.4,
-      "day_pct": -1.8572615442339149,
-      "week_pct": -8.431686337267461,
-      "month_pct": 13.230883398781721,
-      "three_month_pct": -31.212607891202467,
+      "last_price": 729.75,
+      "day_pct": -2.2123656634416946,
+      "week_pct": -8.763002600520107,
+      "month_pct": 12.821186728919939,
+      "three_month_pct": -31.461497281000817,
       "month_low": 646.82,
       "month_high": 859.64,
       "high_52w": 1212.94,
-      "drawdown_52w": -39.62,
-      "rsi14": 46.9,
-      "mm50": 769.47,
-      "mm200": 812.97,
-      "vs_mm50": -4.82,
-      "vs_mm200": -9.91,
+      "drawdown_52w": -39.84,
+      "rsi14": 46.6,
+      "mm50": 769.41,
+      "mm200": 812.96,
+      "vs_mm50": -5.15,
+      "vs_mm200": -10.24,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.24,
-      "forward_pe": 3.6,
+      "rel_vol": 0.25,
+      "forward_pe": 3.5,
       "op_margin": 79.7,
       "rev_growth": 366.3,
       "target_mean": 1287.37,
-      "analyst_upside": 75.8,
+      "analyst_upside": 76.4,
       "beta": 2.46,
       "short_pct": 2.3,
       "insiders_60d": "1 vente (60j)",
-      "alpha_1m": 11.89,
-      "alpha_3m": -27.86,
+      "alpha_1m": 11.47,
+      "alpha_3m": -28.12,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -6306,7 +6306,7 @@
         283.2,
         283.1,
         286.2,
-        286.9
+        286.7
       ],
       "series_1y": [
         {
@@ -7335,35 +7335,35 @@
         },
         {
           "d": "2026-12-29",
-          "p": 286.9
+          "p": 286.7
         }
       ],
-      "last_price": 286.9,
-      "day_pct": 0.24458420684835386,
-      "week_pct": 3.2014388489208554,
-      "month_pct": 20.470291832878427,
-      "three_month_pct": 27.90334804511612,
+      "last_price": 286.7,
+      "day_pct": 0.17470300489168414,
+      "week_pct": 3.129496402877694,
+      "month_pct": 20.38631114843585,
+      "three_month_pct": 27.814185725112562,
       "month_low": 236.86,
-      "month_high": 286.9,
-      "high_52w": 286.9,
+      "month_high": 286.7,
+      "high_52w": 286.7,
       "drawdown_52w": 0.0,
-      "rsi14": 78.2,
-      "mm50": 244.99,
+      "rsi14": 78.1,
+      "mm50": 244.98,
       "mm200": 238.49,
-      "vs_mm50": 17.11,
-      "vs_mm200": 20.3,
+      "vs_mm50": 17.03,
+      "vs_mm200": 20.21,
       "ma_signal": "MM50 > MM200",
       "rel_vol": 0.18,
       "forward_pe": 23.2,
       "op_margin": 10.4,
       "rev_growth": 6.7,
       "target_mean": 286.32,
-      "analyst_upside": -0.2,
+      "analyst_upside": -0.1,
       "beta": 0.1,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 19.13,
-      "alpha_3m": 31.25,
+      "alpha_1m": 19.03,
+      "alpha_3m": 31.15,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -7431,7 +7431,7 @@
         1262.2,
         1271.8,
         1298.0,
-        1300.0
+        1299.4
       ],
       "series_1y": [
         {
@@ -8460,35 +8460,35 @@
         },
         {
           "d": "2026-12-29",
-          "p": 1300.0
+          "p": 1299.4
         }
       ],
-      "last_price": 1300.0,
-      "day_pct": 0.15408320493066258,
-      "week_pct": 0.35510267098964865,
-      "month_pct": 8.514190317195327,
-      "three_month_pct": -18.488654247681623,
+      "last_price": 1299.4,
+      "day_pct": 0.10785824345147078,
+      "week_pct": 0.3087849312953528,
+      "month_pct": 8.464106844741243,
+      "three_month_pct": -18.526274868798073,
       "month_low": 1185.0,
       "month_high": 1322.6,
       "high_52w": 1717.03,
-      "drawdown_52w": -24.29,
-      "rsi14": 54.5,
-      "mm50": 1298.53,
-      "mm200": 1402.02,
-      "vs_mm50": 0.11,
-      "vs_mm200": -7.28,
+      "drawdown_52w": -24.32,
+      "rsi14": 54.4,
+      "mm50": 1298.52,
+      "mm200": 1402.01,
+      "vs_mm50": 0.07,
+      "vs_mm200": -7.32,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.23,
+      "rel_vol": 0.24,
       "forward_pe": 22.8,
       "op_margin": 38.6,
       "rev_growth": 55.2,
       "target_mean": 1989.33,
-      "analyst_upside": 53.0,
+      "analyst_upside": 53.1,
       "beta": 1.37,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 7.17,
-      "alpha_3m": -15.14,
+      "alpha_1m": 7.11,
+      "alpha_3m": -15.19,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -8561,11 +8561,11 @@
       "series_1y": [
         {
           "d": "2025-12-29",
-          "p": 626447.31
+          "p": 626447.25
         },
         {
           "d": "2025-12-30",
-          "p": 637214.38
+          "p": 637214.31
         },
         {
           "d": "2026-01-02",
@@ -8581,7 +8581,7 @@
         },
         {
           "d": "2026-01-07",
-          "p": 726287.25
+          "p": 726287.19
         },
         {
           "d": "2026-01-08",
@@ -8589,11 +8589,11 @@
         },
         {
           "d": "2026-01-09",
-          "p": 728244.94
+          "p": 728244.88
         },
         {
           "d": "2026-01-12",
-          "p": 733139.0
+          "p": 733139.06
         },
         {
           "d": "2026-01-13",
@@ -8601,11 +8601,11 @@
         },
         {
           "d": "2026-01-14",
-          "p": 726287.25
+          "p": 726287.19
         },
         {
           "d": "2026-01-15",
-          "p": 733139.0
+          "p": 733139.06
         },
         {
           "d": "2026-01-16",
@@ -8617,15 +8617,15 @@
         },
         {
           "d": "2026-01-20",
-          "p": 727266.06
+          "p": 727266.12
         },
         {
           "d": "2026-01-21",
-          "p": 724329.56
+          "p": 724329.62
         },
         {
           "d": "2026-01-22",
-          "p": 739012.0
+          "p": 739011.94
         },
         {
           "d": "2026-01-23",
@@ -8641,7 +8641,7 @@
         },
         {
           "d": "2026-01-28",
-          "p": 823190.81
+          "p": 823190.88
         },
         {
           "d": "2026-01-29",
@@ -8661,7 +8661,7 @@
         },
         {
           "d": "2026-02-04",
-          "p": 880941.44
+          "p": 880941.38
         },
         {
           "d": "2026-02-05",
@@ -8669,19 +8669,19 @@
         },
         {
           "d": "2026-02-06",
-          "p": 821233.19
+          "p": 821233.12
         },
         {
           "d": "2026-02-09",
-          "p": 868216.75
+          "p": 868216.69
         },
         {
           "d": "2026-02-10",
-          "p": 857449.69
+          "p": 857449.62
         },
         {
           "d": "2026-02-11",
-          "p": 841788.44
+          "p": 841788.5
         },
         {
           "d": "2026-02-12",
@@ -8697,7 +8697,7 @@
         },
         {
           "d": "2026-02-20",
-          "p": 928903.75
+          "p": 928903.81
         },
         {
           "d": "2026-02-23",
@@ -8725,7 +8725,7 @@
         },
         {
           "d": "2026-03-04",
-          "p": 832554.88
+          "p": 832554.81
         },
         {
           "d": "2026-03-05",
@@ -8737,7 +8737,7 @@
         },
         {
           "d": "2026-03-09",
-          "p": 819806.69
+          "p": 819806.62
         },
         {
           "d": "2026-03-10",
@@ -8745,7 +8745,7 @@
         },
         {
           "d": "2026-03-11",
-          "p": 936501.62
+          "p": 936501.69
         },
         {
           "d": "2026-03-12",
@@ -8757,11 +8757,11 @@
         },
         {
           "d": "2026-03-16",
-          "p": 955133.56
+          "p": 955133.62
         },
         {
           "d": "2026-03-17",
-          "p": 951211.06
+          "p": 951211.12
         },
         {
           "d": "2026-03-18",
@@ -8777,7 +8777,7 @@
         },
         {
           "d": "2026-03-23",
-          "p": 914927.75
+          "p": 914927.81
         },
         {
           "d": "2026-03-24",
@@ -8785,15 +8785,15 @@
         },
         {
           "d": "2026-03-25",
-          "p": 975726.81
+          "p": 975726.88
         },
         {
           "d": "2026-03-26",
-          "p": 914927.75
+          "p": 914927.81
         },
         {
           "d": "2026-03-27",
-          "p": 914927.75
+          "p": 914927.81
         },
         {
           "d": "2026-03-30",
@@ -8801,15 +8801,15 @@
         },
         {
           "d": "2026-03-31",
-          "p": 791368.38
+          "p": 791368.44
         },
         {
           "d": "2026-04-01",
-          "p": 879625.06
+          "p": 879625.12
         },
         {
           "d": "2026-04-02",
-          "p": 813922.94
+          "p": 813922.88
         },
         {
           "d": "2026-04-03",
@@ -8825,7 +8825,7 @@
         },
         {
           "d": "2026-04-08",
-          "p": 1012990.81
+          "p": 1012990.75
         },
         {
           "d": "2026-04-09",
@@ -8837,7 +8837,7 @@
         },
         {
           "d": "2026-04-13",
-          "p": 1019855.19
+          "p": 1019855.25
         },
         {
           "d": "2026-04-14",
@@ -8853,19 +8853,19 @@
         },
         {
           "d": "2026-04-17",
-          "p": 1106150.62
+          "p": 1106150.75
         },
         {
           "d": "2026-04-20",
-          "p": 1143414.5
+          "p": 1143414.62
         },
         {
           "d": "2026-04-21",
-          "p": 1200291.12
+          "p": 1200291.0
         },
         {
           "d": "2026-04-22",
-          "p": 1199310.38
+          "p": 1199310.5
         },
         {
           "d": "2026-04-23",
@@ -8877,7 +8877,7 @@
         },
         {
           "d": "2026-04-27",
-          "p": 1266974.0
+          "p": 1266973.88
         },
         {
           "d": "2026-04-28",
@@ -8897,7 +8897,7 @@
         },
         {
           "d": "2026-05-06",
-          "p": 1569988.62
+          "p": 1569988.5
         },
         {
           "d": "2026-05-07",
@@ -8905,11 +8905,11 @@
         },
         {
           "d": "2026-05-08",
-          "p": 1653342.25
+          "p": 1653342.12
         },
         {
           "d": "2026-05-11",
-          "p": 1843584.25
+          "p": 1843584.38
         },
         {
           "d": "2026-05-12",
@@ -8921,7 +8921,7 @@
         },
         {
           "d": "2026-05-14",
-          "p": 1931841.0
+          "p": 1931841.12
         },
         {
           "d": "2026-05-15",
@@ -8929,19 +8929,19 @@
         },
         {
           "d": "2026-05-18",
-          "p": 1804359.25
+          "p": 1804359.12
         },
         {
           "d": "2026-05-19",
-          "p": 1711199.25
+          "p": 1711199.38
         },
         {
           "d": "2026-05-20",
-          "p": 1711199.25
+          "p": 1711199.38
         },
         {
           "d": "2026-05-21",
-          "p": 1902422.12
+          "p": 1902422.25
         },
         {
           "d": "2026-05-22",
@@ -9547,7 +9547,7 @@
       "drawdown_52w": -60.39,
       "rsi14": 43.1,
       "mm50": 1218793.62,
-      "mm200": 1537032.45,
+      "mm200": 1537032.46,
       "vs_mm50": -6.96,
       "vs_mm200": -26.22,
       "ma_signal": "MM50 < MM200",
@@ -9560,8 +9560,8 @@
       "beta": 2.48,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 8.44,
-      "alpha_3m": -31.27,
+      "alpha_1m": 8.43,
+      "alpha_3m": -31.28,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -9629,7 +9629,7 @@
         140.81,
         141.83,
         141.85,
-        141.23
+        141.21
       ],
       "series_1y": [
         {
@@ -10002,7 +10002,7 @@
         },
         {
           "d": "2026-05-12",
-          "p": 219.93
+          "p": 219.92
         },
         {
           "d": "2026-05-13",
@@ -10638,25 +10638,25 @@
         },
         {
           "d": "2026-12-29",
-          "p": 141.23
+          "p": 141.21
         }
       ],
-      "last_price": 141.23,
-      "day_pct": -0.4370814240394816,
-      "week_pct": -0.14847285067873867,
-      "month_pct": -6.003327787021638,
-      "three_month_pct": -38.062450662222616,
+      "last_price": 141.21,
+      "day_pct": -0.45118082481493577,
+      "week_pct": -0.16261312217193846,
+      "month_pct": -6.016638935108148,
+      "three_month_pct": -38.07122182264713,
       "month_low": 119.22,
       "month_high": 156.42,
       "high_52w": 238.86,
-      "drawdown_52w": -40.87,
+      "drawdown_52w": -40.88,
       "rsi14": 47.0,
       "mm50": 164.06,
       "mm200": 197.17,
-      "vs_mm50": -13.92,
-      "vs_mm200": -28.37,
+      "vs_mm50": -13.93,
+      "vs_mm200": -28.38,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.19,
+      "rel_vol": 0.2,
       "forward_pe": 8.5,
       "op_margin": 66.1,
       "rev_growth": 103.2,
@@ -10665,8 +10665,8 @@
       "beta": 2.32,
       "short_pct": 1.6,
       "insiders_60d": "3 ventes (60j)",
-      "alpha_1m": -7.34,
-      "alpha_3m": -34.71,
+      "alpha_1m": -7.37,
+      "alpha_3m": -34.73,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -10734,7 +10734,7 @@
         487.62,
         481.1,
         484.13,
-        481.66
+        479.95
       ],
       "series_1y": [
         {
@@ -11743,35 +11743,35 @@
         },
         {
           "d": "2026-12-29",
-          "p": 481.66
+          "p": 479.95
         }
       ],
-      "last_price": 481.66,
-      "day_pct": -0.5101935430566109,
-      "week_pct": -4.610448766190037,
-      "month_pct": 13.454562585386537,
-      "three_month_pct": -21.266509742382627,
+      "last_price": 479.95,
+      "day_pct": -0.8634044574804302,
+      "week_pct": -4.949102863706581,
+      "month_pct": 13.051773684458464,
+      "three_month_pct": -21.546031123316332,
       "month_low": 407.45,
       "month_high": 512.84,
       "high_52w": 649.42,
-      "drawdown_52w": -25.83,
-      "rsi14": 52.0,
-      "mm50": 482.94,
-      "mm200": 460.95,
-      "vs_mm50": -0.27,
-      "vs_mm200": 4.49,
+      "drawdown_52w": -26.1,
+      "rsi14": 51.7,
+      "mm50": 482.91,
+      "mm200": 460.94,
+      "vs_mm50": -0.61,
+      "vs_mm200": 4.12,
       "ma_signal": "MM50 > MM200",
       "rel_vol": 0.15,
-      "forward_pe": 27.3,
+      "forward_pe": 27.2,
       "op_margin": 17.8,
       "rev_growth": 44.7,
       "target_mean": 643.33,
-      "analyst_upside": 33.6,
+      "analyst_upside": 34.0,
       "beta": 2.57,
       "short_pct": 2.5,
       "insiders_60d": "6 ventes (60j)",
-      "alpha_1m": 12.11,
-      "alpha_3m": -17.92,
+      "alpha_1m": 11.7,
+      "alpha_3m": -18.21,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -12850,13 +12850,13 @@
       "forward_pe": 10.3,
       "op_margin": 5.5,
       "rev_growth": 13.6,
-      "target_mean": 101.83,
+      "target_mean": 101.78,
       "analyst_upside": 85.1,
       "beta": 0.39,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": -4.68,
-      "alpha_3m": -25.87,
+      "alpha_1m": -4.69,
+      "alpha_3m": -25.88,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -12924,7 +12924,7 @@
         328.9,
         331.2,
         330.8,
-        329.9
+        329.45
       ],
       "series_1y": [
         {
@@ -13953,35 +13953,35 @@
         },
         {
           "d": "2026-12-29",
-          "p": 329.9
+          "p": 329.45
         }
       ],
-      "last_price": 329.9,
-      "day_pct": -0.2720677146312074,
-      "week_pct": 2.644679527069073,
-      "month_pct": 8.128482464765636,
-      "three_month_pct": 0.8868501529051918,
+      "last_price": 329.45,
+      "day_pct": -0.4081015719468025,
+      "week_pct": 2.504667081518361,
+      "month_pct": 7.980989839396907,
+      "three_month_pct": 0.7492354740061128,
       "month_low": 304.0,
       "month_high": 331.2,
       "high_52w": 363.6,
-      "drawdown_52w": -9.27,
-      "rsi14": 63.1,
+      "drawdown_52w": -9.39,
+      "rsi14": 62.6,
       "mm50": 304.76,
       "mm200": 313.59,
-      "vs_mm50": 8.25,
-      "vs_mm200": 5.2,
+      "vs_mm50": 8.1,
+      "vs_mm200": 5.06,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.13,
+      "rel_vol": 0.15,
       "forward_pe": 26.3,
       "op_margin": 13.9,
       "rev_growth": 16.0,
       "target_mean": 359.61,
-      "analyst_upside": 9.0,
+      "analyst_upside": 9.2,
       "beta": 0.89,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 6.79,
-      "alpha_3m": 4.23,
+      "alpha_1m": 6.63,
+      "alpha_3m": 4.09,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -15105,8 +15105,8 @@
       "beta": 1.13,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 1.43,
-      "alpha_3m": 6.94,
+      "alpha_1m": 1.42,
+      "alpha_3m": 6.93,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -15174,7 +15174,7 @@
         117.82,
         120.04,
         117.71,
-        115.81
+        115.72
       ],
       "series_1y": [
         {
@@ -16183,35 +16183,35 @@
         },
         {
           "d": "2026-12-29",
-          "p": 115.81
+          "p": 115.72
         }
       ],
-      "last_price": 115.81,
-      "day_pct": -1.6141364370061946,
-      "week_pct": -4.273433625392628,
-      "month_pct": 8.10230561000654,
-      "three_month_pct": -15.337378463337956,
+      "last_price": 115.72,
+      "day_pct": -1.690595531390702,
+      "week_pct": -4.347826086956526,
+      "month_pct": 8.018295528796793,
+      "three_month_pct": -15.403172746545795,
       "month_low": 94.8,
       "month_high": 120.98,
       "high_52w": 246.38,
-      "drawdown_52w": -53.0,
-      "rsi14": 52.9,
+      "drawdown_52w": -53.03,
+      "rsi14": 52.8,
       "mm50": 116.27,
       "mm200": 146.93,
-      "vs_mm50": -0.4,
-      "vs_mm200": -21.18,
+      "vs_mm50": -0.47,
+      "vs_mm200": -21.24,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.11,
-      "forward_pe": 10.7,
+      "rel_vol": 0.12,
+      "forward_pe": 10.6,
       "op_margin": 35.3,
       "rev_growth": 37.6,
       "target_mean": 204.25,
-      "analyst_upside": 76.4,
+      "analyst_upside": 76.5,
       "beta": 1.81,
       "short_pct": 2.8,
       "insiders_60d": null,
-      "alpha_1m": 6.76,
-      "alpha_3m": -11.99,
+      "alpha_1m": 6.67,
+      "alpha_3m": -12.07,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -16291,7 +16291,7 @@
         211.97,
         207.05,
         208.85,
-        199.82
+        198.85
       ],
       "series_1y": [
         {
@@ -17300,35 +17300,35 @@
         },
         {
           "d": "2026-12-29",
-          "p": 199.82
+          "p": 198.85
         }
       ],
-      "last_price": 199.82,
-      "day_pct": -4.323677280344746,
-      "week_pct": -10.989353646042147,
-      "month_pct": -3.393927673564112,
-      "three_month_pct": -43.866056128325425,
+      "last_price": 198.85,
+      "day_pct": -4.7881254488867615,
+      "week_pct": -11.421444162323494,
+      "month_pct": -3.8628891897118587,
+      "three_month_pct": -44.1385510014889,
       "month_low": 179.5,
       "month_high": 240.62,
       "high_52w": 483.02,
-      "drawdown_52w": -58.63,
-      "rsi14": 45.9,
-      "mm50": 221.79,
-      "mm200": 268.12,
-      "vs_mm50": -9.91,
-      "vs_mm200": -25.47,
+      "drawdown_52w": -58.83,
+      "rsi14": 45.6,
+      "mm50": 221.77,
+      "mm200": 268.11,
+      "vs_mm50": -10.34,
+      "vs_mm200": -25.83,
       "ma_signal": "MM50 < MM200",
-      "rel_vol": 0.18,
-      "forward_pe": 27.5,
+      "rel_vol": 0.19,
+      "forward_pe": 27.4,
       "op_margin": 25.5,
       "rev_growth": 153.7,
       "target_mean": 326.3,
-      "analyst_upside": 63.3,
+      "analyst_upside": 64.1,
       "beta": 3.93,
       "short_pct": 7.4,
       "insiders_60d": "6 ventes (60j)",
-      "alpha_1m": -4.74,
-      "alpha_3m": -40.52,
+      "alpha_1m": -5.21,
+      "alpha_3m": -40.8,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -17405,7 +17405,7 @@
         },
         {
           "d": "2025-12-30",
-          "p": 117483.82
+          "p": 117483.81
         },
         {
           "d": "2026-01-02",
@@ -17413,31 +17413,31 @@
         },
         {
           "d": "2026-01-05",
-          "p": 135317.05
+          "p": 135317.06
         },
         {
           "d": "2026-01-06",
-          "p": 136100.94
+          "p": 136100.92
         },
         {
           "d": "2026-01-07",
-          "p": 138158.61
+          "p": 138158.62
         },
         {
           "d": "2026-01-08",
-          "p": 136002.95
+          "p": 136002.94
         },
         {
           "d": "2026-01-09",
-          "p": 136198.92
+          "p": 136198.91
         },
         {
           "d": "2026-01-12",
-          "p": 136002.95
+          "p": 136002.94
         },
         {
           "d": "2026-01-13",
-          "p": 134827.14
+          "p": 134827.12
         },
         {
           "d": "2026-01-14",
@@ -17477,11 +17477,11 @@
         },
         {
           "d": "2026-01-27",
-          "p": 156285.8
+          "p": 156285.81
         },
         {
           "d": "2026-01-28",
-          "p": 159127.36
+          "p": 159127.38
         },
         {
           "d": "2026-01-29",
@@ -17489,11 +17489,11 @@
         },
         {
           "d": "2026-01-30",
-          "p": 157265.66
+          "p": 157265.67
         },
         {
           "d": "2026-02-02",
-          "p": 147369.2
+          "p": 147369.19
         },
         {
           "d": "2026-02-03",
@@ -17501,7 +17501,7 @@
         },
         {
           "d": "2026-02-04",
-          "p": 165692.34
+          "p": 165692.36
         },
         {
           "d": "2026-02-05",
@@ -17513,11 +17513,11 @@
         },
         {
           "d": "2026-02-09",
-          "p": 163046.77
+          "p": 163046.75
         },
         {
           "d": "2026-02-10",
-          "p": 162458.84
+          "p": 162458.86
         },
         {
           "d": "2026-02-11",
@@ -17545,11 +17545,11 @@
         },
         {
           "d": "2026-02-24",
-          "p": 195969.67
+          "p": 195969.66
         },
         {
           "d": "2026-02-25",
-          "p": 199399.14
+          "p": 199399.12
         },
         {
           "d": "2026-02-26",
@@ -17565,7 +17565,7 @@
         },
         {
           "d": "2026-03-04",
-          "p": 168729.89
+          "p": 168729.88
         },
         {
           "d": "2026-03-05",
@@ -17581,7 +17581,7 @@
         },
         {
           "d": "2026-03-10",
-          "p": 184113.5
+          "p": 184113.52
         },
         {
           "d": "2026-03-11",
@@ -17589,11 +17589,11 @@
         },
         {
           "d": "2026-03-12",
-          "p": 184113.5
+          "p": 184113.52
         },
         {
           "d": "2026-03-13",
-          "p": 179802.17
+          "p": 179802.16
         },
         {
           "d": "2026-03-16",
@@ -17601,23 +17601,23 @@
         },
         {
           "d": "2026-03-17",
-          "p": 189992.58
+          "p": 189992.59
         },
         {
           "d": "2026-03-18",
-          "p": 204298.38
+          "p": 204298.36
         },
         {
           "d": "2026-03-19",
-          "p": 196459.59
+          "p": 196459.58
         },
         {
           "d": "2026-03-20",
-          "p": 195381.77
+          "p": 195381.75
         },
         {
           "d": "2026-03-23",
-          "p": 182545.75
+          "p": 182545.73
         },
         {
           "d": "2026-03-24",
@@ -17641,7 +17641,7 @@
         },
         {
           "d": "2026-03-31",
-          "p": 164169.75
+          "p": 164169.73
         },
         {
           "d": "2026-04-01",
@@ -17649,7 +17649,7 @@
         },
         {
           "d": "2026-04-02",
-          "p": 175166.77
+          "p": 175166.75
         },
         {
           "d": "2026-04-03",
@@ -17677,7 +17677,7 @@
         },
         {
           "d": "2026-04-13",
-          "p": 197357.16
+          "p": 197357.17
         },
         {
           "d": "2026-04-14",
@@ -17693,7 +17693,7 @@
         },
         {
           "d": "2026-04-17",
-          "p": 212085.31
+          "p": 212085.3
         },
         {
           "d": "2026-04-20",
@@ -17713,7 +17713,7 @@
         },
         {
           "d": "2026-04-24",
-          "p": 215521.88
+          "p": 215521.89
         },
         {
           "d": "2026-04-27",
@@ -17725,7 +17725,7 @@
         },
         {
           "d": "2026-04-29",
-          "p": 221904.08
+          "p": 221904.06
         },
         {
           "d": "2026-04-30",
@@ -17737,7 +17737,7 @@
         },
         {
           "d": "2026-05-06",
-          "p": 261179.14
+          "p": 261179.12
         },
         {
           "d": "2026-05-07",
@@ -17753,7 +17753,7 @@
         },
         {
           "d": "2026-05-12",
-          "p": 273943.5
+          "p": 273943.53
         },
         {
           "d": "2026-05-13",
@@ -17761,7 +17761,7 @@
         },
         {
           "d": "2026-05-14",
-          "p": 290635.41
+          "p": 290635.44
         },
         {
           "d": "2026-05-15",
@@ -17773,11 +17773,11 @@
         },
         {
           "d": "2026-05-19",
-          "p": 270506.97
+          "p": 270506.94
         },
         {
           "d": "2026-05-20",
-          "p": 270997.88
+          "p": 270997.91
         },
         {
           "d": "2026-05-21",
@@ -17785,11 +17785,11 @@
         },
         {
           "d": "2026-05-22",
-          "p": 287198.88
+          "p": 287198.84
         },
         {
           "d": "2026-05-26",
-          "p": 293581.03
+          "p": 293581.06
         },
         {
           "d": "2026-05-27",
@@ -17801,7 +17801,7 @@
         },
         {
           "d": "2026-05-29",
-          "p": 311254.84
+          "p": 311254.81
         },
         {
           "d": "2026-06-01",
@@ -17809,7 +17809,7 @@
         },
         {
           "d": "2026-06-02",
-          "p": 353966.44
+          "p": 353966.47
         },
         {
           "d": "2026-06-04",
@@ -17821,27 +17821,27 @@
         },
         {
           "d": "2026-06-08",
-          "p": 290144.5
+          "p": 290144.47
         },
         {
           "d": "2026-06-09",
-          "p": 316164.19
+          "p": 316164.22
         },
         {
           "d": "2026-06-10",
-          "p": 297017.62
+          "p": 297017.59
         },
         {
           "d": "2026-06-11",
-          "p": 293581.03
+          "p": 293581.06
         },
         {
           "d": "2026-06-12",
-          "p": 316655.16
+          "p": 316655.12
         },
         {
           "d": "2026-06-15",
-          "p": 330892.38
+          "p": 330892.34
         },
         {
           "d": "2026-06-16",
@@ -17849,19 +17849,19 @@
         },
         {
           "d": "2026-06-17",
-          "p": 340220.16
+          "p": 340220.19
         },
         {
           "d": "2026-06-18",
-          "p": 355930.22
+          "p": 355930.19
         },
         {
           "d": "2026-06-19",
-          "p": 347584.28
+          "p": 347584.25
         },
         {
           "d": "2026-06-22",
-          "p": 347093.31
+          "p": 347093.34
         },
         {
           "d": "2026-06-23",
@@ -17869,15 +17869,15 @@
         },
         {
           "d": "2026-06-24",
-          "p": 334328.91
+          "p": 334328.94
         },
         {
           "d": "2026-06-25",
-          "p": 352002.72
+          "p": 352002.69
         },
         {
           "d": "2026-06-26",
-          "p": 333347.06
+          "p": 333347.03
         },
         {
           "d": "2026-06-29",
@@ -18383,11 +18383,11 @@
       "three_month_pct": -32.66741773706758,
       "month_low": 171300.0,
       "month_high": 201000.0,
-      "high_52w": 355930.22,
+      "high_52w": 355930.19,
       "drawdown_52w": -49.79,
       "rsi14": 44.4,
       "mm50": 196124.0,
-      "mm200": 238938.22,
+      "mm200": 238938.21,
       "vs_mm50": -8.88,
       "vs_mm200": -25.21,
       "ma_signal": "MM50 < MM200",
@@ -18400,8 +18400,8 @@
       "beta": 1.62,
       "short_pct": null,
       "insiders_60d": null,
-      "alpha_1m": 2.98,
-      "alpha_3m": -29.32,
+      "alpha_1m": 2.97,
+      "alpha_3m": -29.33,
       "earnings_soon": null,
       "earnings_date": null,
       "events": [
@@ -18430,59 +18430,49 @@
       "handle": "@realDonaldTrump",
       "category": "Géopolitique",
       "impact_level": "fort",
-      "headline": "Tensions diplomatiques accrues après les frappes américaines sur Cuba",
-      "quote": "Le président Trump a ordonné des frappes sur Cuba, provoquant une réunion d'urgence du Conseil de sécurité de l'ONU.",
-      "market_impact": "Ce regain de tension géopolitique dans les Caraïbes pourrait entraîner une volatilité accrue sur les marchés financiers et une hausse des prix de l'énergie.",
-      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQR1lVQW94M1BKaF94Uk9qdjg2el9PSW0zcWNGdW02bmR0NEJuM3QzbUFDZElicE9QUmNXc05nU0lxZXZXLXp3RnFJc09CZmNoRnRGaGctcVNpN3d6cmlGUHI2RHpFWXc1bmpuZVRldWJyN3dybXh5enVLOHJRODE3V2F4QmFIdmJVTHBzUjVQemtWdEdMdWI5YlpXTmkwWWcwSkE?oc=5"
+      "headline": "Trump qualifie la Réserve fédérale d'ennemi le plus dangereux du pays",
+      "quote": "Le président Trump a désigné la Réserve fédérale comme l'ennemi le plus dangereux des États-Unis.",
+      "market_impact": "Ces déclarations accroissent l'incertitude sur l'indépendance de la banque centrale, risquant de provoquer une volatilité accrue sur les marchés obligataires et le dollar.",
+      "url": "https://news.google.com/rss/articles/CBMioAJBVV95cUxNRFpVSnB4bUFZaHlMNktVbFhWaHR6S3dCZHNuU0hiZ2s1QlpnZ05oYTFrRnlOOGpPVFFDMEs5RDF4RUFON3l4VlBleW5lTmJ1NHV6N0xyTW9HSldTbk5QX0RqTEwwMHJOaWRTQVNFX0VJTGUxUjBFTkVSbG5QRWlYajl0RzVNdUE3N0xtcE4tZVhhTVE0dlQ5SV9heXE1Mno0UnlHTEd2Ujc4aWR5Z3h6NW5SY1I1ME1WMlA5dENvM0pXcE1NcWFlVzQ5dEw2M29nRlVvcWZTZk5oN0Jabm1xZDkxQ1FrTWpLWjBoVG5vbG1yQXJvQ2h0S3VnOVZET1ZleEM2ZTVaTy1LVjNuWFRYWEJSR05RT3ZuYlpScWsxTE4?oc=5"
     },
     {
       "person": "Donald Trump",
       "handle": "@realDonaldTrump",
       "category": "Géopolitique",
       "impact_level": "fort",
-      "headline": "Remise en cause du statut de Taïwan et des restrictions sur les puces",
-      "quote": "Donald Trump a publiquement qualifié Taïwan de partie intégrante de la Chine, tout en rejetant les restrictions sur les exportations de puces IA.",
-      "market_impact": "Ces déclarations déstabilisent les chaînes d'approvisionnement technologiques mondiales et pèsent sur les actions des fabricants de semi-conducteurs comme Nvidia.",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNQk1WNDhVYXlNUjVLQTkySHlhLVhEaWRVTm1LM2lJNHVFaDlpOHhZSGVqYVZTQWpKaUwyTkV0SjJGajk3RGhqLTZfZDZwZHdOQ1VfdWlmampUS1lidkxqN19PQno1ODNxUnlma1hEb3hOQXlhN3M2S2dxc2syMHdQVHhmZUdrck95MWE2VlNiZkc5eVNvbHpmakY5MnZEemlTTjhtNnp3LWE1bmQwS1Uw0gG0AUFVX3lxTE9WS2pwejFsNm9fSkRiQ3FYajlaUDB1YnpjVGhOS0hkWWxtcVB0Q3hFemRfQ1NnNzluLVFkQW5qVXJ0LXBfSTBlWWVjNDczaEpTRVI3aVZRVk4tNWhiZTlzbDlzUEVpVkRWdjVnSEdKQ2tWTnhaT1ppWUI3eDRYRGNTN3N5dEIzWFVJT3dlM2U0b2NjX01obXlYN0kzTVUzb1ctMjduaDZHeHJya3cyb1loM0V2Qg?oc=5"
+      "headline": "Tensions diplomatiques après les frappes américaines sur Cuba",
+      "quote": "Donald Trump a justifié des frappes sur Cuba en invoquant une menace directe contre les États-Unis.",
+      "market_impact": "L'escalade géopolitique dans les Caraïbes et la convocation du Conseil de sécurité de l'ONU pèsent sur le climat d'investissement et les relations internationales.",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQR1lVQW94M1BKaF94Uk9qdjg2el9PSW0zcWNGdW02bmR0NEJuM3QzbUFDZElicE9QUmNXc05nU0lxZXZXLXp3RnFJc09CZmNoRnRGaGctcVNpN3d6cmlGUHI2RHpFWXc1bmpuZVRldWJyN3dybXh5enVLOHJRODE3V2F4QmFIdmJVTHBzUjVQemtWdEdMdWI5YlpXTmkwWWcwSkE?oc=5"
     },
     {
-      "person": "Kevin Warsh",
-      "handle": "Président de la Fed",
-      "category": "Banques centrales",
-      "impact_level": "fort",
-      "headline": "Conflit ouvert entre la Maison Blanche et la Réserve fédérale",
-      "quote": "Donald Trump a qualifié la Réserve fédérale d'ennemi le plus dangereux du pays, plaçant Kevin Warsh dans une position délicate.",
-      "market_impact": "L'indépendance de la Fed est remise en question, ce qui pourrait provoquer une nervosité sur les marchés obligataires et influencer les décisions sur les taux d'intérêt.",
-      "url": "https://news.google.com/rss/articles/CBMioAJBVV95cUxNRFpVSnB4bUFZaHlMNktVbFhWaHR6S3dCZHNuU0hiZ2s1QlpnZ05oYTFrRnlOOGpPVFFDMEs5RDF4RUFON3l4VlBleW5lTmJ1NHV6N0xyTW9HSldTbk5QX0RqTEwwMHJOaWRTQVNFX0VJTGUxUjBFTkVSbG5QRWlYajl0RzVNdUE3N0xtcE4tZVhhTVE0dlQ5SV9heXE1Mno0UnlHTEd2Ujc4aWR5Z3h6NW5SY1I1ME1WMlA5dENvM0pXcE1NcWFlVzQ5dEw2M29nRlVvcWZTZk5oN0Jabm1xZDkxQ1FrTWpLWjBoVG5vbG1yQXJvQ2h0S3VnOVZET1ZleEM2ZTVaTy1LVjNuWFRYWEJSR05RT3ZuYlpScWsxTE4?oc=5"
-    },
-    {
-      "person": "Jensen Huang",
-      "handle": "PDG NVIDIA",
-      "category": "Science & Tech",
+      "person": "Emmanuel Macron",
+      "handle": "Président de la République",
+      "category": "Géopolitique",
       "impact_level": "moyen",
-      "headline": "Enquêtes judiciaires sur les transferts de serveurs IA vers la Chine",
-      "quote": "La société Megaspeed est poursuivie à Singapour pour le transfert illégal de serveurs équipés de puces Nvidia vers la Chine.",
-      "market_impact": "Ces investigations renforcent la pression réglementaire sur Nvidia concernant le respect des embargos technologiques, risquant de limiter ses revenus sur le marché chinois.",
-      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPRkJWU1h2S21zSXVwMjdHakptSTU5Rnk2VEN6Vzhab0o2Z05pb21Ya0lpZkEzdy03dzk1NjFHQVlULUxzXzQ2WGVSYmxuTFA1S3VwNnN1bnFlYmc5aHRwSXlNUllxV21YaUlmRTh3eHprOXRuaEJaUVk3SG5DZkhSbW8yNXo4Mmo3TDlFckM1YWE4SHhXT0ktSjVXMGU2Z3NmM19WS1FnRzc0dUhIU01xYXlQTmk?oc=5"
+      "headline": "La France dénonce les frappes américaines sur Cuba",
+      "quote": "Emmanuel Macron a qualifié les frappes américaines de violation du droit international et appelé à la retenue.",
+      "market_impact": "Cette divergence diplomatique souligne une fragilisation des relations transatlantiques, pouvant influencer les futures coopérations commerciales et sécuritaires.",
+      "url": "https://news.google.com/rss/articles/CBMiqAJBVV95cUxQb3R0a00xOGFycmczblE0MnFsUF9xYm1JSW1XaVV2N2Nac0lvUXVWUE5veEhQRnNDZXhzb3EzVDRBbVVlLWpnT0tNV3h3bUROUkphWjZFeTE0M3pzZ2hzVzJxTU9lQmJydTZLdzhoMFl0TnBVNE1pZEl0VWZxUEhGRVZfSGFWVTBVaG5PVTFOaTMyM2ZCbjRseS1pSllFVVc2T1c3UVZhMUFfckVPaFYza01tTGRjUWl3WmNxSHltc1pYY0VaLXdKRU5fUDJGZmIzTWNNdkdPWWxqZjM4b2pCbHR4U2NQQ0hGQXBBWVF0bkFROGd5SU9SNjV2WnhwUkhESzRTbUhKenpDeEx3M1hOMUpMTk94dmNDeUxMRjJKMmNXNWs5Nlh3cA?oc=5"
     },
     {
       "person": "Elon Musk",
       "handle": "@elonmusk",
       "category": "Marchés",
       "impact_level": "moyen",
-      "headline": "Distribution massive d'actions SpaceX aux détenteurs de comptes Trump",
-      "quote": "Elon Musk poursuit sa distribution d'actions SpaceX aux enfants possédant des comptes Trump, malgré les critiques sur la gestion des bénéficiaires.",
-      "market_impact": "Cette stratégie renforce l'imbrication entre les intérêts privés de Musk et la sphère politique, influençant potentiellement la perception des investisseurs sur la gouvernance de ses entreprises.",
-      "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNbnhBUndsQ1YtZVlndEJoVzJXeHZ0VnBzVHE4cU4zSW9EMjFNY2lXWk12emRjVnlZQ1JaQVJ3UjhTemxDNnJzNmRQOS1Ed3p6N3FaUmh6Z29va2tIOEJJcjRxZEZyN1ZsNTF6TVRxMktkd0lyS2N0QnIydGhwOU9sV1U1WEctVjJGY1lOelRJTEdMOHVBY293MTlSdF9pNFhOV0RtY2ZiNUN5YUhqZmo0TkUzaXBSX2stZXMta1hSOVJtSmhkM2hZMExRRi0xWTAySmJHSFlkSGtTckRCbHVrVnd4cGhKSUxl?oc=5"
+      "headline": "Elon Musk annonce des perspectives positives pour Nvidia et SpaceX en 2027",
+      "quote": "Elon Musk a partagé des prévisions optimistes concernant les trajectoires de croissance de SpaceX et de Nvidia pour l'année 2027.",
+      "market_impact": "Ces déclarations renforcent la confiance des investisseurs dans les secteurs de l'IA et de l'aérospatial, soutenant potentiellement les valorisations boursières de ces entreprises.",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQWWNmZVB4TTItUEZfdTR4cUFybzZBeFBtZXJnY056Qm9wOGxpeUdFNTVfYlVsTlYyLWNJXzRPOUxPRWYySkVYYk8zSlB2aUdzYmtQUE1ibGFDNUhzRFd2bG5pYzRJYmZXQ3NlLTlXT0tYUGxoNm9IcUlhaHQyeThFMmtlUVhNMi13a1pITG1PLUc4ZTdubWRWMlhQUQ?oc=5"
     },
     {
       "person": "Sam Altman",
       "handle": "PDG OpenAI",
       "category": "Science & Tech",
       "impact_level": "moyen",
-      "headline": "Audition parlementaire sur la sécurité de l'IA prévue en février",
-      "quote": "Les dirigeants des géants de l'IA, dont Sam Altman et Mark Zuckerberg, ont accepté de témoigner devant le Congrès sur les risques de l'IA.",
-      "market_impact": "Cette audition pourrait déboucher sur un cadre réglementaire plus strict pour le secteur de l'intelligence artificielle, impactant les valorisations des entreprises technologiques.",
+      "headline": "Audition au Congrès sur la sécurité de l'IA confirmée pour février",
+      "quote": "Sam Altman, Elon Musk et Mark Zuckerberg ont accepté de témoigner devant le Congrès sur les risques liés à l'IA.",
+      "market_impact": "Cette audition pourrait mener à un durcissement du cadre réglementaire technologique, impactant directement les stratégies de développement des géants de la Silicon Valley.",
       "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPczM1UlRyUi0wTUxMUVlodHdqUjhROURnN2xUbTF1bjZZQzZQREotU1YxeHJkaUZ6VE9FUjhhZnBxamlodFA5VGV3b0JmT1RPUmNBOGowVW9yVl9fZV8tT3FnMTVwQ2xXbjBVQXdGNERWOEVnV0REN3h3TElrd0lOUllDcktoM21zczdBWjNKY2FWMi1zdFNxbEE2ZnhYMVBwNm9tSEpGLURPSGhnczhUVnRjUXVxck0?oc=5"
     }
   ],
@@ -18626,6 +18616,16 @@
     ],
     "latest": [
       {
+        "title": "Marvell et Broadcom au coeur des pénuries de l'optique",
+        "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxON2tFUThyRmVScmUxSU5LSkhfRTA5VllIOHlTbTF5Ul9oZ1l2OEVvMlh6WUFUcm5PX25fVTRZVEMyWXRVMVFwbm9WM1RwR2g2NUlMN09LWTN3aHpZMnlTNGVsWk1kaTJUV25iMUxqMml6Zk5waDg3UW4wdUk1cWhqZFhXOVpjdVRxNG5mVEZnVGRtX2taekZYUmZFOVBxRTRDbW54Q0VUTHFGVWlnTmZrdmxwQlM?oc=5",
+        "when": "2026-12-29T16:00:04+00:00"
+      },
+      {
+        "title": "SES choisi pour la connectivité à bord des avions d'ANA",
+        "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPZTJDcEsyakxIU3FBU21JU0pKRXZsa3pTVjFmeGVXd0ZMcEpyYllrbllNY0lyVWNFdjFkZ3d6Z2g1MXJoU0hab0JMZmNVVC0wZHAyRlpYRnNvNTRMTWszNU9jYXdXRGdRRVpGeHl4WTlTX0hnclFIXzZ4WmNLV0k5YW9MekJhVy1aNVlpVXFVeWxKckNLQkY1QTNtTVg4Yi1hRnE2ZHNGV3YyMmZBaThxc2JTMUM3dw?oc=5",
+        "when": "2026-12-29T15:56:14+00:00"
+      },
+      {
         "title": "Swedbank Robur Fonder augmente sa participation dans Sandvik",
         "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQRm9BTFEydWVBdU9uVVJ4RVdGOEtFMThsRmFadFdmbDBqQlR2dU1iWWVLaFExQkV4NWs1alFsMTM0aTNtaHZTaHRxWC0xU0xfRjVVM0hRcnB2ajBZV3hvVnpLdTBWWUZJV2Zqc1Z3eGpSSmprdEF6dDBKM0llUTQtQXpHOWpMdk1RT1NsZEt4dzd6dDAzZE1WUHBMdV9jQTYwOWVCR0x0aHpJTHNFTFRIN0NJc256djlLazJhaA?oc=5",
         "when": "2026-12-29T15:43:09+00:00"
@@ -18664,16 +18664,6 @@
         "title": "Julius Bär met fin aux procédures liées à l'affaire Madoff",
         "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPVzFwWmhkVUZac25Eek9xNFlDMGt1dHRfS0NGa2FjVi02dXJyWDZhN2QwZ3lWZlBQSHNELWFFREFMT0twV3FzWV9haEItdS11d0I3Y2ZXM1NIU3lHYUNVVjRnRWN0YVBaQi1vNDJwREZwR1dqVHltRjI0U0VHOEZub3YwdGJKYUF0b01XTmloX2oyeUhqOTZMc2Vta3Zob1hpZTFaOURteW8yUlg2ZHNwZ3NRaXZVWEVTY3c?oc=5",
         "when": "2026-12-29T14:28:31+00:00"
-      },
-      {
-        "title": "Amigo Resources restructure les modalités de l'acquisition de Kamiesberg",
-        "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPSVFSYUV5eldDWmxJeVRMa1ZwelM2X01kenZVQ0MzV3dwbXA3bTJtTnV2YnN4TUJhLTNSRDZzR1VZOGpoeEJ1NHhQTmtmamh5dC0zVUt2X1VkTjJROGNxZUU4U1lPNV9ac1ZPLVZjUWp4X1VSRjZqSDNkMkgxcFBiSjdiMkt2YmFRYk5zS0JUc0VjS0VSWlViYTY5Z1BwbTZaRkdEa19xWkpOTEFSalZOQVpKaEFKbG1Fa2pjTFpxQTFKSnJsNDZtbTlwUG1QZw?oc=5",
-        "when": "2026-12-29T14:08:12+00:00"
-      },
-      {
-        "title": "Muse parvient à faire oublier la facture IA de Meta",
-        "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPVWJuQkxvOWYyV21oMnpUSXBqM0J6WEhNaGhOa3JKNnRTMlhSQlBoV1N1VWRvamFrZWhQczM3Tk9WRlZDSUlQQnVzTnIwcVFFMzZMb3d4VXF0R2MwcE80cU9VSmxhZmVBcE1FbjlPRnBwLTcteU00bl9PZEtlZGc2aDZhR2VXYktHcWxJS1pKX1JBYWdRN3lWUFpmVGVqRFJ4U0FzMTNjcFM1X2lmZXkxblJvY19TWFFGLS1sS3oxdm5FLXRGNlRsUVBkWmlzQlF0eXVxeA?oc=5",
-        "when": "2026-12-29T14:05:52+00:00"
       }
     ]
   }
