@@ -4,9 +4,10 @@ import shutil
 
 # Le logo (pièce d'or, taureau et courbe) est déjà dessiné dans le dossier « logo » :
 # - icon.svg : version simplifiée, lisible en tout petit (titre du terminal, onglet du navigateur)
+# - taureau.svg : le taureau qui grimpe, à droite du titre sur ordinateur
 # - icon-192 / icon-512 : la pièce seule ; icon-app-* : la pièce sur fond bleu nuit, pour l'écran d'accueil
 LOGO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo")
-LOGO_FILES = ("icon.svg", "icon-192.png", "icon-512.png", "icon-app-192.png", "icon-app-512.png")
+LOGO_FILES = ("icon.svg", "taureau.svg", "icon-192.png", "icon-512.png", "icon-app-192.png", "icon-app-512.png")
 
 
 def generate_pwa_assets(site_dir: str = "site") -> None:

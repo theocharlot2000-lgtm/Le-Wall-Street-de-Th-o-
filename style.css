@@ -37,6 +37,12 @@ body {
   padding: 18px 24px;
   margin-bottom: 14px;
 }
+.hero-bull { display: none; }
+@media (min-width: 1100px) {  /* en dessous, les voyants des Bourses ont besoin de la place */
+  .hero { position: relative; overflow: hidden; }
+  .hero-bull { display: block; position: absolute; right: 6px; bottom: 0; width: 240px; height: auto; pointer-events: none; }
+  .hero .markets, .hero-sub { padding-right: 226px; }  /* rien ne passe sous le taureau */
+}
 .hero-tag {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px; font-weight: 700; letter-spacing: 2px;
