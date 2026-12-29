@@ -5,17 +5,7 @@
     "tv": "EURONEXT:SU",
     "sector": "Industrie & Énergie",
     "lang": "fr",
-    "alert_pct": 4.0,
-    "buy_below": null,
-    "sell_above": null
-  },
-  {
-    "name": "Air Liquide",
-    "yf": "AI.PA",
-    "tv": "EURONEXT:AI",
-    "sector": "Industrie & Énergie",
-    "lang": "fr",
-    "alert_pct": 4.0,
+    "alert_pct": 4,
     "buy_below": null,
     "sell_above": null
   },
@@ -25,7 +15,7 @@
     "tv": "NASDAQ:INTC",
     "sector": "Semi-conducteurs & IA",
     "lang": "both",
-    "alert_pct": 5.0,
+    "alert_pct": 5,
     "buy_below": null,
     "sell_above": null
   },
@@ -35,7 +25,7 @@
     "tv": "SPCX",
     "sector": "Aérospatial & Défense",
     "lang": "both",
-    "alert_pct": 5.0,
+    "alert_pct": 5,
     "buy_below": null,
     "sell_above": null
   },
@@ -55,7 +45,7 @@
     "tv": "NASDAQ:MU",
     "sector": "Semi-conducteurs & IA",
     "lang": "both",
-    "alert_pct": 5.0,
+    "alert_pct": 5,
     "buy_below": null,
     "sell_above": null
   },
@@ -65,7 +55,7 @@
     "tv": "EURONEXT:HO",
     "sector": "Aérospatial & Défense",
     "lang": "fr",
-    "alert_pct": 4.0,
+    "alert_pct": 4,
     "buy_below": null,
     "sell_above": null
   },
@@ -85,7 +75,7 @@
     "tv": "KRX:000660",
     "sector": "Semi-conducteurs & IA",
     "lang": "both",
-    "alert_pct": 5.0,
+    "alert_pct": 5,
     "buy_below": null,
     "sell_above": null
   },
@@ -95,7 +85,7 @@
     "tv": "NASDAQ:NVDA",
     "sector": "Semi-conducteurs & IA",
     "lang": "both",
-    "alert_pct": 5.0,
+    "alert_pct": 5,
     "buy_below": null,
     "sell_above": null
   },
@@ -105,7 +95,7 @@
     "tv": "NASDAQ:AMD",
     "sector": "Semi-conducteurs & IA",
     "lang": "both",
-    "alert_pct": 5.0,
+    "alert_pct": 5,
     "buy_below": null,
     "sell_above": null
   },
@@ -115,7 +105,7 @@
     "tv": "HKEX:1211",
     "sector": "Tech & Auto",
     "lang": "both",
-    "alert_pct": 5.0,
+    "alert_pct": 5,
     "buy_below": null,
     "sell_above": null
   },
@@ -125,7 +115,7 @@
     "tv": "EURONEXT:SAF",
     "sector": "Aérospatial & Défense",
     "lang": "fr",
-    "alert_pct": 4.0,
+    "alert_pct": 4,
     "buy_below": null,
     "sell_above": null
   },
@@ -135,7 +125,7 @@
     "tv": "EURONEXT:EXA",
     "sector": "Aérospatial & Défense",
     "lang": "fr",
-    "alert_pct": 5.0,
+    "alert_pct": 5,
     "buy_below": null,
     "sell_above": null
   },
@@ -145,7 +135,7 @@
     "tv": "NYSE:ORCL",
     "sector": "Tech & Cloud",
     "lang": "both",
-    "alert_pct": 5.0,
+    "alert_pct": 5,
     "buy_below": null,
     "sell_above": null
   },
@@ -155,7 +145,7 @@
     "tv": "NASDAQ:ALAB",
     "sector": "Semi-conducteurs & IA",
     "lang": "en",
-    "alert_pct": 6.0,
+    "alert_pct": 6,
     "buy_below": null,
     "sell_above": null
   },
