@@ -1975,8 +1975,8 @@ __STYLE_CSS__
         });
         return [...[...off].map((x) => new Date(x)), utc(y, 1, 2), utc(y, 1, 3), utc(y, 12, 31)];
       }
-      // Hong Kong suit le calendrier lunaire : dates officielles à compléter chaque année.
-      // Sans liste pour l'année en cours, le voyant de Hong Kong ne s'affiche pas.
+      // Hong Kong et Shenzhen suivent le calendrier lunaire : dates officielles à compléter chaque année.
+      // Sans liste pour l'année en cours, le voyant concerné ne s'affiche pas.
       const HONG_KONG = {
         2026: { closed: ["12-25"], early: ["12-24", "12-31"] },
         2027: {
@@ -1984,7 +1984,17 @@ __STYLE_CSS__
           early: ["02-05", "12-24", "12-31"],
         },
       };
-      const hongKong = (y, kind) => HONG_KONG[y][kind].map((d) => new Date(`${y}-${d}`));
+      const SHENZHEN = {
+        2026: { closed: [], early: [] },
+        2027: {
+          closed: [
+            "01-01", "02-05", "02-08", "02-09", "02-10", "02-11", "02-12", "04-05", "05-03", "05-04", "05-05",
+            "06-09", "09-15", "10-01", "10-04", "10-05", "10-06", "10-07",
+          ],
+          early: [],
+        },
+      };
+      const listed = (list, y, kind) => list[y][kind].map((d) => new Date(`${y}-${d}`));
 
       const MARKETS = [
         {
@@ -2001,11 +2011,6 @@ __STYLE_CSS__
           early: (y) => [weekdayUpTo(utc(y, 12, 24)), weekdayUpTo(utc(y, 12, 31))], earlyClose: 750,
         },
         {
-          name: "Francfort", zone: "Europe/Berlin", open: 540, close: 1050,
-          closed: (y) => [utc(y, 1, 1), plus(easter(y), -2), plus(easter(y), 1), utc(y, 5, 1), utc(y, 12, 24), utc(y, 12, 25), utc(y, 12, 26), utc(y, 12, 31)],
-          early: (y) => [weekdayUpTo(utc(y, 12, 30))], earlyClose: 840,
-        },
-        {
           name: "New York", zone: "America/New_York", open: 570, close: 960,
           closed: (y) => [
             utc(y, 1, 1).getUTCDay() === 6 ? utc(y, 1, 1) : observed(utc(y, 1, 1)),
@@ -2018,7 +2023,11 @@ __STYLE_CSS__
         { name: "Tokyo", zone: "Asia/Tokyo", open: 540, close: 930, lunch: [690, 750], closed: japan, early: () => [] },
         {
           name: "Hong Kong", zone: "Asia/Hong_Kong", open: 570, close: 960, lunch: [720, 780],
-          closed: (y) => hongKong(y, "closed"), early: (y) => hongKong(y, "early"), earlyClose: 720, years: HONG_KONG,
+          closed: (y) => listed(HONG_KONG, y, "closed"), early: (y) => listed(HONG_KONG, y, "early"), earlyClose: 720, years: HONG_KONG,
+        },
+        {
+          name: "Shenzhen", zone: "Asia/Shanghai", open: 570, close: 900, lunch: [690, 780],
+          closed: (y) => listed(SHENZHEN, y, "closed"), early: () => [], years: SHENZHEN,
         },
       ];
 
