@@ -62,6 +62,7 @@ __STYLE_CSS__
       <button class="tv-tab" data-tab="pane-risk">🛡️ Risques</button>
       <button class="tv-tab" data-tab="pane-corr">🧬 Corrélations</button>
       <button class="tv-tab" data-tab="pane-news">📰 Actus Live</button>
+      <button class="tv-tab" data-tab="pane-zb">🗞️ Zonebourse</button>
       <button class="tv-tab" data-tab="pane-watchlist">⚙️ Ma Watchlist</button>
       <!-- Pour rouvrir l'onglet : enlever « disabled » et la mention « Coming soon » -->
       <button class="tv-tab" data-tab="pane-portfolio" disabled>💼 Mon portefeuille <small>Coming soon</small></button>
@@ -250,6 +251,18 @@ __STYLE_CSS__
 
     <div id="pane-corr" class="tab-pane">
       __CORR_PANE__
+    </div>
+
+    <div id="pane-zb" class="tab-pane">
+      <div class="panel">
+        <div class="panel-bar"><span>🗞️ Zonebourse — l'actualité à retenir</span><span class="sym">Mis à jour le __UPDATED__</span></div>
+        <div class="tool-body">
+          <div class="zb-grid" id="zb-list"></div>
+          <p class="tool-note" id="zb-empty" hidden>Aucun titre trouvé pour le moment. Tu peux aller directement sur leur site.</p>
+          <div class="flt-group"><a class="flt-btn" href="https://www.zonebourse.com/" target="_blank" rel="noopener">Ouvrir Zonebourse ↗</a></div>
+          <p class="tool-note">Titres de Zonebourse, trouvés avec Google Actualités à chaque mise à jour du terminal. Les articles se lisent sur leur site, certains demandent un compte. Golden Bull Trading n'est pas lié à Zonebourse.</p>
+        </div>
+      </div>
     </div>
 
     <div id="pane-news" class="tab-pane">
@@ -2293,6 +2306,35 @@ __STYLE_CSS__
         $("sim-form").addEventListener("submit", (e) => { e.preventDefault(); simulate(); document.activeElement.blur(); });
         setDate(monthsAgo(12));
         simulate();
+      });
+
+      // --- Zonebourse
+      const ZONEBOURSE = __ZONEBOURSE_JSON__;
+      onOpen("pane-zb", () => {
+        const parisDay = (date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(date);
+        const clock = (iso) => {
+          const date = new Date(iso);
+          const hour = date.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).replace(":", "h");
+          const ago = Math.round((utcDay(parisToday()) - utcDay(parisDay(date))) / DAY);
+          return `${ago <= 0 ? "Aujourd'hui" : ago === 1 ? "Hier" : frDate(parisDay(date), { weekday: "long", day: "numeric", month: "long" })} ${hour}`;
+        };
+        const groups = [["mine", "🎯 Sur tes entreprises"], ["key", "📌 L'essentiel des marchés"], ["latest", "🕐 Derniers titres"]].filter(([k]) => (ZONEBOURSE[k] || []).length);
+        $("zb-list").replaceChildren(...groups.map(([k, title]) => {
+          const box = el("section", "rk-card");
+          const ul = el("ul", "zb-items");
+          ul.append(...ZONEBOURSE[k].filter((n) => n.link.startsWith("https://")).map((n) => {
+            const li = el("li");
+            const a = el("a", "", n.title);
+            a.href = n.link;
+            a.target = "_blank";
+            a.rel = "noopener";
+            li.append(a, el("small", "", [clock(n.when), ...(n.who || [])].join(" • ")));
+            return li;
+          }));
+          box.append(el("h3", "", title), ul);
+          return box;
+        }));
+        $("zb-empty").hidden = groups.length > 0;
       });
 
       // --- Risques : portefeuille fictif à parts égales sur les valeurs suivies

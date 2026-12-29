@@ -38,12 +38,14 @@ def save_cache(
     radar_x: list[dict],
     updated_str: str,
     path: str = CACHE_PATH,
+    zonebourse: dict | None = None,
 ) -> None:
     payload = _sanitize({
         "updated_str": updated_str,
         "thermometer": thermometer,
         "market_data": market_data,
         "radar_x": radar_x,
+        "zonebourse": zonebourse or {},
     })
     with open(path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)

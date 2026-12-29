@@ -319,6 +319,7 @@ def build_terminal_html(
     updated_str: str,
     changes: str = "",
     simulator: dict | None = None,
+    zonebourse: dict | None = None,
     template_path: str = "template.html",
     style_path: str = "style.css",
 ) -> str:
@@ -706,6 +707,7 @@ def build_terminal_html(
         .replace("__UPDATED__", html.escape(updated_str))
         .replace("__STALE_NOTICE__", _stale_notice(market_data, thermometer))
         .replace("__CHANGES__", changes)
+        .replace("__ZONEBOURSE_JSON__", _json_script(zonebourse or {}))
         .replace("__RISK_JSON__", _json_script(_risk_assets(market_data)))
         .replace("__RADAR_JSON__", _json_script(_radar_people()))
         .replace("__EVENTS_JSON__", _json_script(_upcoming_events(market_data)))

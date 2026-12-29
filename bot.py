@@ -59,6 +59,7 @@ from pwa_assets import generate_pwa_assets
 from resultats import attach_sheets, build_results_block, update_watch
 from suivi import build_reminders_block, journal_reminders
 from terminal_builder import build_simulator_data, build_terminal_html
+from zonebourse import fetch_or_cached as fetch_zonebourse
 
 
 SENDER_NAME = "Golden Bull Trading"
@@ -104,6 +105,7 @@ def main() -> None:
     thermometer = fetch_macro_thermometer()
     macro_news = fetch_macro_news()
     radar_news = fetch_radar_x_news()
+    zonebourse = fetch_zonebourse(prev_cache)
     news_by_company = {
         company: fetch_recent_news(company, cfg)
         for company, cfg in WATCHLIST.items()
@@ -144,7 +146,7 @@ def main() -> None:
     market_overview = ai_result["market_overview"]
     macro_highlights = ai_result["macro_highlights"]
     radar_x = merge_radar_x(ai_result["radar_x"], prev_cache)
-    save_cache(thermometer, market_data, radar_x, updated_str)
+    save_cache(thermometer, market_data, radar_x, updated_str, zonebourse=zonebourse)
     structured_news = ai_result["watchlist"]
 
     print("Calcul du régime de marché, matrice de corrélation et alertes...")
@@ -203,6 +205,7 @@ def main() -> None:
         market_data,
         updated_str,
         changes=changes,
+        zonebourse=zonebourse,
         simulator=build_simulator_data(market_data, series_by_ticker.get(SPX_TICKER, []), fetch_close_series),
     )
     with open("site/index.html", "w", encoding="utf-8") as f:
