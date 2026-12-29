@@ -176,7 +176,18 @@ __STYLE_CSS__
 
     <!-- Appareil connecté : barre d'ajout, et « Retirer » sur chaque carte. Sinon : un simple bouton. -->
     <div class="wl-quick">
-      <button type="button" class="flt-btn" id="wl-quick-open">✏️ Modifier la liste</button>
+      <div class="my-list" id="my-list" hidden>
+        <form class="wl-quick-form" id="my-form" autocomplete="off">
+          <input type="text" id="my-name" class="search-input" list="my-known" maxlength="60" spellcheck="false" enterkeyhint="done" aria-label="Entreprise à ajouter à ta liste" placeholder="Ajoute une entreprise (ex. Apple)" />
+          <button type="submit" class="wl-save-btn">Ajouter</button>
+          <datalist id="my-known"></datalist>
+        </form>
+        <p class="my-info">Ta liste à toi, sans compte : elle reste sur cet appareil et ne change rien pour les autres.
+          <button type="button" class="link-btn" id="my-reset" hidden>Revenir à la liste de départ</button>
+          <button type="button" class="link-btn" id="wl-quick-open">Propriétaire du terminal ? Connecte cet appareil</button></p>
+        <p class="wl-quick-msg" id="my-msg" role="status"></p>
+        <div class="my-cards" id="my-cards"></div>
+      </div>
       <form class="wl-quick-form" id="wl-quick-form" autocomplete="off" hidden>
         <input type="text" id="wl-quick-name" class="search-input" maxlength="60" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Entreprise à ajouter" placeholder="Entreprise (ex. Airbus)" />
         <button type="submit" class="wl-save-btn">Ajouter</button>
@@ -493,6 +504,11 @@ __STYLE_CSS__
             <button type="button" id="wl-auth-btn" class="flt-btn">Connecter cet appareil</button>
           </div>
 
+          <div class="wl-guest">
+            <p>Ces réglages changent la liste de <b>tout le monde</b> : ils sont réservés au propriétaire du terminal. Pour ajouter ou retirer des entreprises <b>juste pour toi</b>, sans compte ni clé, c'est ici :</p>
+            <button type="button" class="wl-save-btn" id="wl-guest-go">Aller à ma liste</button>
+          </div>
+
           <form class="wl-form" id="wl-add-form" autocomplete="off">
             <div class="wl-field">
               <label for="wl-name">Nom de l'actif *</label>
@@ -589,7 +605,9 @@ __STYLE_CSS__
       <h2 id="wl-connect-title">Connecter cet appareil</h2>
       <button type="button" class="wl-dialog-close" id="wl-connect-close" aria-label="Fermer">✕</button>
     </div>
-    <p>Ce terminal est public : pour être le seul à pouvoir changer la liste, il faut une clé GitHub. C'est à faire une seule fois par appareil.</p>
+    <p class="wl-dialog-friend">🔒 <b>Réservé au propriétaire du terminal.</b> Tu es un ami ? Pas besoin de clé ni de compte : tu as ta liste à toi.
+      <button type="button" class="wl-save-btn" id="wl-connect-friend">Aller à ma liste</button></p>
+    <p>Pour le propriétaire : une clé GitHub, à créer une seule fois par appareil.</p>
     <ol>
       <li>
         Ouvre le formulaire, il est déjà rempli.
@@ -1813,27 +1831,137 @@ __STYLE_CSS__
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "wl-card-btn";
-          btn.addEventListener("click", () => toggle(key));
+          btn.addEventListener("click", () => (guest() ? myToggle(key) : toggle(key)));
           if (el.matches(".card")) el.querySelector(".card-foot").prepend(btn);
           else el.lastElementChild.append(btn);
         });
       }
 
+      // --- Liste personnelle d'un visiteur : gardée dans son navigateur, sans compte ni clé ---------
+      // Elle ne touche jamais à la liste du terminal. Une entreprise ajoutée ici a son cours et son graphique
+      // TradingView, mais pas d'analyse IA : celle-ci est préparée le matin pour la liste du terminal.
+      const MY_KEY = "gbt_ma_liste", MY_MAX = 30;
+      const KNOWN = Object.entries({
+        "NASDAQ": "Apple AAPL|Microsoft MSFT|Alphabet (Google) GOOGL|Amazon AMZN|Meta (Facebook) META|Tesla TSLA|Netflix NFLX|Palantir PLTR|Broadcom AVGO|Qualcomm QCOM|Adobe ADBE|Cisco CSCO|PayPal PYPL|Starbucks SBUX|Costco COST|Walmart WMT|PepsiCo PEP|Airbnb ABNB|Booking BKNG|Moderna MRNA|CrowdStrike CRWD|Arm ARM|Coinbase COIN|Robinhood HOOD|Strategy (MicroStrategy) MSTR|Marvell MRVL|Super Micro Computer SMCI|Applied Materials AMAT|Lam Research LRCX|MercadoLibre MELI|Shopify SHOP|Datadog DDOG|Texas Instruments TXN|Rocket Lab RKLB|SoFi SOFI|AST SpaceMobile ASTS|Lululemon LULU|NVIDIA NVDA|AMD AMD|Intel INTC|Micron Technology MU|ETF Nasdaq 100 QQQ",
+        "NYSE": "TSMC TSM|Berkshire Hathaway BRK.B|JPMorgan JPM|Visa V|Mastercard MA|Disney DIS|Coca-Cola KO|McDonald's MCD|Nike NKE|Johnson & Johnson JNJ|Pfizer PFE|Eli Lilly LLY|Novo Nordisk NVO|ExxonMobil XOM|Chevron CVX|Boeing BA|Lockheed Martin LMT|RTX RTX|Uber UBER|Salesforce CRM|Alibaba BABA|Sony SONY|Toyota TM|Ferrari RACE|Spotify SPOT|Goldman Sachs GS|Bank of America BAC|Procter & Gamble PG|Home Depot HD|Caterpillar CAT|GE Aerospace GE|IBM IBM|Nio NIO|Snowflake SNOW|ServiceNow NOW|Roblox RBLX|Reddit RDDT|Ford F|General Motors GM|Oracle ORCL",
+        "EURONEXT": "LVMH MC|Hermès RMS|L'Oréal OR|TotalEnergies TTE|Airbus AIR|BNP Paribas BNP|Société Générale GLE|Crédit Agricole ACA|AXA CS|Sanofi SAN|Danone BN|Vinci DG|Orange ORA|Renault RNO|Stellantis STLAP|Michelin ML|Kering KER|Capgemini CAP|Dassault Systèmes DSY|Dassault Aviation AM|STMicroelectronics STMPA|Pernod Ricard RI|Carrefour CA|Engie ENGI|Veolia VIE|Saint-Gobain SGO|Legrand LR|EssilorLuxottica EL|Publicis PUB|Bouygues EN|Accor AC|ArcelorMittal MT|Alstom ALO|Ubisoft UBI|Air France-KLM AF|Soitec SOI|Nexans NEX|Eurofins ERF|Valeo FR|OVHcloud OVH|Schneider Electric SU|Air Liquide AI|Thales HO|Safran SAF|ASML ASML|Adyen ADYEN|ING INGA|Heineken HEIA",
+        "XETR": "Siemens SIE|SAP SAP|Allianz ALV|BMW BMW|Mercedes-Benz MBG|Volkswagen VOW3|Porsche P911|Adidas ADS|Rheinmetall RHM|Infineon IFX|Siemens Energy ENR|Bayer BAYN|BASF BAS|Deutsche Bank DBK",
+        "BINANCE": "Bitcoin BTCUSDT|Ethereum ETHUSDT|Solana SOLUSDT|XRP XRPUSDT|BNB BNBUSDT|Dogecoin DOGEUSDT|Cardano ADAUSDT",
+        "AMEX": "ETF S&P 500 SPY"
+      }).flatMap(([place, list]) => list.split("|").map((x) => { const i = x.lastIndexOf(" "); return { name: x.slice(0, i), tv: `${place}:${x.slice(i + 1)}` }; }));
+      const plain = (text) => String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+      const guest = () => !load(TOKEN_KEY);
+      const mine = (() => {
+        let raw = {};
+        try { raw = JSON.parse(load(MY_KEY) || "{}") || {}; } catch { /* liste illisible : on repart de zéro */ }
+        const texts = (v) => (Array.isArray(v) ? v : []);
+        return {
+          off: texts(raw.off).filter((x) => typeof x === "string"),
+          own: texts(raw.own).filter((x) => x && typeof x.name === "string" && /^[A-Z0-9_]+:[A-Z0-9._!-]+$/.test(x.tv)).map(({ name, tv }) => ({ name, tv })).slice(0, MY_MAX),
+        };
+      })();
+
+      function myChanged(message) {
+        store(MY_KEY, mine.off.length || mine.own.length ? JSON.stringify(mine) : "");
+        $("my-msg").textContent = message;
+        render(false);
+      }
+      function myToggle(key) {
+        const { name } = find(PAGE_LIST, key), back = mine.off.includes(key);
+        mine.off = back ? mine.off.filter((x) => x !== key) : [...mine.off, key];
+        myChanged(back ? `${name} est de retour dans ta liste.` : `${name} est retirée de ta liste. Pour la remettre, tape son nom ci-dessus.`);
+      }
+      function myAdd(text) {
+        const want = plain(text);
+        if (!want) return "Écris le nom d'une entreprise.";
+        const code = text.trim().toUpperCase();
+        const same = (x) => plain(x.name) === want || x.tv === code || x.tv.split(":")[1] === code;
+        const inPage = PAGE_LIST.find((x) => plain(x.name) === want || (x.tv && same(x)));
+        const starts = KNOWN.filter((x) => want.length > 2 && plain(x.name).startsWith(want));
+        const hit = KNOWN.find(same) || (starts.length === 1 ? starts[0] : null) || (/^[A-Z0-9_]+:[A-Z0-9._!-]+$/.test(code) ? { name: code, tv: code } : null);
+        const page = inPage || (hit && PAGE_LIST.find((x) => x.tv === hit.tv));
+        if (page) {
+          const key = keyOf(page.name);
+          if (!mine.off.includes(key)) return `${page.name} est déjà dans ta liste.`;
+          myToggle(key);
+          return "";
+        }
+        if (!hit) return starts.length > 1 ? `Laquelle ? ${starts.slice(0, 4).map((x) => x.name).join(", ")}.`
+          : `Je ne connais pas « ${text.trim()} ». Cherche-la sur tradingview.com et tape son code complet, par exemple NASDAQ:AAPL.`;
+        if (mine.own.some((x) => x.tv === hit.tv)) return `${hit.name} est déjà dans ta liste.`;
+        if (mine.own.length >= MY_MAX) return `${MY_MAX} ajouts au maximum : retires-en un d'abord.`;
+        mine.own.push(hit);
+        myChanged(`${hit.name} est dans ta liste, ici et dans « Graphiques ».`);
+        return "";
+      }
+
+      const button = (cls, text, action) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = text; b.addEventListener("click", action); return b; };
+      function renderMine() {
+        const on = guest(), own = on ? mine.own.filter((x) => !PAGE_LIST.some((p) => p.tv === x.tv)) : [];
+        $("my-reset").hidden = !mine.off.length && !mine.own.length;
+        // Pastilles de « Graphiques »
+        switcher.querySelectorAll(".pill:not(.pinned):not(.my-pill)").forEach((pill) => {
+          const asset = ASSETS.find((a) => a.tv === pill.dataset.tv);
+          pill.hidden = on && !!asset && mine.off.includes(keyOf(asset.name));
+        });
+        switcher.querySelectorAll(".my-pill").forEach((pill) => pill.remove());
+        own.forEach((x) => { const pill = button("pill my-pill", x.name, () => selectSymbol(x.tv, x.name)); pill.dataset.tv = x.tv; switcher.append(pill); });
+        // Cartes : on ne recharge que ce qui change, et seulement quand la page est ouverte (TradingView a besoin de sa taille)
+        const cards = $("my-cards");
+        [...cards.children].forEach((card) => { if (!own.some((x) => x.tv === card.dataset.tv)) card.remove(); });
+        own.forEach((x) => {
+          if ([...cards.children].some((card) => card.dataset.tv === x.tv)) return;
+          const card = document.createElement("article"), box = document.createElement("div"), foot = document.createElement("div"), title = document.createElement("h3");
+          card.className = "card my-card";
+          card.dataset.tv = x.tv;
+          title.textContent = x.name;
+          box.className = "my-widget";
+          box.id = `my-widget-${x.tv.replace(/\W/g, "-")}`;
+          foot.className = "card-foot";
+          foot.append(
+            button("wl-card-btn", "✕ Retirer", () => { mine.own = mine.own.filter((y) => y.tv !== x.tv); myChanged(`${x.name} est retirée de ta liste.`); }),
+            button("load-chart-btn", "📊 Voir le graphique", () => { selectSymbol(x.tv, x.name); $("cockpit").scrollIntoView({ behavior: "smooth", block: "start" }); }),
+          );
+          card.append(title, box, foot);
+          cards.append(card);
+        });
+        mountMine();
+      }
+      function mountMine() {
+        if (!$("pane-list").classList.contains("active")) return;
+        $("my-cards").querySelectorAll(".my-widget:empty").forEach((box) => mountWidget(box.id, "https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js", {
+          symbol: box.closest(".my-card").dataset.tv, width: "100%", height: "100%", locale: "fr", dateRange: "3M", colorTheme: "dark", isTransparent: true, autosize: true,
+        }));
+      }
+      document.querySelector('.tv-tab[data-tab="pane-list"]').addEventListener("click", mountMine);
+      $("my-known").append(...KNOWN.map((x) => { const o = document.createElement("option"); o.value = x.name; return o; }));
+      $("my-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const problem = myAdd($("my-name").value);
+        if (problem) { $("my-msg").textContent = problem; return; }
+        e.target.reset();
+      });
+      $("my-name").addEventListener("input", () => { $("my-msg").textContent = ""; });
+      $("my-reset").addEventListener("click", () => { mine.off = []; mine.own = []; myChanged("Ta liste est revenue au départ."); });
+      const toMyList = () => { closeConnect(); goTo("pane-list"); $("my-name").focus(); };
+      $("wl-connect-friend").addEventListener("click", toMyList);
+      $("wl-guest-go").addEventListener("click", toMyList);
+
       let goneBefore = "";
       function renderCards() {
-        document.querySelectorAll(".wl-card-btn").forEach((btn) => {
+        document.querySelectorAll("#cards-grid .wl-card-btn, #screener-tbody .wl-card-btn").forEach((btn) => {
           const el = btn.closest(".card, .scr-row");
           const key = keyOf(el.dataset.name);
           const { name } = find(PAGE_LIST, key);
           const out = !find(items, key);
-          el.classList.toggle("wl-gone", !find(saved, key));      // retirée et enregistrée
+          el.classList.toggle("wl-gone", guest() ? mine.off.includes(key) : !find(saved, key));  // retirée et enregistrée
           el.classList.toggle("wl-out", out);                     // retirée, pas encore enregistrée
           const small = el.matches(".scr-row");
           btn.textContent = out ? (small ? "↩︎" : "↩︎ Garder") : (small ? "✕" : "✕ Retirer");
           btn.title = out ? `Garder ${name}` : `Retirer ${name} de la liste`;
           btn.setAttribute("aria-label", btn.title);
         });
-        const gone = PAGE_LIST.filter((x) => !find(saved, keyOf(x.name))).map((x) => x.name).join("|");
+        const gone = PAGE_LIST.filter((x) => (guest() ? mine.off.includes(keyOf(x.name)) : !find(saved, keyOf(x.name)))).map((x) => x.name).join("|");
         if (gone !== goneBefore) { goneBefore = gone; applyFiltersAndSort(); }
       }
 
@@ -2021,7 +2149,7 @@ __STYLE_CSS__
         const n = count(ch);
         document.body.classList.toggle("wl-owner", connected);
         document.body.classList.toggle("wl-busy", phase === "saving");
-        $("wl-quick-open").hidden = connected;
+        $("my-list").hidden = connected;
         $("wl-quick-form").hidden = !connected;
         $("wl-auth-badge").textContent = connected ? "✅ Appareil connecté" : "🔒 Appareil non connecté";
         $("wl-auth-badge").className = `wl-badge ${connected ? "ok" : "ko"}`;
@@ -2030,6 +2158,7 @@ __STYLE_CSS__
         $("wl-push-btn").disabled = !n || !items.length || !radar.length || phase === "saving";
         $("wl-status").textContent = tabNote || (n ? `À enregistrer : ${describe(ch)}` : "Aucun changement en attente.");
         renderCards();
+        renderMine();
         renderChips();
         renderPeople();
         renderBar();

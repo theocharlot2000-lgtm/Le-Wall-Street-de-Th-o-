@@ -606,6 +606,20 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
 }
 .wl-del-btn:hover { background: #dc2626; color: #ffffff; }
 
+/* Liste personnelle d'un visiteur */
+.my-info { margin: 8px 2px 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.link-btn { background: none; border: 0; padding: 4px 0; margin-left: 10px; font: inherit; font-weight: 700; color: var(--yellow); text-decoration: underline; cursor: var(--hand); }
+.my-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.my-cards:empty { display: none; }
+.my-card { display: flex; flex-direction: column; gap: 10px; }
+.my-card h3 { margin: 0; }
+.my-widget { height: 200px; }
+.pill[hidden] { display: none; }
+.wl-owner .wl-guest, body:not(.wl-owner) .wl-body > :not(.wl-auth):not(.wl-guest) { display: none; }
+.wl-guest { max-width: 640px; font-size: 14.5px; line-height: 1.6; }
+.wl-dialog-friend { padding: 12px 14px; border: 1px solid var(--yellow-dim); border-radius: 10px; background: rgba(250, 204, 21, 0.07); }
+.wl-dialog-friend .wl-save-btn { display: block; margin-top: 10px; }
+
 /* Modifier la liste depuis les cartes */
 .wl-quick { margin-bottom: 12px; }
 .wl-quick-form {
@@ -624,10 +638,10 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
 .wl-chip.out { background: #450a0a; color: #fecaca; border-color: #991b1b; }
 
 .wl-card-btn {
-  display: none; margin-right: auto; background: transparent; color: var(--muted); border: 1px solid var(--border);
+  margin-right: auto; background: transparent; color: var(--muted); border: 1px solid var(--border);
   border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: var(--hand);
 }
-.wl-owner .wl-card-btn { display: inline-block; }
+.wl-card-btn { display: inline-block; }
 .wl-card-btn:hover { color: #fca5a5; border-color: #991b1b; }
 .scr-row .wl-card-btn { margin: 0 0 0 6px; padding: 4px 8px; }
 #screener-table th, #screener-table td { padding-left: 7px; padding-right: 7px; }
