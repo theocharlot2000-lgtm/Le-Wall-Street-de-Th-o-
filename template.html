@@ -31,8 +31,9 @@ __STYLE_CSS__
   <main class="container">
     <header class="hero">
       <div class="hero-tag">NYSE • NASDAQ • EURONEXT &nbsp;|&nbsp; SALLE DES MARCHÉS </div>
-      <h1>📈 Golden Bull Trading</h1>
+      <h1>📈 <span class="gold-shine">Golden Bull Trading</span></h1>
       <p class="hero-sub">Cross-Asset, fondamentaux, insiders, comparateur Base 100 &amp; Track Record IA — Mis à jour le __UPDATED__</p>
+      <div class="markets" id="markets"></div>
     </header>
 
     __STALE_NOTICE__
@@ -1931,6 +1932,122 @@ __STYLE_CSS__
       });
       save();
       render();
+    })();
+
+    // === Un peu de vie : tout se joue à l'ouverture ou à l'apparition, puis se calme ===
+    (() => {
+      // --- Voyants Paris / New York : jours fériés et fermetures anticipées compris
+      const utc = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
+      const iso = (d) => d.toISOString().slice(0, 10);
+      const plus = (d, n) => new Date(d.getTime() + n * 86400000);
+      const nth = (y, m, weekday, n) => { const first = utc(y, m, 1); return plus(first, ((weekday - first.getUTCDay() + 7) % 7) + (n - 1) * 7); };
+      function easter(y) {
+        const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+        const g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 19 * l) / 433);
+        const month = Math.floor((h + l - 7 * m + 90) / 25);
+        return utc(y, month, (h + l - 7 * m + 33 * month + 19) % 32);
+      }
+      // Férié américain : reporté au vendredi s'il tombe un samedi, au lundi s'il tombe un dimanche
+      const observed = (d) => plus(d, d.getUTCDay() === 6 ? -1 : d.getUTCDay() === 0 ? 1 : 0);
+
+      const MARKETS = [
+        {
+          name: "Paris", zone: "Europe/Paris", open: 540, close: 1050,
+          closed: (y) => [utc(y, 1, 1), plus(easter(y), -2), plus(easter(y), 1), utc(y, 5, 1), utc(y, 12, 25), utc(y, 12, 26)],
+          early: (y) => [utc(y, 12, 24), utc(y, 12, 31)], earlyClose: 845,
+        },
+        {
+          name: "New York", zone: "America/New_York", open: 570, close: 960,
+          closed: (y) => [
+            utc(y, 1, 1).getUTCDay() === 6 ? utc(y, 1, 1) : observed(utc(y, 1, 1)),
+            nth(y, 1, 1, 3), nth(y, 2, 1, 3), plus(easter(y), -2),
+            plus(nth(y, 6, 1, 1), -7), observed(utc(y, 6, 19)), observed(utc(y, 7, 4)),
+            nth(y, 9, 1, 1), nth(y, 11, 4, 4), observed(utc(y, 12, 25)),
+          ],
+          early: (y) => [utc(y, 7, 3), plus(nth(y, 11, 4, 4), 1), utc(y, 12, 24)], earlyClose: 780,
+        },
+      ];
+
+      function marketState(market, now) {
+        const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+          timeZone: market.zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+        }).formatToParts(now).map((x) => [x.type, x.value]));
+        const year = Number(p.year);
+        const day = `${p.year}-${p.month}-${p.day}`;
+        const minutes = Number(p.hour) * 60 + Number(p.minute);
+        const has = (list) => list.some((d) => iso(d) === day);
+        const weekend = [0, 6].includes(new Date(`${day}T00:00:00Z`).getUTCDay());
+        const hourAt = (m) => new Date(now.getTime() + (m - minutes) * 60000)
+          .toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).replace(":", "h");
+        if (weekend || has(market.closed(year))) return { open: false, text: "fermée aujourd'hui" };
+        const close = has(market.early(year)) ? market.earlyClose : market.close;
+        if (minutes < market.open) return { open: false, text: `ouvre à ${hourAt(market.open)}` };
+        if (minutes >= close) return { open: false, text: "fermée" };
+        return { open: true, text: `ouverte jusqu'à ${hourAt(close)}` };
+      }
+
+      function drawMarkets() {
+        document.getElementById("markets").replaceChildren(...MARKETS.map((m) => {
+          const state = marketState(m, new Date());
+          const chip = document.createElement("span");
+          chip.className = `market${state.open ? " open" : ""}`;
+          chip.append(document.createElement("i"), `${m.name} : ${state.text}`);
+          return chip;
+        }));
+      }
+      drawMarkets();
+      setInterval(drawMarkets, 60000);
+
+      // --- Lueur sur les valeurs qui bougent de 5 % ou plus
+      document.querySelectorAll("#cards-grid .card").forEach((card) => {
+        const pct = parseFloat(card.dataset.daypct);
+        if (Math.abs(pct) >= 5) card.classList.add(pct > 0 ? "glow-up" : "glow-down");
+      });
+
+      // --- Animations : rien si elles sont coupées dans les réglages de l'appareil
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate) return;
+
+      function countUp(node, delay) {
+        const full = node.textContent;
+        const found = /\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?/.exec(full);
+        if (!found) return;
+        const raw = found[0].trimEnd();
+        const digits = raw.replace(/\D/g, "").length;
+        const value = Number(raw.replace(/\s/g, "").replace(",", "."));
+        const decimals = (/[.,](\d+)$/.exec(raw) || ["", ""])[1].length;
+        if (!Number.isFinite(value) || !digits) return;
+        const before = full.slice(0, found.index);
+        const after = full.slice(found.index + raw.length);
+        const start = performance.now() + delay;
+        const step = (t) => {
+          const k = Math.min(Math.max((t - start) / 1000, 0), 1);
+          if (k === 1) { node.textContent = full; return; }  // la valeur exacte, telle qu'écrite au départ
+          const now = value * (1 - Math.pow(1 - k, 3));
+          node.textContent = before + now.toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + after;
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        setTimeout(() => { node.textContent = full; }, delay + 1500);  // filet de sécurité
+      }
+      document.querySelectorAll(".thermo-val").forEach((el, i) => { if (el.firstChild) countUp(el.firstChild, i * 70); });
+      const score = document.querySelector(".regime-score");
+      if (score && score.firstChild) countUp(score.firstChild, 200);
+      const pin = document.querySelector(".regime-pin");
+      if (pin) pin.animate([{ left: "0%" }, { left: pin.style.left }], { duration: 1300, delay: 200, fill: "backwards", easing: "cubic-bezier(.2,.8,.2,1)" });
+
+      if ("IntersectionObserver" in window) {
+        const seen = new IntersectionObserver((entries) => {
+          entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+            seen.unobserve(e.target);
+            e.target.animate(
+              [{ opacity: 0.15, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }],
+              { duration: 450, delay: i * 60, fill: "backwards", easing: "ease-out" }
+            );
+          });
+        });
+        document.querySelectorAll("#cards-grid .card").forEach((card) => seen.observe(card));
+      }
     })();
   </script>
 </body>

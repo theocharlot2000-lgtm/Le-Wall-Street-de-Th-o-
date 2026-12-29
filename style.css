@@ -43,6 +43,21 @@ body {
   text-transform: uppercase; color: var(--yellow); margin-bottom: 5px;
 }
 .hero h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.4px; }
+/* Reflet doré : passe à l'ouverture, puis toutes les 12 secondes */
+.gold-shine {
+  background: linear-gradient(100deg, var(--text) 44%, #facc15 49%, #fff7cc 50%, #facc15 51%, var(--text) 56%) 100% 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: gold-shine 12s ease-in-out 0.4s infinite;
+}
+@keyframes gold-shine { 0% { background-position: 100% 0; } 16%, 100% { background-position: 0 0; } }
+.markets { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 10px; }
+.market {
+  display: inline-flex; align-items: center; gap: 7px; background: rgba(7, 18, 33, 0.55); color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600;
+}
+.market i { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+.market.open { color: var(--text); border-color: #166534; }
+.market.open i { background: #4ade80; animation: market-pulse 2s ease-out infinite; }
+@keyframes market-pulse { from { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6); } 70%, to { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); } }
 .hero-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 
 .thermo-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -222,6 +237,12 @@ body {
 .card.hidden, .scr-row.hidden { display: none; }
 .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
 .card-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.card { transition: box-shadow 0.2s ease, transform 0.2s ease; }
+.card.glow-up { --glow: 74, 222, 128; }
+.card.glow-down { --glow: 248, 113, 113; }
+.card.glow-up, .card.glow-down { box-shadow: 0 0 14px rgba(var(--glow), 0.35); animation: card-glow 2.4s ease-in-out 3; }
+@keyframes card-glow { 50% { box-shadow: 0 0 26px rgba(var(--glow), 0.7); } }
+@media (hover: hover) { .card:hover { box-shadow: 0 0 0 1px var(--yellow), 0 8px 26px rgba(250, 204, 21, 0.18); transform: translateY(-2px); } }
 .card h3 { margin: 0; font-size: 18px; font-weight: 700; }
 .card-sector { font-size: 11px; color: #64748b; margin-top: 2px; font-weight: 600; }
 .earn-tag { background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
@@ -563,4 +584,11 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
   .wl-table td:last-child { grid-column: 5 / 7; grid-row: 1; align-items: flex-end; }
   .wl-table .wl-num-input, .wl-table .wl-txt-input { width: 100%; min-width: 0; min-height: 40px; }
   .wl-table .wl-row-btns button { min-width: 40px; min-height: 40px; }
+}
+
+/* Animations coupées dans les réglages de l'appareil : on respecte */
+@media (prefers-reduced-motion: reduce) {
+  .gold-shine, .market i, .card.glow-up, .card.glow-down { animation: none !important; }
+  .card { transition: none; }
+  .card:hover { transform: none; }
 }
