@@ -5,6 +5,7 @@ Une photo ne contient que ce qui est déjà public sur le terminal : jamais rien
 import html
 import json
 import os
+import re
 import shutil
 from datetime import date
 
@@ -13,7 +14,8 @@ MAX_DAYS = 400
 RSI_HIGH, RSI_LOW = 70, 30
 BIG_MOVE_PCT = 5.0
 
-ACTIONS = {"acheter": "⚡ Acheter", "attendre": "⏳ Attendre", "vendre": "✕ Vendre"}
+ACTIONS = {"acheter": "Acheter", "attendre": "Attendre", "vendre": "Vendre"}
+SIGNAL_ICONS = {"Acheter": "buy", "Attendre": "hold", "Vendre": "sell"}  # logos dessinés dans template.html
 WEEKDAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
 
 
@@ -185,6 +187,15 @@ def _since(old_iso: str, today_iso: str) -> str:
     return f"{WEEKDAYS[old.weekday()]} {old.strftime('%d/%m')}"
 
 
+def _with_icons(text: str) -> str:
+    """Ajoute le logo du signal devant « Acheter », « Attendre » et « Vendre » dans « le signal passe de X à Y »."""
+    def pill(word: str) -> str:
+        kind = SIGNAL_ICONS[word]
+        return f'<span class="sig-{kind}"><svg class="ico sig" aria-hidden="true"><use href="#ico-{kind}" /></svg>{word}</span>'
+    words = "|".join(SIGNAL_ICONS)
+    return re.sub(rf"^le signal passe de ({words}) à ({words})", lambda m: f"le signal passe de {pill(m[1])} à {pill(m[2])}", text)
+
+
 def changes_html(old: dict | None, new: dict) -> str:
     if not old:
         return ""
@@ -193,5 +204,5 @@ def changes_html(old: dict | None, new: dict) -> str:
     title = f"🔄 Ce qui a changé depuis {since}"
     if not changes:
         return f'<section class="chg-box chg-line">{title} : <span>rien de notable</span></section>'
-    rows = "".join(f'<li><b>{html.escape(c["name"])}</b> : {html.escape(c["text"])}</li>' for c in changes)
+    rows = "".join(f'<li><b>{html.escape(c["name"])}</b> : {_with_icons(html.escape(c["text"]))}</li>' for c in changes)
     return f'<details class="chg-box"><summary class="chg-line">{title} <span>({len(changes)})</span></summary><ul class="chg-list">{rows}</ul></details>'

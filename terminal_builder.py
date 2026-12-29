@@ -105,6 +105,11 @@ def _radar_people(path: str = "radar.json") -> list[dict]:
         return []
 
 
+def _signal(kind: str, label: str) -> str:
+    """Libellé d'un signal avec son logo (dessiné dans template.html)."""
+    return f'<svg class="ico sig" aria-hidden="true"><use href="#ico-{kind}" /></svg>{label}'
+
+
 def _json_script(data) -> str:
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -165,7 +170,7 @@ def build_track_record_pane_html(tr: dict) -> str:
     rows_html = ""
     for r in tr["rows"]:
         act_cls = "act-buy" if r["action"] == "acheter" else "act-sell"
-        act_lbl = "⚡ Acheter" if r["action"] == "acheter" else "✕ Vendre"
+        act_lbl = _signal("buy", "Acheter") if r["action"] == "acheter" else _signal("sell", "Vendre")
         h1s = r["horizons"].get("1s")
         h1m = r["horizons"].get("1m")
 
@@ -330,9 +335,9 @@ def build_terminal_html(
         "ras": ("— RAS", "badge-ras"),
     }
     action_badges = {
-        "acheter": ("⚡ Acheter", "act-buy"),
-        "vendre": ("✕ Vendre", "act-sell"),
-        "attendre": ("⏳ Attendre", "act-hold"),
+        "acheter": (_signal("buy", "Acheter"), "act-buy"),
+        "vendre": (_signal("sell", "Vendre"), "act-sell"),
+        "attendre": (_signal("hold", "Attendre"), "act-hold"),
     }
     market_lookup = {k.strip().lower(): v for k, v in market_data.items()}
     cfg_lookup = {k.strip().lower(): v for k, v in WATCHLIST.items()}

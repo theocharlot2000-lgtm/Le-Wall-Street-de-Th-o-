@@ -614,6 +614,13 @@ symbol .g { stroke: var(--ico2); }
 symbol .gf { fill: var(--ico2); fill-opacity: 0.35; }
 .panel-bar .ico { width: 18px; height: 18px; margin-right: 8px; vertical-align: -4px; }
 .tv-tab.active .ico { --ico: #071221; --ico2: #14532d; }
+.ico.sig { --ico: currentColor; width: 14px; height: 14px; stroke-width: 2.6; margin-right: 5px; vertical-align: -2.5px; }
+.flt-btn[data-action]:not(.active) .sig { --ico: var(--yellow); }
+.flt-btn[data-action="acheter"]:not(.active) .sig { --ico: var(--green); }
+.flt-btn[data-action="vendre"]:not(.active) .sig { --ico: var(--red); }
+.sig-buy { color: var(--green); }
+.sig-hold { color: #fde047; }
+.sig-sell { color: var(--red); }
 .tv-tab:disabled .ico { --ico: var(--muted); --ico2: var(--muted); }
 
 /* Onglets sur téléphone : une seule ligne à faire glisser, le bord droit s'estompe pour montrer qu'il y a une suite */
