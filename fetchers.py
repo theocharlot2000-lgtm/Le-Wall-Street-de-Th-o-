@@ -133,7 +133,8 @@ def fetch_macro_thermometer() -> list[dict]:
                 "pct": round(pct, 2),
                 "invert_color": b["invert_color"],
                 "date": closes.index[-1].strftime("%Y-%m-%d"),
-                "series": [round(float(v), 4) for v in closes],  # un mois, pour la petite courbe
+                "series": [round(float(v), 4) for v in closes],  # un mois, pour le petit graphique
+                "days": [d.strftime("%Y-%m-%d") for d in closes.index],
             })
         except Exception as e:
             print(f"Thermomètre macro ({b['label']}) indisponible : {e}")

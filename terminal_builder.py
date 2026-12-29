@@ -118,23 +118,24 @@ def _signal(kind: str, label: str) -> str:
     return f'<svg class="ico sig" aria-hidden="true"><use href="#ico-{kind}" /></svg>{label}'
 
 
-def _spark(values: list | None) -> str:
-    """Petite courbe d'un mois (même dessin que spark() dans template.html)."""
-    vals = [v for v in values or [] if isinstance(v, (int, float))]
-    if len(vals) < 5:
+def _mini_chart(item: dict) -> str:
+    """Emplacement du petit graphique d'un mois, dessiné par miniChart() dans template.html."""
+    vals = item.get("series") or []
+    if len(vals) < 5 or not vals[0]:
         return ""
-    low, span = min(vals), (max(vals) - min(vals)) or 1
-    pts = [f"{i / (len(vals) - 1) * 120:.1f},{38 - (v - low) / span * 34:.1f}" for i, v in enumerate(vals)]
-    return (
-        '<svg class="hm-spark" viewBox="0 0 120 42" preserveAspectRatio="none" aria-hidden="true">'
-        f'<polygon points="0,42 {" ".join(pts)} 120,42" /><polyline points="{" ".join(pts)}" /><path d="M{pts[-1]}h.01" /></svg>'
-    )
+    days = item.get("days") or []
+    good = (vals[-1] >= vals[0]) != bool(item.get("invert_color"))  # même sens que la couleur du chiffre
+    data = json.dumps({"v": vals, "d": days if len(days) == len(vals) else [], "good": good})
+    return f'<div class="hm-mini" data-mini="{html.escape(data, quote=True)}"></div>'
 
 
-def _thermo_month(values: list | None) -> str:
-    if len(values or []) < 5 or not values[0]:
+def _thermo_month(item: dict) -> str:
+    vals = item.get("series") or []
+    if len(vals) < 5 or not vals[0]:
         return ""
-    return f'<span class="thermo-month">1 mois <b>{(values[-1] / values[0] - 1) * 100:+.1f}%</b></span>'
+    move = (vals[-1] / vals[0] - 1) * 100
+    cls = "pos" if (move >= 0) != bool(item.get("invert_color")) else "neg"
+    return f'<span class="thermo-month">1 mois <b class="{cls}">{move:+.1f}%</b></span>'
 
 
 def _home_data(items: list[dict], overview: str, macro: list[dict], regime: dict, track: dict) -> dict:
@@ -442,10 +443,10 @@ def build_terminal_html(
               <span class="thermo-lbl">{html.escape(m['label'])}</span>
               <span class="thermo-val">{html.escape(m['value_str'])}</span>
               <span class="thermo-pct {cls}">{sign}{m['pct']:.2f}%</span>
-              {_thermo_month(m.get("series"))}
+              {_thermo_month(m)}
               {_stale_tag(m)}
               </div>
-              {_spark(m.get("series"))}
+              {_mini_chart(m)}
               {_thermo_icon(m['label'])}
             </div>
             """

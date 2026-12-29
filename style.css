@@ -198,11 +198,16 @@ a.tv-tab { box-sizing: border-box; text-decoration: none; }
 .hm-words b i { font-style: normal; font-size: 14px; color: var(--muted); }
 .hm-words small, .hm-counts small { font-size: 12.5px; color: var(--muted); }
 .gold { color: var(--yellow); }
-.hm-spark { flex: 1 1 60px; min-width: 40px; width: 100%; height: 62px; color: var(--yellow); overflow: visible; }
-.hm-spark polyline { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.hm-spark path { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.hm-spark polygon { fill: currentColor; opacity: 0.14; }
-.hm-gauge { flex: 0 1 132px; min-width: 70px; }
+.hm-mini { display: block; flex: 1 1 120px; min-width: 0; height: 116px; }
+.hm-mini svg { display: block; }
+.hm-mini.up { --tint: #22c55e; }
+.hm-mini.down { --tint: #ef4444; }
+.hm-mini .curve { fill: none; stroke: var(--tint); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.hm-mini .area { fill: var(--tint); opacity: 0.42; }
+.hm-mini .grid { stroke: rgba(250, 204, 21, 0.14); }
+.hm-mini .axis { fill: none; stroke: rgba(250, 204, 21, 0.4); }
+.hm-mini text { fill: #b6c2d2; font: 600 9.5px ui-sans-serif, system-ui, sans-serif; }
+.hm-gauge { flex: 0 1 176px; min-width: 70px; }
 .hm-gauge path { fill: none; stroke-width: 11; }
 .hm-gauge line { stroke: var(--text); stroke-width: 3.5; stroke-linecap: round; }
 .hm-gauge circle { fill: var(--text); }
@@ -238,6 +243,8 @@ a.tv-tab { box-sizing: border-box; text-decoration: none; }
 .hm-links .ico { width: 38px; height: 38px; }
 @media (hover: hover) { .hm-tile:hover, .hm-links button:hover { border-color: var(--yellow); } .hm-tile:hover { transform: translateY(-2px); } }
 @media (max-width: 1699px) {
+  #hm-spx, #hm-mine { flex-direction: column; align-items: stretch; gap: 8px; }
+  #hm-spx .hm-mini, #hm-mine .hm-mini { flex: none; }
   #hm-signals { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; }
   .hm-bar { flex: none; height: 9px; min-width: 0; }
 }
@@ -252,7 +259,7 @@ a.tv-tab { box-sizing: border-box; text-decoration: none; }
   .hm-tile { padding: 11px 11px; }
   .hm-words b, .hm-counts b { font-size: 21px; }
   .hm-body { gap: 8px; min-height: 50px; }
-  .hm-spark { height: 40px; }
+  .hm-mini { height: 96px; }
   .hm-gauge { flex-basis: 56px; min-width: 40px; }
   .hm-foot { font-size: 11.5px; }
   .hm-counts { gap: 3px; }
@@ -699,7 +706,7 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
   .hero h1 { font-size: 20px; }
   .hero-sub { font-size: 12px; line-height: 1.45; }
 
-  .thermo-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .thermo-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
   .thermo-card { padding: 8px 8px; }
   .sector-pulse { flex-direction: column; align-items: stretch; gap: 8px; }
   .stale-notice { font-size: 12px; padding: 9px 12px; margin-bottom: 10px; }
@@ -742,7 +749,7 @@ symbol .gf { fill: var(--ico2); fill-opacity: 0.35; }
 .panel-bar .ico { width: 18px; height: 18px; margin-right: 8px; vertical-align: -4px; }
 .chg-line .ico, .regime-kicker .ico, .sector-pulse-lbl .ico { width: 18px; height: 18px; margin-right: 7px; vertical-align: -4px; }
 .thermo-card { position: relative; }
-.thermo-ico { position: absolute; right: 12px; top: 50%; width: 50px; height: 50px; margin-top: -25px; stroke-width: 2; opacity: 0.92; }
+.thermo-ico { position: absolute; right: 12px; top: 10px; width: 40px; height: 40px; stroke-width: 2.2; opacity: 0.92; }
 @media (max-width: 1699px) { .thermo-ico { top: 8px; right: 8px; width: 26px; height: 26px; margin: 0; stroke-width: 2.8; } }
 @media (max-width: 370px) { .thermo-ico { width: 18px; height: 18px; top: 5px; right: 6px; } }
 .ico.sig { --ico: currentColor; width: 14px; height: 14px; stroke-width: 2.6; margin-right: 5px; vertical-align: -2.5px; }
@@ -920,11 +927,5 @@ summary.chg-line { cursor: var(--hand); }
 .thermo-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .thermo-lbl, .thermo-val, .thermo-month { white-space: nowrap; }
 .thermo-month { font-size: 11.5px; color: var(--muted); }
-.thermo-month b { color: #cbd5e1; }
-.thermo-card .hm-spark { flex: none; height: 30px; margin-top: 6px; }
-@media (min-width: 1700px) {
-  .thermo-card { flex-direction: row; align-items: center; gap: 14px; padding: 11px 14px; }
-  .thermo-val { font-size: 17px; }
-  .thermo-card .hm-spark { flex: 1 1 40px; width: auto; height: 48px; margin: 0; }
-  .thermo-ico { position: static; flex: none; width: 42px; height: 42px; margin: 0; }
-}
+.thermo-card .hm-mini { flex: none; height: 88px; margin-top: 6px; }
+@media (min-width: 1700px) { .thermo-val { font-size: 17px; } }
