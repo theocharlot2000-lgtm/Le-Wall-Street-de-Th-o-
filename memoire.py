@@ -201,7 +201,7 @@ def changes_html(old: dict | None, new: dict) -> str:
         return ""
     changes = compare(old, new)
     since = _since(old["date"], new["date"])
-    title = f"🔄 Ce qui a changé depuis {since}"
+    title = f'<svg class="ico" aria-hidden="true"><use href="#ico-change" /></svg>Ce qui a changé depuis {since}'
     if not changes:
         return f'<section class="chg-box chg-line">{title} : <span>rien de notable</span></section>'
     rows = "".join(f'<li><b>{html.escape(c["name"])}</b> : {_with_icons(html.escape(c["text"]))}</li>' for c in changes)

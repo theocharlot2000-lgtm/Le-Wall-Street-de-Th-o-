@@ -105,6 +105,14 @@ def _radar_people(path: str = "radar.json") -> list[dict]:
         return []
 
 
+THERMO_ICONS = {"VIX": "vix", "US 10Y": "us10y", "EUR/USD": "eurusd", "Or": "gold", "Brent": "brent", "SOX Semi": "sox"}
+
+
+def _thermo_icon(label: str) -> str:
+    kind = THERMO_ICONS.get(label)
+    return f'<svg class="ico thermo-ico" aria-hidden="true"><use href="#ico-{kind}" /></svg>' if kind else ""
+
+
 def _signal(kind: str, label: str) -> str:
     """Libellé d'un signal avec son logo (dessiné dans template.html)."""
     return f'<svg class="ico sig" aria-hidden="true"><use href="#ico-{kind}" /></svg>{label}'
@@ -397,6 +405,7 @@ def build_terminal_html(
               <span class="thermo-val">{html.escape(m['value_str'])}</span>
               <span class="thermo-pct {cls}">{sign}{m['pct']:.2f}%</span>
               {_stale_tag(m)}
+              {_thermo_icon(m['label'])}
             </div>
             """
         thermo_bar_html = f'<section class="thermo-bar">{t_items}</section>'
@@ -419,7 +428,7 @@ def build_terminal_html(
             """
         sector_bar_html = f"""
         <section class="sector-pulse">
-          <div class="sector-pulse-lbl">🧭 Pouls Sectoriel</div>
+          <div class="sector-pulse-lbl"><svg class="ico" aria-hidden="true"><use href="#ico-pulse" /></svg>Pouls Sectoriel</div>
           <div class="sector-pulse-grid">{s_items}</div>
         </section>
         """
@@ -454,7 +463,7 @@ def build_terminal_html(
         macro_box_html = f"""
         <section class="macro-box">
           <div class="macro-bar">
-            <span>⚡ À retenir — Macro, Politique, Géopolitique &amp; Science</span>
+            <span><svg class="ico" aria-hidden="true"><use href="#ico-key" /></svg>À retenir — Macro, Politique, Géopolitique &amp; Science</span>
             <span class="macro-sub">Veille globale • 24–48h</span>
           </div>
           {overview_block}

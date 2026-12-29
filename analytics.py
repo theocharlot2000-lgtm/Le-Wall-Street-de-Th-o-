@@ -290,7 +290,7 @@ def build_regime_banner_html(regime: dict) -> str:
     <section class="regime-box">
       <div class="regime-left">
         <div class="regime-head">
-          <span class="regime-kicker">🌡️ Régime de Marché</span>
+          <span class="regime-kicker"><svg class="ico" aria-hidden="true"><use href="#ico-regime" /></svg>Régime de Marché</span>
           <span class="regime-mode" style="color: {color}; border-color: {color};">{html.escape(regime['mode'])}</span>
         </div>
         <div class="regime-score-row">
