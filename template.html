@@ -1988,7 +1988,6 @@ __STYLE_CSS__
       function renderPeople() {
         const connected = !!load(TOKEN_KEY);
         $("rd-count").textContent = radar.length;
-        $("rd-open").hidden = connected;
         $("rd-form").hidden = !connected;
         const rows = radarSaved.concat(radar.filter((x) => !find(radarSaved, keyOf(x.name))));
         $("rd-list").replaceChildren(...rows.map((x) => {
@@ -2023,7 +2022,6 @@ __STYLE_CSS__
           $(b.dataset.view).hidden = b !== btn;
         });
       }));
-      $("rd-open").addEventListener("click", () => openConnect());
       $("rd-name").addEventListener("input", () => { $("rd-msg").textContent = ""; });
       $("rd-form").addEventListener("submit", (e) => {
         e.preventDefault();

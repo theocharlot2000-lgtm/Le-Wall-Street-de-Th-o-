@@ -338,7 +338,6 @@ def build_radar_x_pane_html(radar_items: list[dict]) -> str:
       </div>
       <div class="radar-grid" id="rd-news">{cards}</div>
       <div class="rd-people" id="rd-people" hidden>
-        <button type="button" class="flt-btn" id="rd-open">✏️ Modifier la liste</button>
         <form class="rd-form" id="rd-form" autocomplete="off" hidden>
           <input type="text" id="rd-name" class="search-input" maxlength="60" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Personne à ajouter" placeholder="Personne (ex. Warren Buffett)" />
           <select id="rd-lang" class="sort-select" aria-label="Langue des articles à chercher">
