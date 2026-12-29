@@ -43,12 +43,12 @@ body {
   text-transform: uppercase; color: var(--yellow); margin-bottom: 5px;
 }
 .hero h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.4px; }
-/* Reflet doré : passe à l'ouverture, puis toutes les 12 secondes */
+/* Reflet doré : passe à l'ouverture, puis toutes les 18 secondes (traversée lente, environ 5 secondes) */
 .gold-shine {
   background: linear-gradient(100deg, var(--text) 44%, #facc15 49%, #fff7cc 50%, #facc15 51%, var(--text) 56%) 100% 0 / 300% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent; animation: gold-shine 12s ease-in-out 0.4s infinite;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: gold-shine 18s linear infinite;
 }
-@keyframes gold-shine { 0% { background-position: 100% 0; } 16%, 100% { background-position: 0 0; } }
+@keyframes gold-shine { 0% { background-position: 100% 0; } 40%, 100% { background-position: 0 0; } }
 .markets { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 10px; }
 .market {
   display: inline-flex; align-items: center; gap: 7px; background: rgba(7, 18, 33, 0.55); color: var(--muted);
