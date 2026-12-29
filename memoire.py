@@ -12,7 +12,6 @@ HISTORY_DIR = "historique"
 MAX_DAYS = 400
 RSI_HIGH, RSI_LOW = 70, 30
 BIG_MOVE_PCT = 5.0
-SHOWN = 5  # au-delà, les changements sont repliés
 
 ACTIONS = {"acheter": "⚡ Acheter", "attendre": "⏳ Attendre", "vendre": "✕ Vendre"}
 WEEKDAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
@@ -177,12 +176,8 @@ def changes_html(old: dict | None, new: dict) -> str:
         return ""
     changes = compare(old, new)
     since = _since(old["date"], new["date"])
-    rows = [f'<li><b>{html.escape(c["name"])}</b> : {html.escape(c["text"])}</li>' for c in changes]
-    if not rows:
-        body = '<p class="chg-none">Rien de notable : les signaux et les tendances sont les mêmes.</p>'
-    else:
-        cut = SHOWN if len(rows) > SHOWN + 1 else len(rows)  # on ne replie pas pour une seule ligne
-        body = f'<ul class="chg-list">{"".join(rows[:cut])}</ul>'
-        if rows[cut:]:
-            body += f'<details class="chg-more"><summary>Voir les {len(rows) - cut} autres</summary><ul class="chg-list">{"".join(rows[cut:])}</ul></details>'
-    return f'<section class="chg-box"><h2>🔄 Ce qui a changé depuis {since}</h2>{body}</section>'
+    title = f"🔄 Ce qui a changé depuis {since}"
+    if not changes:
+        return f'<section class="chg-box chg-line">{title} : <span>rien de notable</span></section>'
+    rows = "".join(f'<li><b>{html.escape(c["name"])}</b> : {html.escape(c["text"])}</li>' for c in changes)
+    return f'<details class="chg-box"><summary class="chg-line">{title} <span>({len(changes)})</span></summary><ul class="chg-list">{rows}</ul></details>'
