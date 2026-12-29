@@ -247,19 +247,11 @@
   },
   {
     "date": "2026-12-29",
-    "company": "ASML",
-    "ticker": "ASML.AS",
+    "company": "Safran",
+    "ticker": "SAF.PA",
     "action": "acheter",
-    "price_at_signal": 1298.0,
+    "price_at_signal": 329.9,
     "currency": " €"
-  },
-  {
-    "date": "2026-12-29",
-    "company": "BYD",
-    "ticker": "1211.HK",
-    "action": "acheter",
-    "price_at_signal": 55.95,
-    "currency": " HKD"
   },
   {
     "date": "2026-12-29",
@@ -268,5 +260,13 @@
     "action": "vendre",
     "price_at_signal": 117.71,
     "currency": " $"
+  },
+  {
+    "date": "2026-12-29",
+    "company": "Samsung Electronics",
+    "ticker": "005930.KS",
+    "action": "acheter",
+    "price_at_signal": 181100.0,
+    "currency": " KRW"
   }
 ]
