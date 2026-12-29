@@ -92,7 +92,7 @@ def compute_market_regime(thermometer: list[dict], market_data: dict) -> dict:
 def compute_correlation_matrix(
     market_data: dict,
     window: int = 60,
-    max_assets: int = 14,
+    max_assets: int = 20,
 ) -> dict:
     returns_by_name: dict[str, dict[str, float]] = {}
     names: list[str] = []
