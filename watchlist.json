@@ -10,6 +10,16 @@
     "sell_above": null
   },
   {
+    "name": "Air Liquide",
+    "yf": "AI.PA",
+    "tv": "EURONEXT:AI",
+    "sector": "Industrie & Énergie",
+    "lang": "fr",
+    "alert_pct": 4.0,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
     "name": "Intel",
     "yf": "INTC",
     "tv": "NASDAQ:INTC",
