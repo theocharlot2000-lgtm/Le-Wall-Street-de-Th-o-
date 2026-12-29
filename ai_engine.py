@@ -161,12 +161,29 @@ def _fallback_watchlist_item(company: str, reason: str) -> dict:
     }
 
 
+def _settle_signal(item: dict, prev: dict | None) -> None:
+    """Un signal ne change que si l'IA dit pourquoi ; « change_reason » n'existe que pour un vrai changement."""
+    why = str(item.pop("change_reason", "") or "").strip()
+    action = str(item.get("action", "")).lower().strip()
+    if not prev:
+        return
+    if action == prev["action"]:
+        if prev.get("why"):  # déjà changé plus tôt dans la journée : on garde l'explication
+            item["change_reason"] = prev["why"]
+    elif why:
+        item["change_reason"] = why
+    else:
+        print(f"Signal {item.get('company')} : changement non justifié ({prev['action']} -> {action}), signal précédent conservé.")
+        item["action"] = prev["action"]
+
+
 def summarize_watchlist_batch(
     client: genai.Client,
     batch_companies: list[str],
     raw_data: dict,
     market_data: dict,
     batch_idx: int,
+    previous: dict[str, dict] | None = None,
 ) -> list[dict]:
     tagged_news, links = _tag_articles({c: raw_data.get(c, []) for c in batch_companies}, "A")
     compact_batch = {}
@@ -203,6 +220,9 @@ def summarize_watchlist_batch(
                 "insiders_60d": st["insiders_60d"],
             } if st else None,
         }
+        prev = (previous or {}).get(company.strip().lower())
+        if prev:
+            compact_batch[company]["previous_signal"] = {k: prev[k] for k in ("date", "action", "reason") if prev.get(k)}
         if st and st.get("stale"):
             compact_batch[company]["price_warning"] = f"Cours non actualisé, dernier connu : {st['stale']}"
 
@@ -216,6 +236,7 @@ def summarize_watchlist_batch(
         "company": "Nom exact de l'entreprise ou indicateur",
         "sentiment": "haussier" | "baissier" | "neutre" | "ras",
         "action": "acheter" | "vendre" | "attendre",
+        "change_reason": "Vide si \"action\" est la même que dans \"previous_signal\" (ou s'il n'y en a pas). Sinon, une phrase simple de 25 mots maximum : le fait nouveau et précis qui justifie le changement.",
         "action_reason": "Analyse argumentée de 2 à 3 phrases (45 à 65 mots) qui croise explicitement technique (RSI, MM50/MM200, Alpha vs S&P 500), fondamentaux/consensus (Forward P/E, potentiel analystes, insiders ou short interest si présents), catalyseurs des actus et risque de résultats imminents.",
         "points": [
           {{
@@ -233,6 +254,7 @@ def summarize_watchlist_batch(
     - N'invente AUCUN chiffre absent des données fournies.
     {SRC_RULE}
     - Pour "action" ("acheter", "vendre" ou "attendre") : sois discipliné. Évite "acheter" si le RSI est en surachat (>72) ou si le cours dépasse déjà l'objectif moyen des analystes sans nouveau catalyseur ; privilégie "attendre" si les signaux sont mixtes ou pour les indicateurs obligataires (OAT, Spread OAT–Bund).
+    - Stabilité du signal : si une valeur a un champ "previous_signal", garde la même "action", sauf si un fait NOUVEAU et important la remet en cause (résultats, contrat majeur, changement d'objectif notable, franchissement de la MM50 ou de la MM200, RSI entré en zone extrême, variation de plus de 5 %). Une petite variation du cours, une actualité mineure ou une nouvelle lecture des mêmes chiffres ne suffisent pas. Passer directement de "acheter" à "vendre", ou l'inverse, doit rester exceptionnel : passe d'abord par "attendre".
     - Si une valeur a un champ "price_warning", son cours n'est pas à jour : ne commente pas sa variation 24h comme si elle datait d'aujourd'hui.
     - Si aucune actu marquante sur les dernières 24h, mets "sentiment": "ras", "points": [], mais rédige tout de même un "action_reason" complet basé sur les indicateurs techniques et fondamentaux (ou le contexte macro pour l'OAT / Spread).
 
@@ -244,6 +266,7 @@ def summarize_watchlist_batch(
     items = [x for x in parsed if isinstance(x, dict)] if isinstance(parsed, list) else []
     for item in items:
         item["points"] = [_attach_url(p, links) for p in item.get("points") or [] if isinstance(p, dict)]
+        _settle_signal(item, (previous or {}).get(str(item.get("company", "")).strip().lower()))
     return items
 
 
@@ -253,18 +276,19 @@ def summarize_watchlist_safe(
     raw_data: dict,
     market_data: dict,
     batch_idx: str,
+    previous: dict[str, dict] | None = None,
 ) -> list[dict]:
     """Analyse un lot ; si la réponse est coupée, le scinde en deux ; si l'IA échoue, met des cartes neutres
     au lieu de faire planter tout le bot (l'e-mail et le terminal partent quand même)."""
     try:
-        return summarize_watchlist_batch(client, batch_companies, raw_data, market_data, batch_idx)
+        return summarize_watchlist_batch(client, batch_companies, raw_data, market_data, batch_idx, previous)
     except TruncatedResponse as e:
         if len(batch_companies) > 1:
             mid = len(batch_companies) // 2
             print(f"{e} -> lot {batch_idx} scindé en deux.")
             return (
-                summarize_watchlist_safe(client, batch_companies[:mid], raw_data, market_data, f"{batch_idx}a")
-                + summarize_watchlist_safe(client, batch_companies[mid:], raw_data, market_data, f"{batch_idx}b")
+                summarize_watchlist_safe(client, batch_companies[:mid], raw_data, market_data, f"{batch_idx}a", previous)
+                + summarize_watchlist_safe(client, batch_companies[mid:], raw_data, market_data, f"{batch_idx}b", previous)
             )
         print(f"{e} -> {batch_companies[0]} sans analyse IA.")
     except Exception as e:
@@ -320,6 +344,7 @@ def summarize_all(
     macro_news: dict[str, list[dict]],
     thermometer: list[dict],
     radar_news: dict[str, list[dict]],
+    previous_signals: dict[str, dict] | None = None,
 ) -> dict:
     client = genai.Client(api_key=GEMINI_API_KEY)
 
@@ -343,7 +368,7 @@ def summarize_all(
         batch = companies[idx:idx + WATCHLIST_BATCH_SIZE]
         batch_num = (idx // WATCHLIST_BATCH_SIZE) + 1
         watchlist_results.extend(
-            summarize_watchlist_safe(client, batch, raw_data, market_data, str(batch_num))
+            summarize_watchlist_safe(client, batch, raw_data, market_data, str(batch_num), previous_signals)
         )
         if idx + WATCHLIST_BATCH_SIZE < len(companies):
             time.sleep(3)

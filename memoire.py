@@ -34,6 +34,7 @@ def build_snapshot(items: list[dict], market_data: dict, regime: dict, overview:
             # pas d'analyse ce jour-là : on ne fait pas passer le « attendre » de secours pour un vrai signal
             "action": action if action in ACTIONS and not item.get("ai_failed") else None,
             "reason": str(item.get("action_reason") or "").strip(),
+            "why": str(item.get("change_reason") or "").strip(),  # pourquoi le signal a changé
             "points": [str(p.get("text") or "").strip() for p in item.get("points") or [] if p.get("text")],
             "price": _round(stock.get("last_price")),
             "cur": stock.get("currency", ""),
@@ -81,15 +82,27 @@ def save_snapshot(snap: dict, replace: bool, folder: str = HISTORY_DIR) -> None:
         os.remove(_path(old, folder))
 
 
-def load_previous(iso_date: str, folder: str = HISTORY_DIR) -> dict | None:
-    """Dernière photo d'un jour précédent."""
-    for day in reversed([d for d in list_days(folder) if d < iso_date]):
+def load_previous(iso_date: str, folder: str = HISTORY_DIR, same_day: bool = False) -> dict | None:
+    """Dernière photo d'un jour précédent (ou du jour même, avec same_day)."""
+    for day in reversed([d for d in list_days(folder) if d < iso_date or (same_day and d == iso_date)]):
         try:
             with open(_path(day, folder), encoding="utf-8") as f:
                 return json.load(f)
         except (OSError, ValueError) as e:
             print(f"Historique du {day} illisible ({type(e).__name__}).")
     return None
+
+
+def last_signals(iso_date: str, folder: str = HISTORY_DIR) -> dict[str, dict]:
+    """Dernier signal connu de chaque valeur, que l'IA doit garder sauf raison nouvelle."""
+    snap = load_previous(iso_date, folder, same_day=True)
+    return {
+        row["name"].strip().lower(): {
+            "date": snap["date"], "action": row["action"], "reason": row["reason"],
+            "why": row.get("why", "") if snap["date"] == iso_date else "",
+        }
+        for row in snap["items"] if row["action"]
+    } if snap else {}
 
 
 def publish(site_dir: str = "site", folder: str = HISTORY_DIR) -> None:
@@ -119,7 +132,8 @@ def _company_changes(old: dict, new: dict) -> tuple[int, list[str]]:
     """Importance (0 = le plus important) et phrases pour une valeur."""
     found = []
     if old.get("action") and new.get("action") and old["action"] != new["action"]:
-        found.append((0, f"le signal passe de {ACTIONS[old['action']]} à {ACTIONS[new['action']]}"))
+        why = f" ({new['why'].rstrip('.')})" if new.get("why") else ""
+        found.append((0, f"le signal passe de {ACTIONS[old['action']]} à {ACTIONS[new['action']]}{why}"))
     if new.get("stale") or new.get("price") is None or old.get("price") is None:
         pass  # cours pas à jour : aucune comparaison de chiffres
     elif new["price"] != old["price"]:

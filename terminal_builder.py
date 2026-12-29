@@ -557,7 +557,9 @@ def build_terminal_html(
 
         reason_html = ""
         if action_reason:
-            reason_html = f'<div class="action-note {act_cls}-border"><strong>Analyse IA ({act_label}) :</strong> {action_reason}</div>'
+            why = html.escape(item.get("change_reason") or "")
+            why_html = f'<div class="signal-why">🔁 Signal changé : {why}</div>' if why else ""
+            reason_html = f'<div class="action-note {act_cls}-border"><strong>Analyse IA ({act_label}) :</strong> {action_reason}{why_html}</div>'
 
         if points:
             li_html = "".join(

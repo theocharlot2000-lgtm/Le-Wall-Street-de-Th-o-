@@ -54,7 +54,7 @@ from portfolio import (
     private_logs,
     resolve_positions,
 )
-from memoire import build_snapshot, changes_html, load_previous, publish as publish_history, save_snapshot
+from memoire import build_snapshot, changes_html, last_signals, load_previous, publish as publish_history, save_snapshot
 from pwa_assets import generate_pwa_assets
 from resultats import attach_sheets, build_results_block, update_watch
 from suivi import build_reminders_block, journal_reminders
@@ -128,7 +128,19 @@ def main() -> None:
     print(f"Fiches résultats : {attach_sheets(market_data, now.date())} valeur(s) concernée(s).")
 
     print("Synthèse quantitative, fondamentale, macro, géopolitique et scientifique par l'IA...")
-    ai_result = summarize_all(news_by_company, market_data, macro_news, thermometer, radar_news)
+    previous_signals = {}
+    try:
+        previous_signals = last_signals(iso_date)
+    except Exception as e:
+        print(f"Signaux précédents indisponibles ({type(e).__name__}).")
+    ai_result = summarize_all(news_by_company, market_data, macro_news, thermometer, radar_news, previous_signals)
+    changed = [
+        f"{it['company']} ({previous_signals[key]['action']} -> {it.get('action')} : {it.get('change_reason', '')})"
+        for it in ai_result["watchlist"]
+        if (key := it["company"].strip().lower()) in previous_signals
+        and not it.get("ai_failed") and it.get("action") != previous_signals[key]["action"]
+    ]
+    print(f"Signaux changés depuis la dernière fois : {len(changed)}/{len(previous_signals)}. {' | '.join(changed)}")
     market_overview = ai_result["market_overview"]
     macro_highlights = ai_result["macro_highlights"]
     radar_x = merge_radar_x(ai_result["radar_x"], prev_cache)

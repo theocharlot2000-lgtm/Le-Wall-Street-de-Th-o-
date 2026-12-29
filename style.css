@@ -127,6 +127,8 @@ body {
 }
 .tv-tab:hover { border-color: var(--yellow); color: var(--text); }
 .tv-tab.active { background: var(--yellow); color: #071221; border-color: var(--yellow); }
+.tv-tab:disabled { opacity: 0.5; cursor: not-allowed; border-style: dashed; border-color: var(--border); color: var(--muted); }
+.tv-tab small { margin-left: 5px; font-size: 10.5px; font-weight: 700; color: var(--yellow); }
 .tab-pane { display: none; margin-bottom: 26px; }
 .tab-pane.active { display: block; }
 
@@ -594,6 +596,7 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
 .chg-line { padding: 11px 16px; font-size: 14px; font-weight: 700; color: var(--yellow); }
 .chg-line span { color: var(--muted); font-weight: 600; }
 summary.chg-line { cursor: pointer; }
+.signal-why { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .chg-list { list-style: none; margin: 0; padding: 0 16px 13px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.5; color: #cbd5e1; }
 .chg-list b { color: var(--text); }
 
