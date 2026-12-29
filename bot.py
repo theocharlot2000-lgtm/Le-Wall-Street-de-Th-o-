@@ -54,10 +54,11 @@ from portfolio import (
     private_logs,
     resolve_positions,
 )
+from memoire import build_snapshot, changes_html, load_previous, publish as publish_history, save_snapshot
 from pwa_assets import generate_pwa_assets
 from resultats import attach_sheets, build_results_block, update_watch
 from suivi import build_reminders_block, journal_reminders
-from terminal_builder import build_terminal_html
+from terminal_builder import build_simulator_data, build_terminal_html
 
 
 SENDER_NAME = "Golden Bull Trading"
@@ -169,6 +170,14 @@ def main() -> None:
     print("Génération du Terminal Web Pro (sans données privées)...")
     os.makedirs("site", exist_ok=True)
     generate_pwa_assets("site")
+    changes = ""
+    try:
+        snapshot = build_snapshot(structured_news, market_data, regime, market_overview, macro_highlights, iso_date, updated_str)
+        changes = changes_html(load_previous(iso_date), snapshot)
+        save_snapshot(snapshot, replace=SEND_EMAILS)
+        publish_history("site")
+    except Exception as e:  # un historique abîmé ne doit empêcher ni le terminal ni l'e-mail
+        print(f"Historique indisponible ({type(e).__name__} : {e}).")
     terminal_html = build_terminal_html(
         structured_news,
         market_overview,
@@ -181,6 +190,8 @@ def main() -> None:
         corr_data,
         market_data,
         updated_str,
+        changes=changes,
+        simulator=build_simulator_data(market_data, series_by_ticker.get(SPX_TICKER, []), fetch_close_series),
     )
     with open("site/index.html", "w", encoding="utf-8") as f:
         f.write(terminal_html)

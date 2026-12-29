@@ -157,6 +157,7 @@ def _fallback_watchlist_item(company: str, reason: str) -> dict:
         "action": "attendre",
         "action_reason": reason,
         "points": [],
+        "ai_failed": True,
     }
 
 

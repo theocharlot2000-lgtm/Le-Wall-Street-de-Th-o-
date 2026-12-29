@@ -47,6 +47,42 @@ def _stale_notice(market_data: dict, thermometer: list[dict]) -> str:
     )
 
 
+INDEX_CURRENCIES = {"^GSPC": "USD", "^IXIC": "USD", "^NDX": "USD", "^DJI": "USD", "^FCHI": "EUR", "^STOXX50E": "EUR", "^GDAXI": "EUR"}
+
+
+def _currency_of(stock: dict) -> str:
+    """Devise du cours, pour le simulateur ("" si inconnue). GBp = pence : le taux de change est celui de la livre."""
+    code = stock.get("currency_code") or INDEX_CURRENCIES.get(stock.get("ticker", ""), "")
+    return "GBP" if code == "GBp" else code
+
+
+def build_simulator_data(market_data: dict, spx_points: list[tuple], fetch_series) -> dict:
+    """S&P 500 et taux de change sur 1 an : le simulateur « Et si ? » compte en euros."""
+    def compact(points):
+        return [{"d": d.isoformat(), "p": round(p, 4)} for d, p in points]
+
+    codes = {"USD"} | {_currency_of(st) for st in market_data.values() if st}
+    fx = {}
+    for code in sorted(codes - {"", "EUR"}):
+        points = fetch_series(f"EUR{code}=X")
+        if points:
+            fx[code] = compact(points)
+    return {"spx": compact(spx_points), "fx": fx}
+
+
+def _upcoming_events(market_data: dict) -> list[dict]:
+    """Onglet « Rendez-vous » : une entrée par valeur suivie, avec ses dates connues."""
+    return [
+        {"name": name, "events": (market_data.get(name) or {}).get("events") or []}
+        for name, cfg in WATCHLIST.items()
+        if cfg.get("yf") and not cfg["yf"].startswith("^")
+    ]
+
+
+def _json_script(data) -> str:
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
 def resolve_cat_css_class(cat_raw: str) -> str:
     key = cat_raw.strip().lower()
     if "géopolit" in key or "geopolit" in key:
@@ -236,6 +272,8 @@ def build_terminal_html(
     corr_data: dict,
     market_data: dict,
     updated_str: str,
+    changes: str = "",
+    simulator: dict | None = None,
     template_path: str = "template.html",
     style_path: str = "style.css",
 ) -> str:
@@ -277,6 +315,7 @@ def build_terminal_html(
             compare_series.append({
                 "name": name,
                 "sector": sec,
+                "cur": _currency_of(stock),
                 "points": stock["series_1y"],
             })
 
@@ -619,6 +658,9 @@ def build_terminal_html(
         .replace("__TICKER_CONFIG__", ticker_config)
         .replace("__UPDATED__", html.escape(updated_str))
         .replace("__STALE_NOTICE__", _stale_notice(market_data, thermometer))
+        .replace("__CHANGES__", changes)
+        .replace("__EVENTS_JSON__", _json_script(_upcoming_events(market_data)))
+        .replace("__SIMULATOR_JSON__", _json_script(simulator or {"spx": [], "fx": {}}))
         .replace("__THERMO_BAR__", thermo_bar_html)
         .replace("__REGIME_BAR__", regime_bar_html)
         .replace("__SECTOR_BAR__", sector_bar_html)

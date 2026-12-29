@@ -37,6 +37,7 @@ __STYLE_CSS__
     </header>
 
     __STALE_NOTICE__
+    __CHANGES__
     __THERMO_BAR__
     __REGIME_BAR__
     __SECTOR_BAR__
@@ -45,9 +46,12 @@ __STYLE_CSS__
     <div class="tv-tabs">
       <button class="tv-tab active" data-tab="pane-cockpit">📈 Cockpit Actions</button>
       <button class="tv-tab" data-tab="pane-heatmap">🗺️ Heatmap S&amp;P 500</button>
+      <button class="tv-tab" data-tab="pane-events">⏳ Rendez-vous</button>
       <button class="tv-tab" data-tab="pane-calendar">📅 Calendrier Économique</button>
       <button class="tv-tab" data-tab="pane-compare">📊 Comparateur Base 100</button>
+      <button class="tv-tab" data-tab="pane-sim">🧮 Et si ?</button>
       <button class="tv-tab" data-tab="pane-track">🎯 Track Record IA</button>
+      <button class="tv-tab" data-tab="pane-history">📜 Historique</button>
       <button class="tv-tab" data-tab="pane-radar">𝕏 Radar Influence</button>
       <button class="tv-tab" data-tab="pane-corr">🧬 Corrélations</button>
       <button class="tv-tab" data-tab="pane-news">📰 Actus Live</button>
@@ -122,6 +126,63 @@ __STYLE_CSS__
         </div>
       </div>
     </div>
+
+    <div id="pane-events" class="tab-pane">
+      <div class="panel">
+        <div class="panel-bar"><span>⏳ Prochains rendez-vous de tes entreprises</span></div>
+        <div class="tool-body">
+          <div class="flt-group" id="ev-filters">
+            <button type="button" class="flt-btn active" data-kind="all">Tout</button>
+            <button type="button" class="flt-btn" data-kind="earnings">📊 Résultats</button>
+            <button type="button" class="flt-btn" data-kind="dividend">💶 Dividendes</button>
+          </div>
+          <ul class="ev-list" id="ev-list"></ul>
+          <p class="tool-note" id="ev-empty" hidden>Aucune date de ce type dans les 4 prochains mois.</p>
+          <p class="tool-note" id="ev-none"></p>
+          <p class="tool-note">Dates données par Yahoo Finance : elles peuvent bouger, surtout celles marquées « estimée ». Pour toucher un dividende, il faut avoir acheté l'action au plus tard la veille du détachement.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="pane-sim" class="tab-pane">
+      <div class="panel">
+        <div class="panel-bar"><span>🧮 Et si j'avais investi ?</span></div>
+        <div class="tool-body">
+          <form class="sim-form" id="sim-form" autocomplete="off">
+            <div class="wl-field"><label for="sim-amount">Somme placée (€)</label><input type="text" inputmode="decimal" id="sim-amount" value="500" maxlength="12" /></div>
+            <div class="wl-field"><label for="sim-name">Sur</label><select id="sim-name"></select></div>
+            <div class="wl-field"><label for="sim-date">Le</label><input type="date" id="sim-date" /></div>
+          </form>
+          <div class="flt-group" id="sim-presets">
+            <button type="button" class="flt-btn" data-months="1">Il y a 1 mois</button>
+            <button type="button" class="flt-btn" data-months="3">3 mois</button>
+            <button type="button" class="flt-btn" data-months="6">6 mois</button>
+            <button type="button" class="flt-btn active" data-months="12">1 an</button>
+          </div>
+          <div id="sim-out" aria-live="polite"></div>
+          <div class="sim-chart" id="sim-chart-wrap" hidden><canvas id="sim-canvas"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pane-history" class="tab-pane">
+      <div class="panel">
+        <div class="panel-bar"><span>📜 Historique des matins</span></div>
+        <div class="tool-body">
+          <div class="hist-nav">
+            <button type="button" class="flt-btn" id="hist-prev" aria-label="Jour précédent" disabled>◀</button>
+            <select id="hist-date" class="sort-select" aria-label="Jour à relire"></select>
+            <button type="button" class="flt-btn" id="hist-next" aria-label="Jour suivant" disabled>▶</button>
+          </div>
+          <div class="hist-day" id="hist-day"><p class="hist-text">Chargement…</p></div>
+        </div>
+      </div>
+    </div>
+
+    <dialog class="lexicon" id="lexicon">
+      <div id="lex-body"></div>
+      <button type="button" class="wl-save-btn" id="lex-close">Fermer</button>
+    </dialog>
 
     <div id="pane-track" class="tab-pane">
       __TRACK_RECORD_PANE__
@@ -262,7 +323,10 @@ __STYLE_CSS__
     </div>
 
     <div class="section-head">
-      <h2 class="section-title">Briefing IA, Quantitatif &amp; Fondamentaux</h2>
+      <div>
+        <h2 class="section-title">Briefing IA, Quantitatif &amp; Fondamentaux</h2>
+        <p class="lex-hint">Touche un chiffre pour savoir ce qu'il veut dire. <button type="button" id="lex-open">📖 Tout le lexique</button></p>
+      </div>
       <div class="view-switch">
         <button class="view-btn active" id="view-cards-btn">🗂️ Vue Cartes</button>
         <button class="view-btn" id="view-screener-btn">📋 Mode Screener</button>
@@ -379,6 +443,8 @@ __STYLE_CSS__
   <script>
     const ASSETS = __ASSETS_JSON__;
     const COMPARE_DATA = __COMPARE_JSON__;
+    const EVENTS = __EVENTS_JSON__;
+    const SIMULATOR = __SIMULATOR_JSON__;
     let heatmapMounted = false;
     let calendarMounted = false;
     let newsMounted = false;
@@ -1932,6 +1998,315 @@ __STYLE_CSS__
       });
       save();
       render();
+    })();
+
+    // === Outils : rendez-vous, « Et si ? », historique, lexique ===
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+      const DAY = 86400000;
+      const utcDay = (iso) => new Date(iso + "T00:00:00Z");
+      const parisToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+      const frDate = (iso, opts) => utcDay(iso).toLocaleDateString("fr-FR", { timeZone: "UTC", ...opts }).replace(/(^|\s)1 (?=\p{L})/u, "$11er ");
+      const longDate = (iso) => frDate(iso, { weekday: "long", day: "numeric", month: "long" });
+      const shortDate = (iso) => frDate(iso, { day: "2-digit", month: "2-digit", year: "numeric" });
+      const euros = (v) => v.toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2 });
+      const pct = (v) => (v >= 0 ? "+" : "") + v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
+      const opened = {};
+      const onOpen = (tab, fn) => document.querySelector(`.tv-tab[data-tab="${tab}"]`).addEventListener("click", () => { if (!opened[tab]) { opened[tab] = true; fn(); } });
+
+      // --- Rendez-vous
+      const KINDS = { earnings: ["📊", "Résultats"], ex_dividend: ["✂️", "Détachement du dividende"], dividend: ["💶", "Versement du dividende"] };
+      let evKind = "all";
+      function drawEvents() {
+        const today = parisToday();
+        const list = EVENTS.flatMap((c) => c.events.map((ev) => {
+          const last = ev.range ? ev.range[1] : ev.date;
+          return { ...ev, name: c.name, last, day: ev.date < today && last >= today ? today : ev.date };
+        })).filter((ev) => ev.last >= today).sort((a, b) => a.day.localeCompare(b.day) || a.name.localeCompare(b.name));
+        const wanted = list.filter((ev) => evKind === "all" || (evKind === "earnings") === (ev.kind === "earnings"));
+        $("ev-list").replaceChildren(...wanted.map((ev) => {
+          const days = Math.round((utcDay(ev.day) - utcDay(today)) / DAY);
+          const row = el("li", "ev-row" + (days <= 7 ? " soon" : ""));
+          row.append(el("span", "ev-count", days === 0 ? "Aujourd'hui" : days === 1 ? "Demain" : `${days} jours`));
+          const text = el("div", "ev-text");
+          const [icon, label] = KINDS[ev.kind];
+          text.append(el("b", "", ev.name), el("span", "", `${icon} ${label}`));
+          const when = ev.range ? `entre le ${frDate(ev.range[0], { day: "numeric", month: "long" })} et le ${frDate(ev.range[1], { day: "numeric", month: "long" })}` : longDate(ev.date);
+          text.append(el("small", "", when + (ev.estimate ? " • date estimée" : "")));
+          row.append(text);
+          return row;
+        }));
+        $("ev-empty").hidden = wanted.length > 0;
+        const known = new Set(list.map((ev) => ev.name));
+        const none = EVENTS.filter((c) => !known.has(c.name)).map((c) => c.name);
+        $("ev-none").textContent = none.length ? `Aucune date annoncée dans les 4 mois pour : ${none.join(", ")}.` : "";
+      }
+      document.querySelectorAll("#ev-filters .flt-btn").forEach((btn) => btn.addEventListener("click", () => {
+        evKind = btn.dataset.kind;
+        document.querySelectorAll("#ev-filters .flt-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        drawEvents();
+      }));
+      document.querySelector('.tv-tab[data-tab="pane-events"]').addEventListener("click", drawEvents);
+
+      // --- Et si ?
+      const at = (points, iso) => {            // dernier cours connu à cette date
+        let found = null;
+        for (const pt of points) { if (pt.d > iso) break; found = pt.p; }
+        return found === null && points.length ? points[0].p : found;
+      };
+      // Valeur en euros, jour par jour, d'une somme placée au premier cours connu à partir de « start »
+      function path(points, cur, amount, start) {
+        const days = points.filter((pt) => pt.d >= start);
+        if (days.length < 2) return null;
+        const fx = cur === "EUR" ? null : SIMULATOR.fx[cur];
+        const rate = (iso) => (fx ? at(fx, iso) : 1);
+        const p0 = days[0].p, r0 = rate(days[0].d);
+        return {
+          converted: cur === "EUR" || Boolean(fx),
+          local: (days[days.length - 1].p / p0 - 1) * 100,
+          points: days.map((pt) => ({ d: pt.d, v: amount * (pt.p / p0) * (r0 / rate(pt.d)) })),
+        };
+      }
+      let simChart = null;
+      function simulate() {
+        const out = $("sim-out");
+        const amount = Number($("sim-amount").value.replace(/\s/g, "").replace(",", "."));
+        const serie = COMPARE_DATA.find((s) => s.name === $("sim-name").value);
+        const start = $("sim-date").value;
+        const stop = (msg) => { out.replaceChildren(el("p", "sim-msg", msg)); $("sim-chart-wrap").hidden = true; };
+        if (!serie) return stop("Aucun cours disponible pour le moment.");
+        if (!(amount > 0) || amount > 1e9) return stop("Écris un montant, par exemple 500.");
+        if (!start) return stop("Choisis une date.");
+        const mine = path(serie.points, serie.cur, amount, start);
+        if (!mine) return stop("Pas assez de cours depuis cette date : choisis une date plus ancienne.");
+        const first = mine.points[0].d;
+        const end = mine.points[mine.points.length - 1];
+        const gain = end.v - amount;
+        const total = (end.v / amount - 1) * 100;
+        const isIndex = serie.name === "S&P 500";
+        const spx = isIndex ? null : path(SIMULATOR.spx.filter((pt) => pt.d <= end.d), "USD", amount, first);
+
+        const big = el("div", "sim-big");
+        big.append(el("span", "", `${euros(amount)} sur ${serie.name}, le ${shortDate(first)}`), el("b", gain >= 0 ? "pos" : "neg", euros(end.v)),
+          el("span", gain >= 0 ? "pos" : "neg", `${gain >= 0 ? "+" : ""}${euros(gain)} (${pct(total)})`));
+        const facts = el("ul", "sim-facts");
+        const fact = (label, value) => { const li = el("li"); li.append(el("span", "", label), el("b", "", value)); facts.append(li); };
+        if (spx) {
+          const s = spx.points[spx.points.length - 1].v;
+          fact("La même somme sur le S&P 500", `${euros(s)} (${pct((s / amount - 1) * 100)})`);
+        }
+        const low = mine.points.reduce((m, pt) => (pt.v < m.v ? pt : m));
+        fact("Au pire moment", low.v < amount ? `${euros(low.v)} le ${shortDate(low.d)}` : "jamais en dessous de ta mise");
+        if (serie.cur && serie.cur !== "EUR" && mine.converted) fact(`Effet du change (${serie.cur})`, `${pct(total - mine.local)} sur le total`.replace(" % sur", " points sur"));
+        const notes = [];
+        if (first > start && (utcDay(first) - utcDay(start)) / DAY > 5) notes.push(`Premier cours connu : ${shortDate(first)}.`);
+        if (!mine.converted) notes.push("Calcul sans l'effet du change : le taux de cette monnaie n'est pas disponible.");
+        notes.push(`Cours du ${shortDate(end.d)}. Avant frais et impôts. ${isIndex ? "Dividendes non comptés." : "Dividendes de l'action comptés, pas ceux du S&P 500."} Le passé ne dit pas ce que fera la suite.`);
+        out.replaceChildren(big, facts, el("p", "sim-note", notes.join(" ")));
+
+        $("sim-chart-wrap").hidden = typeof Chart === "undefined";
+        if (typeof Chart === "undefined") return;
+        const line = (label, color, data, dash) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2.2, borderDash: dash || [], pointRadius: 0, pointHoverRadius: 4, tension: 0.15, spanGaps: true });
+        const sets = [line(serie.name, "#facc15", mine.points.map((pt) => pt.v))];
+        if (spx) {
+          const v = spx.points.map((pt) => ({ d: pt.d, p: pt.v }));
+          sets.push(line("S&P 500", "#38bdf8", mine.points.map((pt) => at(v, pt.d)), [5, 4]));
+        }
+        if (simChart) simChart.destroy();
+        simChart = new Chart($("sim-canvas").getContext("2d"), {
+          type: "line",
+          data: { labels: mine.points.map((pt) => shortDate(pt.d)), datasets: sets },
+          options: {
+            responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+            plugins: { legend: { labels: { color: "#e2e8f0" } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label} : ${euros(c.parsed.y)}` } } },
+            scales: {
+              x: { ticks: { color: "#94a3b8", maxTicksLimit: 5, maxRotation: 0 }, grid: { display: false } },
+              y: { ticks: { color: "#cbd5e1", callback: (v) => Math.round(v).toLocaleString("fr-FR") + " €" }, grid: { color: "rgba(148,163,184,0.1)" } },
+            },
+          },
+        });
+      }
+      const monthsAgo = (n) => { const d = utcDay(parisToday()); const day = d.getUTCDate(); d.setUTCMonth(d.getUTCMonth() - n); if (d.getUTCDate() !== day) d.setUTCDate(0); return d.toISOString().slice(0, 10); };
+      onOpen("pane-sim", () => {
+        $("sim-name").replaceChildren(...COMPARE_DATA.map((s) => new Option(s.name, s.name)));
+        if (COMPARE_DATA.some((s) => s.name === "NVIDIA")) $("sim-name").value = "NVIDIA";
+        const firstDay = COMPARE_DATA.map((s) => s.points[0].d).sort()[0];
+        const setDate = (iso) => { $("sim-date").value = firstDay && iso < firstDay ? firstDay : iso; };
+        if (firstDay) $("sim-date").min = firstDay;
+        $("sim-date").max = parisToday();
+        const presets = document.querySelectorAll("#sim-presets .flt-btn");
+        const mark = (btn) => presets.forEach((b) => b.classList.toggle("active", b === btn));
+        presets.forEach((btn) => btn.addEventListener("click", () => { setDate(monthsAgo(Number(btn.dataset.months))); mark(btn); simulate(); }));
+        $("sim-date").addEventListener("change", () => { mark(null); simulate(); });
+        $("sim-amount").addEventListener("input", simulate);
+        $("sim-name").addEventListener("change", simulate);
+        $("sim-form").addEventListener("submit", (e) => { e.preventDefault(); simulate(); document.activeElement.blur(); });
+        setDate(monthsAgo(12));
+        simulate();
+      });
+
+      // --- Historique
+      const ACTIONS = { acheter: ["⚡ Acheter", "act-buy"], attendre: ["⏳ Attendre", "act-hold"], vendre: ["✕ Vendre", "act-sell"] };
+      let histDays = [], histAsked = 0;
+      function drawDay(snap) {
+        const box = $("hist-day");
+        const head = el("p", "hist-meta", `Mise à jour du ${snap.updated}` + (snap.regime ? ` • Régime : ${snap.regime.label} (${snap.regime.score}/100)` : ""));
+        const parts = [head];
+        if (snap.overview) parts.push(el("p", "hist-text", snap.overview));
+        if (snap.partial) parts.push(el("p", "hist-text muted", "Ce jour date d'avant la création de l'historique : seuls les chiffres et les signaux ont été retrouvés, pas les textes."));
+        if (snap.macro.length) {
+          const d = el("details", "hist-item");
+          d.append(el("summary", "", `🌍 À retenir ce jour-là (${snap.macro.length})`));
+          snap.macro.forEach((m) => { const p = el("p", "hist-text"); p.append(el("b", "", m.title), " ", m.impact); d.append(p); });
+          parts.push(d);
+        }
+        snap.items.forEach((it) => {
+          const d = el("details", "hist-item");
+          const s = el("summary");
+          s.append(el("b", "", it.name));
+          if (it.price !== null) s.append(el("span", "mono", it.price.toLocaleString("fr-FR") + it.cur));
+          if (it.day !== null) s.append(el("span", "mono " + (it.day >= 0 ? "pos" : "neg"), pct(it.day)));
+          if (it.action) s.append(el("span", "action-pill " + ACTIONS[it.action][1], ACTIONS[it.action][0]));
+          d.append(s);
+          const chips = [["RSI", it.rsi === null ? null : String(it.rsi).replace(".", ",")], ["MM50", it.vs50 === null ? null : pct(it.vs50)], ["MM200", it.vs200 === null ? null : pct(it.vs200)]].filter((c) => c[1] !== null);
+          if (chips.length) d.append(el("p", "hist-meta", chips.map((c) => c.join(" ")).join(" • ")));
+          if (it.reason) d.append(el("p", "hist-text", it.reason));
+          it.points.forEach((t) => d.append(el("p", "hist-text", "▸ " + t)));
+          parts.push(d);
+        });
+        box.replaceChildren(...parts);
+      }
+      async function showDay(iso) {
+        const i = histDays.indexOf(iso), mine = ++histAsked;
+        $("hist-date").value = iso;
+        $("hist-prev").disabled = i <= 0;
+        $("hist-next").disabled = i >= histDays.length - 1;
+        try {
+          const res = await fetch(`historique/${iso}.json`);
+          if (!res.ok) throw new Error(res.status);
+          const snap = await res.json();
+          if (mine === histAsked) drawDay(snap);
+        } catch {
+          if (mine === histAsked) $("hist-day").replaceChildren(el("p", "hist-text", "Ce jour n'a pas pu être chargé. Vérifie ta connexion, puis réessaie."));
+        }
+      }
+      async function openHistory() {
+        try {
+          const res = await fetch("historique/index.json", { cache: "no-cache" });
+          if (!res.ok) throw new Error(res.status);
+          histDays = await res.json();
+        } catch {
+          opened["pane-history"] = false;  // nouvel essai au prochain passage sur l'onglet
+          $("hist-day").replaceChildren(el("p", "hist-text", "L'historique n'a pas pu être chargé. Vérifie ta connexion, puis rouvre cet onglet."));
+          return;
+        }
+        if (!histDays.length) { $("hist-day").replaceChildren(el("p", "hist-text", "L'historique se remplit à partir de demain matin.")); return; }
+        $("hist-date").replaceChildren(...[...histDays].reverse().map((d) => new Option(longDate(d) + " " + d.slice(0, 4), d)));
+        showDay(histDays[histDays.length - 1]);
+      }
+      $("hist-date").addEventListener("change", (e) => showDay(e.target.value));
+      $("hist-prev").addEventListener("click", () => showDay(histDays[histDays.indexOf($("hist-date").value) - 1]));
+      $("hist-next").addEventListener("click", () => showDay(histDays[histDays.indexOf($("hist-date").value) + 1]));
+      onOpen("pane-history", openHistory);
+
+      // --- Lexique : début du libellé affiché, titre, explication, lecture du chiffre du moment
+      const vs = (up, down) => (v) => (v >= 0 ? up : down);
+      const WORDS = [
+        ["RSI14", "RSI (14 jours)", "Une note de 0 à 100 qui dit si l'action a beaucoup monté ou beaucoup baissé ces dernières semaines. Au-dessus de 70, on parle de surachat. En dessous de 30, de survente.",
+          (v) => (v > 70 ? "Zone de surachat : la hausse a été rapide, une pause est fréquente, mais pas certaine." : v < 30 ? "Zone de survente : la baisse a été forte, un rebond est possible, mais pas certain." : v < 35 ? "Proche de la survente." : "Zone normale, rien de particulier.")],
+        ["MM50", "Moyenne mobile 50 jours", "Le cours moyen des 50 dernières séances, soit environ 2 mois et demi. Le pourcentage montre l'écart entre le cours et cette moyenne.",
+          vs("Le cours est au-dessus : la tendance des dernières semaines est plutôt bonne.", "Le cours est en dessous : la tendance des dernières semaines est plutôt faible.")],
+        ["MM200", "Moyenne mobile 200 jours", "Le cours moyen des 200 dernières séances, soit environ 9 mois. C'est le repère le plus suivi pour la tendance de fond.",
+          vs("Le cours est au-dessus : la tendance de fond est plutôt haussière.", "Le cours est en dessous : la tendance de fond est plutôt baissière.")],
+        ["Alpha 1M", "Alpha sur 1 mois", "L'écart avec le S&P 500 sur un mois. +5 % veut dire que l'action a fait 5 points de mieux que le marché américain.",
+          vs("Elle a fait mieux que le S&P 500 sur un mois.", "Elle a fait moins bien que le S&P 500 sur un mois.")],
+        ["52S", "Écart avec le plus haut sur 1 an", "De combien l'action est redescendue depuis son meilleur cours de clôture des 52 dernières semaines.",
+          (v) => (v > -5 ? "Elle est tout près de son plus haut." : v > -20 ? "Un recul courant." : "Elle est loin de son plus haut : regarde pourquoi avant de conclure que c'est une affaire.")],
+        ["Vol", "Volume du jour", "Le nombre d'actions échangées, comparé à la moyenne des 20 séances d'avant. 1x est un jour normal, 2x deux fois plus d'échanges.",
+          (v) => (v >= 1.5 ? "Beaucoup plus d'échanges que d'habitude : il se passe sûrement quelque chose." : v < 0.5 ? "Peu d'échanges. C'est normal si la séance vient de commencer." : "Activité habituelle.")],
+        ["★ Golden Cross", "Golden Cross", "La moyenne 50 jours vient de passer au-dessus de la moyenne 200 jours. Beaucoup y voient le début d'une tendance haussière, mais ce signal arrive tard et se trompe parfois."],
+        ["★ Death Cross", "Death Cross", "La moyenne 50 jours vient de passer sous la moyenne 200 jours. Beaucoup y voient le début d'une tendance baissière, mais ce signal arrive tard et se trompe parfois."],
+        ["🎯", "Ton seuil d'alerte", "Le prix que tu as choisi dans « Ma Watchlist ». Tu es prévenu quand le cours l'atteint."],
+        ["Fwd P/E", "P/E prévu (Forward P/E)", "Le prix de l'action divisé par le bénéfice par action attendu sur les 12 prochains mois. Plus il est haut, plus l'action est chère par rapport à ses bénéfices. À comparer avec des entreprises du même secteur.",
+          (v) => (v < 12 ? "Plutôt bas : pas chère, ou le marché s'attend à des difficultés." : v <= 25 ? "Dans une moyenne assez courante." : "Plutôt élevé : le marché compte sur une forte croissance.")],
+        ["Cible Wall St.", "Objectif des analystes", "L'écart entre le cours et le prix moyen que les analystes imaginent d'ici un an. Ils se trompent souvent : c'est un avis, pas une promesse.",
+          vs("En moyenne, ils la voient plus haut.", "En moyenne, ils la voient plus bas que le cours actuel.")],
+        ["Marge", "Marge opérationnelle", "Ce qui reste à l'entreprise après ses dépenses courantes, avant les intérêts et les impôts. 20 % veut dire 20 € gardés sur 100 € de ventes.",
+          (v) => (v < 0 ? "Négative : l'entreprise perd de l'argent sur son activité." : v < 10 ? "Plutôt faible, mais ça dépend beaucoup du secteur." : v < 20 ? "Correcte." : "Élevée.")],
+        ["CA", "Croissance du chiffre d'affaires", "L'évolution des ventes de l'entreprise par rapport à la même période un an plus tôt.",
+          vs("Les ventes augmentent.", "Les ventes reculent.")],
+        ["Bêta", "Bêta", "La sensibilité de l'action aux mouvements du marché. Avec un bêta de 1,5, elle bouge en général une fois et demie plus que le marché, à la hausse comme à la baisse.",
+          (v) => (v > 1.3 ? "Plus agitée que le marché." : v < 0.8 ? "Plus calme que le marché." : "Proche du marché.")],
+        ["Short", "Ventes à découvert", "La part des actions en circulation sur laquelle des investisseurs parient à la baisse.",
+          (v) => (v >= 8 ? "Élevée : beaucoup parient sur une baisse. Si le cours monte, ils doivent racheter vite, ce qui peut accélérer la hausse." : "Niveau habituel.")],
+        ["Insiders", "Achats et ventes des dirigeants", "Ce que les dirigeants ont acheté ou vendu dans leur propre entreprise sur 60 jours. Un achat est souvent bon signe. Une vente dit peu de choses : ils vendent aussi pour des raisons personnelles."],
+        ["VIX", "VIX, l'indice de la peur", "Il mesure les secousses attendues sur la Bourse américaine pour les 30 prochains jours.",
+          (v) => (v < 15 ? "Marché calme." : v < 20 ? "Niveau normal." : v < 30 ? "De la nervosité." : "Forte inquiétude.")],
+        ["US 10Y", "Taux américain à 10 ans", "L'intérêt que paient les États-Unis pour emprunter sur 10 ans. Quand il monte, les actions, surtout les valeurs de croissance, sont souvent sous pression."],
+        ["EUR/USD", "Euro contre dollar", "Combien de dollars vaut un euro. Quand l'euro monte, tes actions américaines valent un peu moins une fois converties en euros."],
+        ["Or", "Or", "Le prix de l'once d'or (31 grammes) en dollars. Il monte souvent quand les investisseurs cherchent un refuge ou quand les taux baissent."],
+        ["Brent", "Brent, le pétrole", "Le prix du baril de pétrole de référence en Europe, en dollars. Sa hausse pèse sur l'inflation et sur les entreprises qui en consomment beaucoup."],
+        ["SOX", "SOX, les semi-conducteurs", "L'indice américain des fabricants de puces, comme NVIDIA, AMD ou Micron. Il donne la température du secteur."],
+        ["Régime de Marché", "Régime de marché", "Une note de 0 (peur) à 100 (euphorie) calculée par ton terminal avec la peur du marché (VIX), le RSI moyen, la tendance de tes valeurs et leur mois écoulé. Très bas ou très haut, le marché est souvent dans l'excès."],
+        ["> MM50", "Valeurs au-dessus de leur MM50", "La part de tes entreprises dont le cours est au-dessus de leur moyenne 50 jours. Plus elle est haute, plus la hausse est partagée."],
+        ["RSI moy.", "RSI moyen", "La moyenne des RSI de tes entreprises. Même lecture que le RSI : au-dessus de 70, ça chauffe ; en dessous de 30, c'est déprimé."],
+        ["⚡ Acheter", "Signal « Acheter »", "L'IA trouve plus de points positifs que négatifs aujourd'hui. Elle se trompe régulièrement : l'onglet « Track Record IA » montre ses vrais résultats."],
+        ["⏳ Attendre", "Signal « Attendre »", "Les signes sont mitigés, ou il n'y a pas de raison claire d'agir aujourd'hui."],
+        ["✕ Vendre", "Signal « Vendre »", "L'IA trouve plus de points négatifs que positifs aujourd'hui. Elle se trompe régulièrement : l'onglet « Track Record IA » montre ses vrais résultats."],
+        ["▲ Haussier", "Actualité haussière", "Les nouvelles du jour sur l'entreprise sont plutôt bonnes."],
+        ["▼ Baissier", "Actualité baissière", "Les nouvelles du jour sur l'entreprise sont plutôt mauvaises."],
+        ["● Neutre", "Actualité neutre", "Les nouvelles du jour ne penchent ni d'un côté ni de l'autre."],
+        ["— RAS", "RAS, rien à signaler", "Aucune actualité marquante sur les dernières 24 heures."],
+        ["📅 Résultats", "Résultats bientôt", "L'entreprise publie ses comptes dans les 7 jours. Le cours peut bouger fort ce jour-là, dans un sens ou dans l'autre."],
+      ];
+      const clean = (t) => t.replace(/\s+/g, " ").trim().toLowerCase();
+      // Libellé le plus long d'abord : « RSI moy. » avant « RSI », « MM200 » avant « MM »
+      const BY_LENGTH = [...WORDS].sort((a, b) => b[0].length - a[0].length);
+      const wordFor = (label) => BY_LENGTH.find((w) => { const l = clean(label), k = clean(w[0]); return l === k || l.startsWith(k + " "); }) || BY_LENGTH.find((w) => /[^\w\s]/.test(w[0][0]) && clean(label).startsWith(clean(w[0])));
+      const TARGETS = ".q-chip, .thermo-card, .r-stat, .regime-left, .card .action-pill, .card .badge, .earn-tag";
+      function labelOf(node) {
+        if (node.matches(".thermo-card")) return node.querySelector(".thermo-lbl").textContent;
+        if (node.matches(".r-stat")) return node.querySelector("span").textContent;
+        if (node.matches(".regime-left")) return "Régime de Marché";
+        const own = [...node.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").trim();
+        return own || node.textContent;
+      }
+      function valueOf(node) {
+        const b = node.matches(".thermo-card") ? node.querySelector(".thermo-val") : node.querySelector("b");
+        const shown = b ? b.textContent.trim() : "";
+        const m = /[+-]?\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?/.exec(shown);
+        return { shown, number: m ? Number(m[0].replace(/\s/g, "").replace(",", ".")) : NaN };
+      }
+      function explain(node) {
+        const word = wordFor(labelOf(node));
+        if (!word) return;
+        const { shown, number } = valueOf(node);
+        const parts = [el("h2", "", word[1]), el("p", "", word[2])];
+        const reading = word[3] && Number.isFinite(number) ? word[3](number) : "";
+        if (reading) {
+          const card = node.closest(".card");
+          const p = el("p", "lex-now");
+          p.append(el("b", "", `${card ? card.querySelector("h3").textContent + " : " : "En ce moment : "}${shown}`), " ", reading);
+          parts.push(p);
+        }
+        $("lex-body").replaceChildren(...parts);
+        openLexicon();
+      }
+      function openLexicon() { $("lexicon").showModal(); $("lexicon").scrollTop = 0; }
+      $("lex-open").addEventListener("click", () => {
+        const list = el("dl", "lex-list");
+        WORDS.forEach((w) => list.append(el("dt", "", w[1]), el("dd", "", w[2])));
+        $("lex-body").replaceChildren(el("h2", "", "📖 Lexique"), list);
+        openLexicon();
+      });
+      $("lex-close").addEventListener("click", () => $("lexicon").close());
+      $("lexicon").addEventListener("click", (e) => { if (e.target === $("lexicon")) $("lexicon").close(); });
+      document.querySelectorAll(TARGETS).forEach((n) => { if (wordFor(labelOf(n))) n.classList.add("lex"); });
+      document.addEventListener("click", (e) => {
+        const node = e.target.closest(".lex");
+        if (node) explain(node);
+      });
     })();
 
     // === Un peu de vie : tout se joue à l'ouverture ou à l'apparition, puis se calme ===

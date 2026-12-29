@@ -142,6 +142,9 @@ def fetch_macro_thermometer() -> list[dict]:
     return results
 
 
+EVENTS_DAYS_AHEAD = 120  # onglet « Rendez-vous »
+
+
 def extract_next_earnings(ticker_obj, today: date, days_ahead: int = 7) -> date | None:
     try:
         cal = ticker_obj.calendar
@@ -340,6 +343,12 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
                 short_pct = None
 
         earnings_day = None if is_index else extract_next_earnings(t, today, days_ahead=7)
+        events = []
+        if not is_index:
+            try:
+                events = extract_upcoming_events(t.calendar, today, today + timedelta(days=EVENTS_DAYS_AHEAD))
+            except Exception as e:
+                print(f"Calendrier indisponible pour {ticker} ({type(e).__name__}).")
         insiders_60d = None if is_index else extract_recent_insiders(t, today, days=60)
 
         return {
@@ -375,6 +384,10 @@ def fetch_stock_data(ticker: str, today: date) -> dict | None:
             "alpha_3m": None,
             "earnings_soon": earnings_day.strftime("%d/%m") if earnings_day else None,
             "earnings_date": earnings_day.isoformat() if earnings_day else None,
+            "events": [
+                {**ev, "date": ev["date"].isoformat(), "range": [d.isoformat() for d in ev["range"]] if ev["range"] else None}
+                for ev in events
+            ],
             "financial_currency": info.get("financialCurrency") or currency_code,
             "yahoo_sector": info.get("sector") or "",
             "yahoo_industry": info.get("industry") or "",

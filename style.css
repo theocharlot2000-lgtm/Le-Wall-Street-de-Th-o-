@@ -589,6 +589,64 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
   .wl-table .wl-row-btns button { min-width: 40px; min-height: 40px; }
 }
 
+/* Ce qui a changé */
+.chg-box { background: var(--panel); border: 1px solid var(--border); border-left: 5px solid var(--yellow); border-radius: 10px; padding: 13px 16px; margin-bottom: 14px; }
+.chg-box h2 { margin: 0 0 8px; font-size: 15px; color: var(--yellow); }
+.chg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.5; color: #cbd5e1; }
+.chg-list b { color: var(--text); }
+.chg-none { margin: 0; font-size: 13.5px; color: #cbd5e1; }
+.chg-more { margin-top: 6px; }
+.chg-more summary { cursor: pointer; font-size: 13px; color: var(--yellow); padding: 6px 0; }
+
+/* Rendez-vous, « Et si ? », historique */
+.tool-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; min-height: 260px; }
+.tool-note { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.ev-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ev-row { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; background: #091526; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+.ev-count { font-weight: 800; font-size: 14px; color: var(--muted); }
+.ev-row.soon { border-color: var(--yellow); }
+.ev-row.soon .ev-count { color: var(--yellow); }
+.ev-text { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; font-size: 13.5px; color: #cbd5e1; }
+.ev-text b { color: var(--text); font-size: 14.5px; }
+.ev-text small { flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+.sim-form input { color-scheme: dark; }
+.sim-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.sim-big { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #cbd5e1; }
+.sim-big b { font-size: 32px; line-height: 1.2; font-weight: 800; }
+.sim-big .pos { color: var(--green); }
+.sim-big .neg { color: var(--red); }
+.sim-facts { list-style: none; margin: 12px 0; padding: 0; }
+.sim-facts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13.5px; color: #cbd5e1; }
+.sim-facts b { color: var(--text); }
+.sim-note, .sim-msg { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.sim-msg { font-size: 14px; }
+.sim-chart { position: relative; height: 280px; }
+.hist-nav { display: flex; gap: 8px; }
+.hist-nav select { flex: 1; min-width: 0; max-width: 360px; }
+.hist-nav button:disabled { opacity: 0.35; cursor: default; }
+.hist-day { display: grid; gap: 8px; }
+.hist-meta { margin: 0; font-size: 12.5px; color: var(--muted); }
+.hist-text { margin: 0; font-size: 13.5px; line-height: 1.55; color: #cbd5e1; }
+.hist-item { background: #091526; border: 1px solid var(--border); border-radius: 9px; }
+.hist-item summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 11px 12px; cursor: pointer; font-size: 13.5px; }
+.hist-item summary .action-pill { margin-left: auto; }
+.hist-item > p { padding: 0 12px 10px; }
+
+/* Lexique */
+.lex { cursor: help; }
+.lex-hint { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.lex-hint button { background: none; border: 0; padding: 6px 0; font: inherit; color: var(--yellow); text-decoration: underline; cursor: pointer; }
+.lexicon {
+  width: min(520px, calc(100vw - 24px)); max-height: 80vh; box-sizing: border-box; overflow-y: auto; background: #0c1a2e; color: var(--text);
+  border: 1px solid var(--yellow); border-radius: 14px; padding: 18px 20px;
+}
+.lexicon::backdrop { background: rgba(2, 8, 18, 0.7); }
+.lexicon h2 { margin: 0 0 8px; font-size: 18px; color: var(--yellow); }
+.lexicon p, .lexicon dd { margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; color: #dbe4ef; }
+.lexicon dt { font-weight: 800; font-size: 14.5px; }
+.lex-now { background: #091526; border-radius: 9px; padding: 10px 12px; }
+.lex-now b { display: block; }
+
 /* Voyants des Bourses sur téléphone : 3 par ligne (2 sur un très petit écran), nom puis horaire dessous */
 @media (max-width: 768px) {
   .markets { display: grid; grid-template-columns: repeat(auto-fit, minmax(103px, 1fr)); gap: 6px; }
