@@ -167,6 +167,7 @@ __STYLE_CSS__
             <button type="button" class="flt-btn" data-months="6">6 mois</button>
             <button type="button" class="flt-btn active" data-months="12">1 an</button>
           </div>
+          <div class="flt-group" id="sim-refs" role="group" aria-label="Comparer avec"><span class="sim-refs-lbl">Comparer avec</span></div>
           <div id="sim-out" aria-live="polite"></div>
           <div class="sim-chart" id="sim-chart-wrap" hidden><canvas id="sim-canvas"></canvas></div>
         </div>
@@ -2196,6 +2197,25 @@ __STYLE_CSS__
         };
       }
       let simChart = null;
+      const REF_COLORS = { "S&P 500": "#38bdf8", "Nasdaq 100": "#c084fc", "CAC 40": "#4ade80", "ETF MSCI World": "#fb923c" };
+      const REFS = [{ name: "S&P 500", cur: "USD", points: SIMULATOR.spx }, ...SIMULATOR.refs].filter((x) => x.points.length > 1);
+      let refsOff = [];                       // repères masqués, retenus sur cet appareil
+      try { refsOff = JSON.parse(localStorage.getItem("theo_sim_refs_off")) || []; } catch { /* réglage illisible : tout afficher */ }
+      $("sim-refs").hidden = !REFS.length;
+      $("sim-refs").append(...REFS.map((ref) => {
+        const btn = el("button", "flt-btn sim-ref", ref.name);
+        btn.type = "button";
+        btn.style.setProperty("--ref", REF_COLORS[ref.name]);
+        const draw = () => btn.setAttribute("aria-pressed", String(!refsOff.includes(ref.name)));
+        btn.addEventListener("click", () => {
+          refsOff = refsOff.includes(ref.name) ? refsOff.filter((n) => n !== ref.name) : [...refsOff, ref.name];
+          try { localStorage.setItem("theo_sim_refs_off", JSON.stringify(refsOff)); } catch { /* navigation privée */ }
+          draw();
+          simulate();
+        });
+        draw();
+        return btn;
+      }));
       function simulate() {
         const out = $("sim-out");
         const amount = Number($("sim-amount").value.replace(/\s/g, "").replace(",", "."));
@@ -2212,34 +2232,36 @@ __STYLE_CSS__
         const gain = end.v - amount;
         const total = (end.v / amount - 1) * 100;
         const isIndex = serie.name === "S&P 500";
-        const spx = isIndex ? null : path(SIMULATOR.spx.filter((pt) => pt.d <= end.d), "USD", amount, first);
+        const refs = REFS.filter((ref) => ref.name !== serie.name && !refsOff.includes(ref.name))
+          .map((ref) => ({ ...ref, path: path(ref.points.filter((pt) => pt.d <= end.d), ref.cur, amount, first) }))
+          .filter((ref) => ref.path && ref.path.converted);
 
         const big = el("div", "sim-big");
         big.append(el("span", "", `${euros(amount)} sur ${serie.name}, le ${shortDate(first)}`), el("b", gain >= 0 ? "pos" : "neg", euros(end.v)),
           el("span", gain >= 0 ? "pos" : "neg", `${gain >= 0 ? "+" : ""}${euros(gain)} (${pct(total)})`));
         const facts = el("ul", "sim-facts");
         const fact = (label, value) => { const li = el("li"); li.append(el("span", "", label), el("b", "", value)); facts.append(li); };
-        if (spx) {
-          const s = spx.points[spx.points.length - 1].v;
-          fact("La même somme sur le S&P 500", `${euros(s)} (${pct((s / amount - 1) * 100)})`);
-        }
+        refs.forEach((ref) => {
+          const v = ref.path.points[ref.path.points.length - 1].v;
+          fact(`La même somme sur ${ref.name === "ETF MSCI World" ? "un" : "le"} ${ref.name}`, `${euros(v)} (${pct((v / amount - 1) * 100)})`);
+        });
         const low = mine.points.reduce((m, pt) => (pt.v < m.v ? pt : m));
         fact("Au pire moment", low.v < amount ? `${euros(low.v)} le ${shortDate(low.d)}` : "jamais en dessous de ta mise");
         if (serie.cur && serie.cur !== "EUR" && mine.converted) fact(`Effet du change (${serie.cur})`, `${pct(total - mine.local)} sur le total`.replace(" % sur", " points sur"));
         const notes = [];
         if (first > start && (utcDay(first) - utcDay(start)) / DAY > 5) notes.push(`Premier cours connu : ${shortDate(first)}.`);
         if (!mine.converted) notes.push("Calcul sans l'effet du change : le taux de cette monnaie n'est pas disponible.");
-        notes.push(`Cours du ${shortDate(end.d)}. Avant frais et impôts. ${isIndex ? "Dividendes non comptés." : "Dividendes de l'action comptés, pas ceux du S&P 500."} Le passé ne dit pas ce que fera la suite.`);
+        notes.push(`Cours du ${shortDate(end.d)}. Avant frais et impôts. ${isIndex ? "Dividendes non comptés." : "Dividendes de l'action comptés."}${refs.length ? " Les indices (S&P 500, Nasdaq 100, CAC 40) sont sans dividendes ; l'ETF MSCI World les réinvestit." : ""} Le passé ne dit pas ce que fera la suite.`);
         out.replaceChildren(big, facts, el("p", "sim-note", notes.join(" ")));
 
         $("sim-chart-wrap").hidden = typeof Chart === "undefined";
         if (typeof Chart === "undefined") return;
         const line = (label, color, data, dash) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2.2, borderDash: dash || [], pointRadius: 0, pointHoverRadius: 4, tension: 0.15, spanGaps: true });
         const sets = [line(serie.name, "#facc15", mine.points.map((pt) => pt.v))];
-        if (spx) {
-          const v = spx.points.map((pt) => ({ d: pt.d, p: pt.v }));
-          sets.push(line("S&P 500", "#38bdf8", mine.points.map((pt) => at(v, pt.d)), [5, 4]));
-        }
+        refs.forEach((ref) => {
+          const v = ref.path.points.map((pt) => ({ d: pt.d, p: pt.v }));
+          sets.push({ ...line(ref.name, REF_COLORS[ref.name], mine.points.map((pt) => at(v, pt.d)), [5, 4]), borderWidth: 1.6 });
+        });
         if (simChart) simChart.destroy();
         simChart = new Chart($("sim-canvas").getContext("2d"), {
           type: "line",

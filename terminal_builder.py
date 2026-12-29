@@ -56,6 +56,14 @@ def _currency_of(stock: dict) -> str:
     return "GBP" if code == "GBp" else code
 
 
+# Repères du simulateur, en plus du S&P 500 : (nom, ticker Yahoo, devise)
+SIMULATOR_REFS = [
+    ("Nasdaq 100", "^NDX", "USD"),
+    ("CAC 40", "^FCHI", "EUR"),
+    ("ETF MSCI World", "IWDA.AS", "EUR"),  # iShares Core MSCI World, coté à Amsterdam, dividendes réinvestis
+]
+
+
 def build_simulator_data(market_data: dict, spx_points: list[tuple], fetch_series) -> dict:
     """S&P 500 et taux de change sur 1 an : le simulateur « Et si ? » compte en euros."""
     def compact(points):
@@ -67,7 +75,8 @@ def build_simulator_data(market_data: dict, spx_points: list[tuple], fetch_serie
         points = fetch_series(f"EUR{code}=X")
         if points:
             fx[code] = compact(points)
-    return {"spx": compact(spx_points), "fx": fx}
+    refs = [{"name": name, "cur": cur, "points": compact(fetch_series(ticker))} for name, ticker, cur in SIMULATOR_REFS]
+    return {"spx": compact(spx_points), "fx": fx, "refs": [r for r in refs if len(r["points"]) > 1]}
 
 
 def _upcoming_events(market_data: dict) -> list[dict]:
@@ -700,7 +709,7 @@ def build_terminal_html(
         .replace("__RISK_JSON__", _json_script(_risk_assets(market_data)))
         .replace("__RADAR_JSON__", _json_script(_radar_people()))
         .replace("__EVENTS_JSON__", _json_script(_upcoming_events(market_data)))
-        .replace("__SIMULATOR_JSON__", _json_script(simulator or {"spx": [], "fx": {}}))
+        .replace("__SIMULATOR_JSON__", _json_script(simulator or {"spx": [], "fx": {}, "refs": []}))
         .replace("__THERMO_BAR__", thermo_bar_html)
         .replace("__REGIME_BAR__", regime_bar_html)
         .replace("__SECTOR_BAR__", sector_bar_html)
