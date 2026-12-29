@@ -1,5 +1,5 @@
 {
-  "updated_str": "29/12/2026 à 23h12",
+  "updated_str": "29/12/2026 à 23h26",
   "thermometer": [
     {
       "label": "VIX",
@@ -63,8 +63,8 @@
     },
     {
       "label": "EUR/USD",
-      "value_str": "1,0621",
-      "pct": -0.72,
+      "value_str": "1,0630",
+      "pct": -0.64,
       "invert_color": false,
       "date": "2026-12-29",
       "series": [
@@ -88,7 +88,7 @@
         1.0703,
         1.0675,
         1.0698,
-        1.0621
+        1.063
       ]
     },
     {
@@ -8699,11 +8699,11 @@
         },
         {
           "d": "2026-01-05",
-          "p": 681261.31
+          "p": 681261.44
         },
         {
           "d": "2026-01-06",
-          "p": 710626.06
+          "p": 710626.12
         },
         {
           "d": "2026-01-07",
@@ -8739,11 +8739,11 @@
         },
         {
           "d": "2026-01-19",
-          "p": 747821.38
+          "p": 747821.44
         },
         {
           "d": "2026-01-20",
-          "p": 727266.06
+          "p": 727266.12
         },
         {
           "d": "2026-01-21",
@@ -8751,19 +8751,19 @@
         },
         {
           "d": "2026-01-22",
-          "p": 739012.0
+          "p": 739011.94
         },
         {
           "d": "2026-01-23",
-          "p": 750757.88
+          "p": 750757.81
         },
         {
           "d": "2026-01-26",
-          "p": 720414.38
+          "p": 720414.31
         },
         {
           "d": "2026-01-27",
-          "p": 783059.06
+          "p": 783059.0
         },
         {
           "d": "2026-01-28",
@@ -8775,11 +8775,11 @@
         },
         {
           "d": "2026-01-30",
-          "p": 889750.88
+          "p": 889750.81
         },
         {
           "d": "2026-02-02",
-          "p": 812423.81
+          "p": 812423.75
         },
         {
           "d": "2026-02-03",
@@ -8791,7 +8791,7 @@
         },
         {
           "d": "2026-02-05",
-          "p": 824169.69
+          "p": 824169.62
         },
         {
           "d": "2026-02-06",
@@ -8803,7 +8803,7 @@
         },
         {
           "d": "2026-02-10",
-          "p": 857449.69
+          "p": 857449.62
         },
         {
           "d": "2026-02-11",
@@ -8819,27 +8819,27 @@
         },
         {
           "d": "2026-02-19",
-          "p": 875068.44
+          "p": 875068.5
         },
         {
           "d": "2026-02-20",
-          "p": 928903.75
+          "p": 928903.81
         },
         {
           "d": "2026-02-23",
-          "p": 930861.44
+          "p": 930861.5
         },
         {
           "d": "2026-02-24",
-          "p": 983718.0
+          "p": 983717.88
         },
         {
           "d": "2026-02-25",
-          "p": 996442.69
+          "p": 996442.62
         },
         {
           "d": "2026-02-26",
-          "p": 1077712.25
+          "p": 1077712.38
         },
         {
           "d": "2026-02-27",
@@ -8847,7 +8847,7 @@
         },
         {
           "d": "2026-03-03",
-          "p": 920811.56
+          "p": 920811.5
         },
         {
           "d": "2026-03-04",
@@ -8855,11 +8855,11 @@
         },
         {
           "d": "2026-03-05",
-          "p": 922772.81
+          "p": 922772.88
         },
         {
           "d": "2026-03-06",
-          "p": 906102.12
+          "p": 906102.06
         },
         {
           "d": "2026-03-09",
@@ -8867,7 +8867,7 @@
         },
         {
           "d": "2026-03-10",
-          "p": 919830.94
+          "p": 919830.88
         },
         {
           "d": "2026-03-11",
@@ -8879,7 +8879,7 @@
         },
         {
           "d": "2026-03-13",
-          "p": 892373.31
+          "p": 892373.25
         },
         {
           "d": "2026-03-16",
@@ -8891,7 +8891,7 @@
         },
         {
           "d": "2026-03-18",
-          "p": 1035545.31
+          "p": 1035545.25
         },
         {
           "d": "2026-03-19",
@@ -8903,11 +8903,11 @@
         },
         {
           "d": "2026-03-23",
-          "p": 914927.75
+          "p": 914927.81
         },
         {
           "d": "2026-03-24",
-          "p": 966901.19
+          "p": 966901.12
         },
         {
           "d": "2026-03-25",
@@ -8915,19 +8915,19 @@
         },
         {
           "d": "2026-03-26",
-          "p": 914927.75
+          "p": 914927.81
         },
         {
           "d": "2026-03-27",
-          "p": 914927.75
+          "p": 914927.81
         },
         {
           "d": "2026-03-30",
-          "p": 856089.94
+          "p": 856090.0
         },
         {
           "d": "2026-03-31",
-          "p": 791368.38
+          "p": 791368.44
         },
         {
           "d": "2026-04-01",
@@ -8935,7 +8935,7 @@
         },
         {
           "d": "2026-04-02",
-          "p": 813922.94
+          "p": 813922.88
         },
         {
           "d": "2026-04-03",
@@ -8943,7 +8943,7 @@
         },
         {
           "d": "2026-04-06",
-          "p": 868838.12
+          "p": 868838.19
         },
         {
           "d": "2026-04-07",
@@ -8951,11 +8951,11 @@
         },
         {
           "d": "2026-04-08",
-          "p": 1012990.81
+          "p": 1012990.75
         },
         {
           "d": "2026-04-09",
-          "p": 978668.69
+          "p": 978668.75
         },
         {
           "d": "2026-04-10",
@@ -8975,7 +8975,7 @@
         },
         {
           "d": "2026-04-16",
-          "p": 1132627.62
+          "p": 1132627.5
         },
         {
           "d": "2026-04-17",
@@ -8983,7 +8983,7 @@
         },
         {
           "d": "2026-04-20",
-          "p": 1143414.5
+          "p": 1143414.62
         },
         {
           "d": "2026-04-21",
@@ -8991,7 +8991,7 @@
         },
         {
           "d": "2026-04-22",
-          "p": 1199310.38
+          "p": 1199310.5
         },
         {
           "d": "2026-04-23",
@@ -9003,7 +9003,7 @@
         },
         {
           "d": "2026-04-27",
-          "p": 1266974.0
+          "p": 1266973.88
         },
         {
           "d": "2026-04-28",
@@ -9031,11 +9031,11 @@
         },
         {
           "d": "2026-05-08",
-          "p": 1653342.25
+          "p": 1653342.12
         },
         {
           "d": "2026-05-11",
-          "p": 1843584.25
+          "p": 1843584.38
         },
         {
           "d": "2026-05-12",
@@ -9055,7 +9055,7 @@
         },
         {
           "d": "2026-05-18",
-          "p": 1804359.25
+          "p": 1804359.12
         },
         {
           "d": "2026-05-19",
@@ -9075,15 +9075,15 @@
         },
         {
           "d": "2026-05-26",
-          "p": 2012252.62
+          "p": 2012252.75
         },
         {
           "d": "2026-05-27",
-          "p": 2199553.0
+          "p": 2199552.75
         },
         {
           "d": "2026-05-28",
-          "p": 2245037.25
+          "p": 2245037.5
         },
         {
           "d": "2026-05-29",
@@ -9111,7 +9111,7 @@
         },
         {
           "d": "2026-06-09",
-          "p": 2172458.5
+          "p": 2172458.75
         },
         {
           "d": "2026-06-10",
@@ -9127,7 +9127,7 @@
         },
         {
           "d": "2026-06-15",
-          "p": 2244056.5
+          "p": 2244056.75
         },
         {
           "d": "2026-06-16",
@@ -9151,11 +9151,11 @@
         },
         {
           "d": "2026-06-23",
-          "p": 2505928.5
+          "p": 2505928.75
         },
         {
           "d": "2026-06-24",
-          "p": 2570661.0
+          "p": 2570660.75
         },
         {
           "d": "2026-06-25",
@@ -9219,19 +9219,19 @@
         },
         {
           "d": "2026-07-16",
-          "p": 1806622.38
+          "p": 1806622.5
         },
         {
           "d": "2026-07-20",
-          "p": 1730120.62
+          "p": 1730120.5
         },
         {
           "d": "2026-07-21",
-          "p": 1800737.75
+          "p": 1800737.62
         },
         {
           "d": "2026-07-22",
-          "p": 1794852.88
+          "p": 1794853.0
         },
         {
           "d": "2026-07-23",
@@ -9243,7 +9243,7 @@
         },
         {
           "d": "2026-07-27",
-          "p": 1781121.88
+          "p": 1781121.75
         },
         {
           "d": "2026-07-28",
@@ -9259,7 +9259,7 @@
         },
         {
           "d": "2026-07-31",
-          "p": 1685004.12
+          "p": 1685004.0
         },
         {
           "d": "2026-08-03",
@@ -9267,7 +9267,7 @@
         },
         {
           "d": "2026-08-04",
-          "p": 1546712.0
+          "p": 1546712.12
         },
         {
           "d": "2026-08-05",
@@ -9275,7 +9275,7 @@
         },
         {
           "d": "2026-08-06",
-          "p": 1466286.88
+          "p": 1466287.0
         },
         {
           "d": "2026-08-07",
@@ -9303,15 +9303,15 @@
         },
         {
           "d": "2026-08-18",
-          "p": 1630079.62
+          "p": 1630079.5
         },
         {
           "d": "2026-08-19",
-          "p": 1471191.0
+          "p": 1471190.88
         },
         {
           "d": "2026-08-20",
-          "p": 1658522.5
+          "p": 1658522.62
         },
         {
           "d": "2026-08-21",
@@ -9327,7 +9327,7 @@
         },
         {
           "d": "2026-08-26",
-          "p": 1655580.25
+          "p": 1655580.12
         },
         {
           "d": "2026-08-27",
@@ -12976,7 +12976,7 @@
       "forward_pe": 10.3,
       "op_margin": 5.5,
       "rev_growth": 13.6,
-      "target_mean": 101.83,
+      "target_mean": 101.82,
       "analyst_upside": 82.8,
       "beta": 0.39,
       "short_pct": null,
@@ -17527,7 +17527,7 @@
         },
         {
           "d": "2026-01-02",
-          "p": 125910.52
+          "p": 125910.51
         },
         {
           "d": "2026-01-05",
@@ -17535,35 +17535,35 @@
         },
         {
           "d": "2026-01-06",
-          "p": 136100.94
+          "p": 136100.92
         },
         {
           "d": "2026-01-07",
-          "p": 138158.61
+          "p": 138158.62
         },
         {
           "d": "2026-01-08",
-          "p": 136002.95
+          "p": 136002.94
         },
         {
           "d": "2026-01-09",
-          "p": 136198.92
+          "p": 136198.91
         },
         {
           "d": "2026-01-12",
-          "p": 136002.95
+          "p": 136002.94
         },
         {
           "d": "2026-01-13",
-          "p": 134827.14
+          "p": 134827.12
         },
         {
           "d": "2026-01-14",
-          "p": 137472.7
+          "p": 137472.72
         },
         {
           "d": "2026-01-15",
-          "p": 141000.19
+          "p": 141000.17
         },
         {
           "d": "2026-01-16",
@@ -17587,11 +17587,11 @@
         },
         {
           "d": "2026-01-23",
-          "p": 149034.92
+          "p": 149034.94
         },
         {
           "d": "2026-01-26",
-          "p": 149034.92
+          "p": 149034.94
         },
         {
           "d": "2026-01-27",
@@ -17607,15 +17607,15 @@
         },
         {
           "d": "2026-01-30",
-          "p": 157265.64
+          "p": 157265.67
         },
         {
           "d": "2026-02-02",
-          "p": 147369.17
+          "p": 147369.19
         },
         {
           "d": "2026-02-03",
-          "p": 164124.61
+          "p": 164124.59
         },
         {
           "d": "2026-02-04",
@@ -17623,7 +17623,7 @@
         },
         {
           "d": "2026-02-05",
-          "p": 156089.84
+          "p": 156089.83
         },
         {
           "d": "2026-02-06",
@@ -17639,7 +17639,7 @@
         },
         {
           "d": "2026-02-11",
-          "p": 164418.56
+          "p": 164418.55
         },
         {
           "d": "2026-02-12",
@@ -17651,15 +17651,15 @@
         },
         {
           "d": "2026-02-19",
-          "p": 186171.17
+          "p": 186171.19
         },
         {
           "d": "2026-02-20",
-          "p": 186269.16
+          "p": 186269.17
         },
         {
           "d": "2026-02-23",
-          "p": 189110.73
+          "p": 189110.72
         },
         {
           "d": "2026-02-24",
@@ -17667,7 +17667,7 @@
         },
         {
           "d": "2026-02-25",
-          "p": 199399.14
+          "p": 199399.12
         },
         {
           "d": "2026-02-26",
@@ -17687,7 +17687,7 @@
         },
         {
           "d": "2026-03-05",
-          "p": 187738.95
+          "p": 187738.94
         },
         {
           "d": "2026-03-06",
@@ -17699,31 +17699,31 @@
         },
         {
           "d": "2026-03-10",
-          "p": 184113.5
+          "p": 184113.52
         },
         {
           "d": "2026-03-11",
-          "p": 186171.17
+          "p": 186171.19
         },
         {
           "d": "2026-03-12",
-          "p": 184113.5
+          "p": 184113.52
         },
         {
           "d": "2026-03-13",
-          "p": 179802.17
+          "p": 179802.16
         },
         {
           "d": "2026-03-16",
-          "p": 184897.38
+          "p": 184897.39
         },
         {
           "d": "2026-03-17",
-          "p": 189992.58
+          "p": 189992.59
         },
         {
           "d": "2026-03-18",
-          "p": 204298.38
+          "p": 204298.36
         },
         {
           "d": "2026-03-19",
@@ -17731,11 +17731,11 @@
         },
         {
           "d": "2026-03-20",
-          "p": 195381.77
+          "p": 195381.75
         },
         {
           "d": "2026-03-23",
-          "p": 182545.75
+          "p": 182545.73
         },
         {
           "d": "2026-03-24",
@@ -17747,11 +17747,11 @@
         },
         {
           "d": "2026-03-26",
-          "p": 176470.67
+          "p": 176470.69
         },
         {
           "d": "2026-03-27",
-          "p": 176470.67
+          "p": 176470.69
         },
         {
           "d": "2026-03-30",
@@ -18552,49 +18552,49 @@
       "handle": "@realDonaldTrump",
       "category": "Géopolitique",
       "impact_level": "fort",
-      "headline": "Trump remet en cause le statut de Taïwan et les restrictions technologiques",
-      "quote": "Donald Trump a suggéré que Taïwan fait partie de la Chine, remettant en question la politique américaine actuelle.",
-      "market_impact": "Ces déclarations créent une incertitude majeure sur la chaîne d'approvisionnement des semi-conducteurs et pourraient déstabiliser les marchés asiatiques et le secteur technologique mondial.",
+      "headline": "Incertitude majeure sur la souveraineté de Taïwan et les restrictions technologiques",
+      "quote": "Donald Trump a suggéré que Taïwan fait partie de la Chine, remettant en cause la politique américaine traditionnelle.",
+      "market_impact": "Ces déclarations déstabilisent les marchés des semi-conducteurs, notamment TSMC, et augmentent les risques géopolitiques dans le détroit de Taïwan.",
       "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNQk1WNDhVYXlNUjVLQTkySHlhLVhEaWRVTm1LM2lJNHVFaDlpOHhZSGVqYVZTQWpKaUwyTkV0SjJGajk3RGhqLTZfZDZwZHdOQ1VfdWlmampUS1lidkxqN19PQno1ODNxUnlma1hEb3hOQXlhN3M2S2dxc2syMHdQVHhmZUdrck95MWE2VlNiZkc5eVNvbHpmakY5MnZEemlTTjhtNnp3LWE1bmQwS1Uw0gG0AUFVX3lxTE9WS2pwejFsNm9fSkRiQ3FYajlaUDB1YnpjVGhOS0hkWWxtcVB0Q3hFemRfQ1NnNzluLVFkQW5qVXJ0LXBfSTBlWWVjNDczaEpTRVI3aVZRVk4tNWhiZTlzbDlzUEVpVkRWdjVnSEdKQ2tWTnhaT1ppWUI3eDRYRGNTN3N5dEIzWFVJT3dlM2U0b2NjX01obXlYN0kzTVUzb1ctMjduaDZHeHJya3cyb1loM0V2Qg?oc=5"
-    },
-    {
-      "person": "Emmanuel Macron",
-      "handle": "Président de la République",
-      "category": "Géopolitique",
-      "impact_level": "fort",
-      "headline": "Macron dénonce les frappes américaines sur Cuba comme une violation internationale",
-      "quote": "Le président français a condamné les frappes américaines sur Cuba, appelant Washington à la retenue.",
-      "market_impact": "Cette prise de position marque une tension diplomatique transatlantique accrue, susceptible d'influencer les relations commerciales et la stabilité géopolitique régionale.",
-      "url": "https://news.google.com/rss/articles/CBMiqAJBVV95cUxQb3R0a00xOGFycmczblE0MnFsUF9xYm1JSW1XaVV2N2Nac0lvUXVWUE5veEhQRnNDZXhzb3EzVDRBbVVlLWpnT0tNV3h3bUROUkphWjZFeTE0M3pzZ2hzVzJxTU9lQmJydTZLdzhoMFl0TnBVNE1pZEl0VWZxUEhGRVZfSGFWVTBVaG5PVTFOaTMyM2ZCbjRseS1pSllFVVc2T1c3UVZhMUFfckVPaFYza01tTGRjUWl3WmNxSHltc1pYY0VaLXdKRU5fUDJGZmIzTWNNdkdPWWxqZjM4b2pCbHR4U2NQQ0hGQXBBWVF0bkFROGd5SU9SNjV2WnhwUkhESzRTbUhKenpDeEx3M1hOMUpMTk94dmNDeUxMRjJKMmNXNWs5Nlh3cA?oc=5"
     },
     {
       "person": "Elon Musk",
       "handle": "@elonmusk",
       "category": "Marchés",
-      "impact_level": "moyen",
-      "headline": "Elon Musk poursuit la distribution massive d'actions SpaceX",
-      "quote": "Elon Musk s'est engagé à distribuer davantage d'actions SpaceX vers des comptes liés à Trump.",
-      "market_impact": "Cette opération financière atypique soulève des questions sur la valorisation et la gouvernance de SpaceX, impactant potentiellement la perception des investisseurs sur les actifs privés de Musk.",
-      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9XY25JaDM4SEppUXZLLUJBSnFYU043MVdZZkN4clk0UEZDcGtkeTFTWFlacUs0ZHI2WExTRDF2Q1VWU1Y0YU9LM3pab3FEWjd6ZnhTYTNfZlBOY0Q5SFUxaXp1aU9UOWNaMHFwMEY4YTVqeWVGdVJwbk1ScTZsdw?oc=5"
+      "impact_level": "fort",
+      "headline": "Distribution massive d'actions SpaceX via les comptes Trump",
+      "quote": "Quatre millions de comptes Trump supplémentaires recevront des actions SpaceX ce mercredi.",
+      "market_impact": "Cette opération de transfert d'actifs impacte la valorisation privée de SpaceX et influence la dynamique de détention d'actions technologiques.",
+      "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxNdlBuLWpyZEJtUlZJZ1B1M21NYmdFUHMzaVpkajhSZjNzWkVyX1RiY3VVdlRWLUY5RTFYYUVwd1IxcnFlNTBXU1pyVEYtSHBKaUVHMUxmZzJ6dmFtcVZxdDZMUmZzNVZMenI0MjItdThCZjFuQ2ItSlN3SlRfaDY1NE5jSFBiaFpyd2Rvd2dCQWNHZlpYYThrWmhCVW1xeHFmaUdMSjRiSzN5ekN4b2E5UmU0YlhZYkc0NkFUN09HSkEydGE2RWNfcDJjX29TRmh5SjNuX2pUSHpBUjBkekdnRnI3TlU1bzlBRTBzNXUwWkMydWRCZndabVJB?oc=5"
     },
     {
       "person": "Sam Altman",
       "handle": "PDG OpenAI",
       "category": "Science & Tech",
       "impact_level": "moyen",
-      "headline": "Les leaders de l'IA convoqués au Congrès pour réguler le secteur",
-      "quote": "Les dirigeants d'OpenAI, Meta et SpaceX devront témoigner devant le Congrès sur la sécurité de l'IA.",
-      "market_impact": "Cette audition parlementaire pourrait déboucher sur des contraintes réglementaires strictes pour les entreprises d'IA, pesant sur les valorisations boursières du secteur technologique.",
-      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNUy05TDJTQVpKMlllSmJKNVdKd01KQ1d2RTQ4ZjN6M1RjQktXQ3FmYWRzclJoQ1pmT0hHbDV0eDRfenFQS1RSaTVSMzczcDNpaGNKekVJelB3SDZENXJpNWFEcnNpeHVJNG1ORHNlbWNGT2pIUWNOMWlBMnhMUWJmT0VNRWRYaG9RU2lTMTdZWdIBlAFBVV95cUxOZzFDUWh6NEZuS3p3a0V1b1hrb3gzRy1NX1ZsOHBnYnBkSHRjMTl4b2pNZ3dJREItODRIbFI3blJ2YW9QVnhpSTZmSC1zYWY1MUxpaXJDVTgyUjhHczJnb3hoQmtpNGNHY1JySnJaRy1fVDdNN1VmNlZtbWtFV0NndkcxVXljSzFwaExMa3BLenJNOFhZ?oc=5"
+      "headline": "Audition parlementaire cruciale sur la régulation de l'intelligence artificielle",
+      "quote": "Les dirigeants des géants de l'IA, dont Sam Altman, sont convoqués par le Congrès pour témoigner sur l'avenir de la régulation.",
+      "market_impact": "L'audition pourrait déboucher sur des contraintes réglementaires strictes pesant sur les investissements et le développement des modèles d'IA.",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxONVQyeERYUWs4d1pqWExia01fb0V0VGsxV2Z5a2VHeHBwYzRGcGpPNDlFd0t4T3pZUmU4bGpKN3RrMXlVczlITnRKVXJ4OXg3VExBN3hOa3l6Nl9LUVQ1VmNIZ0ZubFJsU3RjSkpOTGVfQ2hhQkx0S2RfdTZoclZYVkYzaTZCd1BpZzF6elE4ZENnV3pZQUlHRU9lZHg4Q2R4LWFDXw?oc=5"
+    },
+    {
+      "person": "Emmanuel Macron",
+      "handle": "Président de la République",
+      "category": "Géopolitique",
+      "impact_level": "moyen",
+      "headline": "Condamnation des frappes américaines à Cuba et appel à la retenue",
+      "quote": "Le président français dénonce une violation du droit international suite aux frappes américaines sur Cuba.",
+      "market_impact": "Ces tensions diplomatiques pourraient peser sur les relations transatlantiques et accroître l'instabilité dans la zone caraïbe.",
+      "url": "https://news.google.com/rss/articles/CBMiqAJBVV95cUxQb3R0a00xOGFycmczblE0MnFsUF9xYm1JSW1XaVV2N2Nac0lvUXVWUE5veEhQRnNDZXhzb3EzVDRBbVVlLWpnT0tNV3h3bUROUkphWjZFeTE0M3pzZ2hzVzJxTU9lQmJydTZLdzhoMFl0TnBVNE1pZEl0VWZxUEhGRVZfSGFWVTBVaG5PVTFOaTMyM2ZCbjRseS1pSllFVVc2T1c3UVZhMUFfckVPaFYza01tTGRjUWl3WmNxSHltc1pYY0VaLXdKRU5fUDJGZmIzTWNNdkdPWWxqZjM4b2pCbHR4U2NQQ0hGQXBBWVF0bkFROGd5SU9SNjV2WnhwUkhESzRTbUhKenpDeEx3M1hOMUpMTk94dmNDeUxMRjJKMmNXNWs5Nlh3cA?oc=5"
     },
     {
       "person": "Jensen Huang",
       "handle": "PDG NVIDIA",
       "category": "Science & Tech",
       "impact_level": "moyen",
-      "headline": "Allégations de contournement des restrictions d'exportation de puces vers la Chine",
-      "quote": "Des rapports font état d'un réseau utilisant des intermédiaires pour acheminer des puces Nvidia vers la Chine.",
-      "market_impact": "Si ces pratiques sont confirmées, Nvidia pourrait faire face à des sanctions réglementaires sévères et à une pression accrue sur ses exportations stratégiques.",
+      "headline": "Allégations sur un contournement des restrictions d'exportation de puces vers la Chine",
+      "quote": "Des rapports font état d'un réseau complexe facilitant l'accès de la Chine aux puces Nvidia malgré les sanctions.",
+      "market_impact": "Une enquête sur ces flux pourrait entraîner un durcissement des contrôles à l'exportation, affectant directement les revenus de Nvidia en Asie.",
       "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQM3RvREZWSWxUa3czTG81X2N6SVFQQ2VjZ0FveFJxSXVsVjUwWmhhR2lJbFpLSGdoaUw4aHBmZUlTaE5iMkp4ZkV1NjlYQWhuQk13NVZJVk1rN0IxWHp2RnNVMDNWUkNtekJKYjZWdXBDSXkxLTQ2TVNvbEt3X1V3NVZCcXNQYnQ0QXRIaUVvMnJOd05COHJwQ0stbw?oc=5"
     }
   ],
@@ -18748,6 +18748,11 @@
         "when": "2026-12-29T21:54:33+00:00"
       },
       {
+        "title": "Insulet et NXP USA prolongent leur contrat d'achat",
+        "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPOGJuZy13WVEzbmpVMjQtMzFLVTljVjMtakpfVk05YlhuUnBJblQtUG9uRFBKQ21fLXdVdTZCTlZ4SzJFeFpFSVlUbnlsbjFwOWdER1hYMXFZenRXRWVXZm5Kckh1Z2FINmhvUWRuVkd1S2VlU2M3eTdEcDM1T0JMN0NoTWwxTFZtd0hQMWdQcmlqRFduVFQxbWFVZ0U3TmtYVlNkZEx1eEpXb3VzNVU2SQ?oc=5",
+        "when": "2026-12-29T21:54:08+00:00"
+      },
+      {
         "title": "Les actions australiennes devraient ouvrir stables, la Nouvelle-Zélande sans évolution",
         "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNanNpUXZKcm9PRjZmWnBYYTJKNUVET2R4QWpMU19JMXdwclU4ejlzU0g1Si1Yajc2azAyYi1lUVlJRVdyU2NqaTBpNDRMYVBsRHRoZW15NFdQWHY2NTM0RW1VOHNta1pfSEE4YmVzY3dEWXp1OVp2Mk45MlBUbDNwaXdaNEszbjR2QWRXNVpNZ29tbXRQUmRqb0pmX0hoZmdOUVgtbG40UVc1MnlmREJaVWF6ZGtYYmo2dWlWcFllVW84WFZrZ0UxTUMwbHJHUnRmcGhBamJpUS1NWExDeUE?oc=5",
         "when": "2026-12-29T21:35:34+00:00"
@@ -18786,11 +18791,6 @@
         "title": "Brookfield Renewable Partners Inc. autorise un programme de rachat d'actions.",
         "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPZzZVMlNJRk5UaVhlRk9kRUlCa3c5VHBGamRLa0pTQUpmZ3lsSkwtVmlvSG9aSVQxbGNfQlJxd0RYZFlNQkpLZkdHdVMyMmo0NEowVWZHSGI3bGtuQzN4YjJ1S2t6T0hTRnNfZExCam96dFZlT0x0cW9DMGJVSlBuX184N0tWeWhaS1ZlbXh5dDVYOG41Vko1RUR4UzRnYVRjd0E4VWJyZTZOOElGNm1HdnVLUk8yVUlUYVY5M05Da2RIRVF0VGcxanV3dUZDOEREenc?oc=5",
         "when": "2026-12-29T20:05:36+00:00"
-      },
-      {
-        "title": "Panorama quotidien des principales données économiques américaines du 29 décembre",
-        "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNNVE4WmZBVnViSXpyWVZ0SGtJRDgzckgtVnZnLWVqV2NGNEdOUnU4SmZKMUtQQTRwdWp0VFhPSDRHTnlfMU5ibGtzVWlRVkpvbkd0RmpFcjVZeVNGTERXeER2UXZrVWtQcXNzLUpCU0s5TnFZb1NpT2IwQXpQVkNNRzlFN0xaQmpoUGt4UEE3bVRyWF9xazljNURvZ0pzam5EWGdMMDhmSzdDUjl2bTVyN2Y0LUZLTnBfRDFxWGhBNmd0MEdYZ3dUTDVBeld3VEV3X3pRbW5xQlY?oc=5",
-        "when": "2026-12-29T19:51:11+00:00"
       }
     ]
   }
