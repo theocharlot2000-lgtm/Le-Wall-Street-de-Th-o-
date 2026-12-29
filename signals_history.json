@@ -175,7 +175,9 @@
     "ticker": "AI.PA",
     "action": "acheter",
     "price_at_signal": 186.0,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-28",
+    "entry_price": 186.54
   },
   {
     "date": "2026-12-28",
@@ -193,7 +195,9 @@
     "ticker": "HO.PA",
     "action": "vendre",
     "price_at_signal": 283.1,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-28",
+    "entry_price": 286.2
   },
   {
     "date": "2026-12-28",
