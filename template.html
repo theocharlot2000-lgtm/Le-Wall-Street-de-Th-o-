@@ -2619,13 +2619,19 @@ __STYLE_CSS__
 
         const tone = (v) => (v >= 0 ? "pos" : "neg");
         const svg = (tag, attrs) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
-        function spark(values, up) {
+        function spark(values) {               // même dessin que _spark() dans terminal_builder.py
           const lo = Math.min(...values), span = Math.max(...values) - lo || 1;
           const pts = values.map((v, i) => `${((i / (values.length - 1)) * 120).toFixed(1)},${(38 - ((v - lo) / span) * 34).toFixed(1)}`);
-          const box = svg("svg", { viewBox: "0 0 120 42", class: `hm-spark ${up ? "pos" : "neg"}`, "aria-hidden": "true", preserveAspectRatio: "none" });
-          box.append(svg("polygon", { points: `0,42 ${pts.join(" ")} 120,42` }), svg("polyline", { points: pts.join(" ") }));
+          const box = svg("svg", { viewBox: "0 0 120 42", class: "hm-spark", "aria-hidden": "true", preserveAspectRatio: "none" });
+          box.append(svg("polygon", { points: `0,42 ${pts.join(" ")} 120,42` }), svg("polyline", { points: pts.join(" ") }), svg("path", { d: `M${pts[pts.length - 1]}h.01` }));
           return box;
         }
+        // Ligne du bas d'une case : [texte, chiffre coloré ou null]
+        const foot = (id, ...parts) => {
+          const line = el("span", "hm-foot");
+          line.append(...parts.map(([text, v]) => { const s = el("span", "", text + (v === null ? "" : " ")); if (v !== null) s.append(el("b", tone(v), pct(v))); return s; }));
+          $(id).after(line);
+        };
         const words = (big, cls, small) => { const d = el("span", "hm-words"); d.append(el("b", cls, big), el("small", "", small)); return d; };
         const assets = RISK.map((x) => ({ ...x, ...COMPARE_DATA.find((s) => s.name === x.name) })).filter((a) => a.points && a.points.length > 1);
         assets.forEach((a) => { a.euros = path(a.points, a.cur || "EUR", 1, "").points; });
@@ -2635,13 +2641,16 @@ __STYLE_CSS__
 
         if (spxRaw.length > 2) {
           const day = spxAsset && spxAsset.dayPct !== null ? spxAsset.dayPct : (spxRaw[spxRaw.length - 1].p / spxRaw[spxRaw.length - 2].p - 1) * 100;
-          $("hm-spx").append(words(pct(day).replace(/,(\d) /, ",$1 "), tone(day), "sur la séance"), spark(month(spxRaw, "p"), day >= 0));
+          $("hm-spx").append(words(pct(day).replace(/,(\d) /, ",$1 "), tone(day), "sur la séance"), spark(month(spxRaw, "p")));
+          const last = spxRaw[spxRaw.length - 1].p, top = Math.max(...spxRaw.map((pt) => pt.p)), start = month(spxRaw, "p")[0];
+          foot("hm-spx", ["1 mois", (last / start - 1) * 100], last >= top ? ["Au plus haut sur 1 an", null] : ["Sous son plus haut d'un an", (last / top - 1) * 100]);
         }
-        const days = ASSETS.filter((a) => assets.some((x) => x.name === a.name) && a.dayPct !== null).map((a) => a.dayPct);
+        const moves = ASSETS.filter((a) => assets.some((x) => x.name === a.name) && a.dayPct !== null).sort((a, b) => b.dayPct - a.dayPct), days = moves.map((a) => a.dayPct);
         if (days.length && mix.length > 2) {
           const avg = days.reduce((t, v) => t + v, 0) / days.length;
           const up = days.filter((v) => v > 0).length;
-          $("hm-mine").append(words(pct(avg), tone(avg), `${up} en hausse sur ${days.length}`), spark(month(mix, "v"), avg >= 0));
+          $("hm-mine").append(words(pct(avg), tone(avg), `${up} en hausse sur ${days.length}`), spark(month(mix, "v")));
+          if (moves.length > 1) foot("hm-mine", ...[moves[0], moves[moves.length - 1]].map((a) => [`${a.dayPct >= 0 ? "▲" : "▼"} ${a.name}`, a.dayPct]));
         }
         if (HOME.regime) {
           const { score, label } = HOME.regime;
@@ -2656,6 +2665,7 @@ __STYLE_CSS__
           const text = words(String(score), "gold", label);
           text.firstChild.append(el("i", "", "/100"));
           $("hm-regime").append(text, gauge);
+          if (Number.isFinite(HOME.regime.breadth)) foot("hm-regime", [`${Math.round(HOME.regime.breadth)} % de tes valeurs au-dessus de leur moyenne 50 jours`, null]);
         }
         const counts = el("span", "hm-counts");
         [["buy", "Acheter", HOME.signals.acheter], ["hold", "Attendre", HOME.signals.attendre], ["sell", "Vendre", HOME.signals.vendre]].forEach(([kind, label, n]) => {
@@ -2663,7 +2673,10 @@ __STYLE_CSS__
           row.append(el("b", "", String(n)), el("small", "", label));
           counts.append(row);
         });
-        $("hm-signals").append(counts);
+        const total = HOME.signals.acheter + HOME.signals.attendre + HOME.signals.vendre, bar = el("span", "hm-bar");
+        [["buy", HOME.signals.acheter], ["hold", HOME.signals.attendre], ["sell", HOME.signals.vendre]].forEach(([kind, n]) => { if (n) { const part = el("i", kind); part.style.flexGrow = n; bar.append(part); } });
+        $("hm-signals").append(counts, ...(total ? [bar] : []));
+        foot("hm-signals", [HOME.buys.length ? `Acheter : ${HOME.buys.slice(0, 3).join(", ")}${HOME.buys.length > 3 ? ` et ${HOME.buys.length - 3} de plus` : ""}` : "Aucun signal « Acheter » aujourd'hui", null]);
 
         const line = (head, body, side) => { const li = el("li"); if (side) li.append(side); const d = el("div"); d.append(head, el("small", "", body)); li.append(d); return li; };
         $("hm-macro").append(...HOME.macro.slice(0, 5).map((m) => {
@@ -2702,8 +2715,13 @@ __STYLE_CSS__
           const base = own[0].v, a = own.map((pt) => (pt.v / base - 1) * 100), b = ref.length ? own.map((pt) => (at(ref, pt.d) / ref[0].p - 1) * 100) : [];
           const tag = (name, color, v) => { const t = el("span"); const dot = el("i"); dot.style.background = color; t.append(dot, name, el("b", tone(v), pct(v))); return t; };
           $("hm-legend").replaceChildren(tag("Tes entreprises", "#facc15", a[a.length - 1]), ...(b.length ? [tag("S&P 500", "#38bdf8", b[b.length - 1])] : []));
-          const set = (label, color, data, extra) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2.2, pointRadius: 0, pointHoverRadius: 4, tension: 0.15, ...extra });
-          const sets = [set("Tes entreprises", "#facc15", a, { fill: "origin", backgroundColor: "rgba(250,204,21,0.08)" })];
+          const set = (label, color, data, extra) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2.2, pointRadius: (c) => (c.dataIndex === c.dataset.data.length - 1 ? 4 : 0), pointHoverRadius: 5, tension: 0.2, clip: 8, ...extra });
+          const sets = [set("Tes entreprises", "#facc15", a, { fill: "origin", pointBackgroundColor: "#facc15", borderWidth: 2.6, backgroundColor: ({ chart: { ctx, chartArea: box } }) => {
+            if (!box) return "rgba(250,204,21,0.1)";
+            const fade = ctx.createLinearGradient(0, box.top, 0, box.bottom);
+            fade.addColorStop(0, "rgba(250,204,21,0.34)"); fade.addColorStop(1, "rgba(250,204,21,0.02)");
+            return fade;
+          } })];
           if (b.length) sets.push(set("S&P 500", "#38bdf8", b, { borderDash: [5, 4], borderWidth: 1.8 }));
           if (chart) chart.destroy();
           chart = new Chart($("hm-canvas").getContext("2d"), {
@@ -2712,8 +2730,8 @@ __STYLE_CSS__
               responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
               plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.dataset.label} : ${pct(c.parsed.y)}` } } },
               scales: {
-                x: { ticks: { color: "#94a3b8", maxTicksLimit: 5, maxRotation: 0 }, grid: { display: false } },
-                y: { ticks: { color: "#cbd5e1", callback: (v) => `${v} %` }, grid: { color: "rgba(148,163,184,0.1)" } },
+                x: { ticks: { color: "#94a3b8", maxTicksLimit: window.innerWidth > 1300 ? 9 : 4, maxRotation: 0 }, grid: { display: false } },
+                y: { grace: "4%", ticks: { color: "#cbd5e1", maxTicksLimit: 6, callback: (v) => `${v} %` }, grid: { color: "rgba(148,163,184,0.1)" } },
               },
             },
           });

@@ -118,10 +118,30 @@ def _signal(kind: str, label: str) -> str:
     return f'<svg class="ico sig" aria-hidden="true"><use href="#ico-{kind}" /></svg>{label}'
 
 
+def _spark(values: list | None) -> str:
+    """Petite courbe d'un mois (même dessin que spark() dans template.html)."""
+    vals = [v for v in values or [] if isinstance(v, (int, float))]
+    if len(vals) < 5:
+        return ""
+    low, span = min(vals), (max(vals) - min(vals)) or 1
+    pts = [f"{i / (len(vals) - 1) * 120:.1f},{38 - (v - low) / span * 34:.1f}" for i, v in enumerate(vals)]
+    return (
+        '<svg class="hm-spark" viewBox="0 0 120 42" preserveAspectRatio="none" aria-hidden="true">'
+        f'<polygon points="0,42 {" ".join(pts)} 120,42" /><polyline points="{" ".join(pts)}" /><path d="M{pts[-1]}h.01" /></svg>'
+    )
+
+
+def _thermo_month(values: list | None) -> str:
+    if len(values or []) < 5 or not values[0]:
+        return ""
+    return f'<span class="thermo-month">1 mois <b>{(values[-1] / values[0] - 1) * 100:+.1f}%</b></span>'
+
+
 def _home_data(items: list[dict], overview: str, macro: list[dict], regime: dict, track: dict) -> dict:
     """Page d'accueil : le résumé de ce que les autres sections détaillent."""
     actions = [str(i.get("action", "")).lower().strip() for i in items if not i.get("ai_failed")]
     week = track["horizons"].get("1s")
+    buys = [i["company"] for i in items if not i.get("ai_failed") and str(i.get("action", "")).lower().strip() == "acheter"]
     return {
         "overview": overview or "",
         "macro": [
@@ -129,8 +149,9 @@ def _home_data(items: list[dict], overview: str, macro: list[dict], regime: dict
              "title": str(m.get("title") or ""), "url": str(m.get("url") or "")}
             for m in macro or []
         ],
-        "regime": {"score": regime["score"], "label": regime["label"]} if regime else None,
+        "regime": {"score": regime["score"], "label": regime["label"], "breadth": regime.get("breadth_pct")} if regime else None,
         "signals": {a: actions.count(a) for a in ("acheter", "attendre", "vendre")},
+        "buys": buys,
         "track": {"wins": week["wins"], "count": week["count"]} if week else None,
     }
 
@@ -418,10 +439,14 @@ def build_terminal_html(
             cls = ("neg" if is_pos else "pos") if m["invert_color"] else ("pos" if is_pos else "neg")
             t_items += f"""
             <div class="thermo-card">
+              <div class="thermo-txt">
               <span class="thermo-lbl">{html.escape(m['label'])}</span>
               <span class="thermo-val">{html.escape(m['value_str'])}</span>
               <span class="thermo-pct {cls}">{sign}{m['pct']:.2f}%</span>
+              {_thermo_month(m.get("series"))}
               {_stale_tag(m)}
+              </div>
+              {_spark(m.get("series"))}
               {_thermo_icon(m['label'])}
             </div>
             """

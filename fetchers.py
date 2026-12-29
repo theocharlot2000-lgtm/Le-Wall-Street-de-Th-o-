@@ -120,7 +120,7 @@ def fetch_macro_thermometer() -> list[dict]:
     results = []
     for b in MACRO_BENCHMARKS:
         try:
-            hist = yf.Ticker(b["yf"]).history(period="5d", interval="1d")
+            hist = yf.Ticker(b["yf"]).history(period="1mo", interval="1d")
             closes = hist["Close"].dropna()
             if len(closes) < 2:
                 continue
@@ -133,6 +133,7 @@ def fetch_macro_thermometer() -> list[dict]:
                 "pct": round(pct, 2),
                 "invert_color": b["invert_color"],
                 "date": closes.index[-1].strftime("%Y-%m-%d"),
+                "series": [round(float(v), 4) for v in closes],  # un mois, pour la petite courbe
             })
         except Exception as e:
             print(f"Thermomètre macro ({b['label']}) indisponible : {e}")
