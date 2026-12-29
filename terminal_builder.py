@@ -203,7 +203,7 @@ def build_track_record_pane_html(tr: dict) -> str:
     return f"""
     <div class="panel">
       <div class="panel-bar">
-        <span>🎯 Track Record IA — Performance réelle des signaux ({tr['total_logged']} archivés)</span>
+        <span><svg class="ico" aria-hidden="true"><use href="#ico-track" /></svg>Track Record IA — Performance réelle des signaux ({tr['total_logged']} archivés)</span>
         <span class="sym">Entrée à la clôture suivant le signal • comparé au S&amp;P 500</span>
       </div>
       <div class="tr-body">
@@ -278,7 +278,7 @@ def build_radar_x_pane_html(radar_items: list[dict]) -> str:
     return f"""
     <div class="panel">
       <div class="panel-bar">
-        <span>𝕏 Radar Influence &amp; Pouvoir — Posts X &amp; Déclarations clés</span>
+        <span><svg class="ico" aria-hidden="true"><use href="#ico-radar" /></svg>Radar Influence &amp; Pouvoir — Posts X &amp; Déclarations clés</span>
         <span class="sym">Filtré par IA • 36h</span>
       </div>
       <div class="flt-group rd-tabs" id="rd-tabs">

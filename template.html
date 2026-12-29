@@ -18,6 +18,24 @@ __STYLE_CSS__
   </style>
 </head>
 <body>
+  <!-- Logos des onglets : traits dorés, une touche de vert (classe « g ») -->
+  <svg class="ico-sprite" width="0" height="0" aria-hidden="true">
+    <symbol id="ico-cockpit" viewBox="0 0 24 24"><path d="M5 8v12M12 5v13"/><rect class="f" x="3" y="11" width="4" height="6" rx=".8"/><rect class="f" x="10" y="8" width="4" height="7" rx=".8"/><path class="g" d="M19 2v13"/><rect class="g gf" x="17" y="5" width="4" height="7" rx=".8"/></symbol>
+    <symbol id="ico-heatmap" viewBox="0 0 24 24"><rect class="f" x="3" y="3" width="10" height="10" rx="1.4"/><rect class="g gf" x="15.5" y="3" width="5.5" height="5.5" rx="1.2"/><rect x="15.5" y="11" width="5.5" height="10" rx="1.2"/><rect x="3" y="15.5" width="10" height="5.5" rx="1.2"/></symbol>
+    <symbol id="ico-events" viewBox="0 0 24 24"><path class="f" d="M12 13.5c-1 2.5-4 3-4 7h8c0-4-3-4.5-4-7z" stroke="none"/><path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/><path class="g" d="M9.7 7h4.6"/></symbol>
+    <symbol id="ico-calendar" viewBox="0 0 24 24"><path class="f" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3H3z" stroke="none"/><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path class="g" d="M7.5 17.500l3-3 2 2 4-3.5"/></symbol>
+    <symbol id="ico-compare" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M6.5 16.500l4-5 3.5 2L20 6"/><path class="g" d="M6.5 12l4 2.500L14 9l6 2.5"/></symbol>
+    <symbol id="ico-sim" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="9"/><path class="g" d="M9.2 9.400a2.9 2.9 0 1 1 4.4 2.500c-1.1.7-1.6 1.2-1.6 2.300M12 17.200v.1"/></symbol>
+    <symbol id="ico-track" viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><circle class="f" cx="11" cy="13" r="4"/><path class="g" d="M11 13l9-9M16.5 3.800V7.500h3.7"/></symbol>
+    <symbol id="ico-history" viewBox="0 0 24 24"><path d="M3.6 9a9 9 0 1 1-.5 4.500M3 4v5h5"/><path class="g" d="M12 7.500V12l3.2 2"/></symbol>
+    <symbol id="ico-radar" viewBox="0 0 24 24"><path class="f" d="M12 12V3a9 9 0 0 1 7.8 4.500z" stroke="none"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l7.8-4.5"/><circle class="g gf" cx="8" cy="7.5" r="1.3"/></symbol>
+    <symbol id="ico-risk" viewBox="0 0 24 24"><path class="f" d="M12 2.800l8 3v6c0 5-3.5 8-8 9.5-4.5-1.5-8-4.5-8-9.500v-6z"/><path class="g" d="M7.5 12.500h2l1.5-3.5 2.2 6.5 1.3-3h2"/></symbol>
+    <symbol id="ico-corr" viewBox="0 0 24 24"><path d="M7.7 7.300l8.6 2.300M7.3 8.700l3.4 7.200M16.5 12.300l-3.2 4"/><circle class="f" cx="5.5" cy="6.5" r="2.5"/><circle class="g gf" cx="18.5" cy="10.2" r="2.5"/><circle class="f" cx="11.8" cy="18.2" r="2.5"/></symbol>
+    <symbol id="ico-news" viewBox="0 0 24 24"><path d="M17 9h4v9a2 2 0 0 1-4 0V4H3v14a2 2 0 0 0 2 2h14"/><rect class="f" x="6" y="7.3" width="4.5" height="4.2" rx=".6"/><path d="M13 8h1M13 11h1M6 15h8"/><circle class="g gf" cx="20" cy="4.5" r="1.5"/></symbol>
+    <symbol id="ico-zone" viewBox="0 0 24 24"><circle class="f" cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/><path class="g" d="M6.7 12.300l2.7-2.8 2.1 1.9 2.9-3.6"/></symbol>
+    <symbol id="ico-watch" viewBox="0 0 24 24"><path class="f" d="M12 3v14l-5.6 3 1.2-6.200L3 9.500l6.3-.8z" stroke="none"/><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3-5.6 3 1.2-6.200L3 9.500l6.3-.8z"/></symbol>
+    <symbol id="ico-wallet" viewBox="0 0 24 24"><path class="f" d="M3 13h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="none"/><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.500h3A1.5 1.5 0 0 1 15 6v2M3 13h18"/><path class="g" d="M12 11.800v2.4"/></symbol>
+  </svg>
   <canvas id="bg-curves" aria-hidden="true"></canvas>
 
   <div class="ticker-bar">
@@ -50,22 +68,22 @@ __STYLE_CSS__
     __MACRO_BOX__
 
     <div class="tv-tabs">
-      <button class="tv-tab active" data-tab="pane-cockpit">📈 Cockpit Actions</button>
-      <button class="tv-tab" data-tab="pane-heatmap">🗺️ Heatmap S&amp;P 500</button>
-      <button class="tv-tab" data-tab="pane-events">⏳ Rendez-vous</button>
-      <button class="tv-tab" data-tab="pane-calendar">📅 Calendrier Économique</button>
-      <button class="tv-tab" data-tab="pane-compare">📊 Comparateur Base 100</button>
-      <button class="tv-tab" data-tab="pane-sim">🧮 Et si ?</button>
-      <button class="tv-tab" data-tab="pane-track">🎯 Track Record IA</button>
-      <button class="tv-tab" data-tab="pane-history">📜 Historique</button>
-      <button class="tv-tab" data-tab="pane-radar">𝕏 Radar Influence</button>
-      <button class="tv-tab" data-tab="pane-risk">🛡️ Risques</button>
-      <button class="tv-tab" data-tab="pane-corr">🧬 Corrélations</button>
-      <button class="tv-tab" data-tab="pane-news">📰 Actus Live</button>
-      <button class="tv-tab" data-tab="pane-zb">🗞️ Zonebourse</button>
-      <button class="tv-tab" data-tab="pane-watchlist">⚙️ Ma Watchlist</button>
+      <button class="tv-tab active" data-tab="pane-cockpit"><svg class="ico" aria-hidden="true"><use href="#ico-cockpit" /></svg>Cockpit Actions</button>
+      <button class="tv-tab" data-tab="pane-heatmap"><svg class="ico" aria-hidden="true"><use href="#ico-heatmap" /></svg>Heatmap S&amp;P 500</button>
+      <button class="tv-tab" data-tab="pane-events"><svg class="ico" aria-hidden="true"><use href="#ico-events" /></svg>Rendez-vous</button>
+      <button class="tv-tab" data-tab="pane-calendar"><svg class="ico" aria-hidden="true"><use href="#ico-calendar" /></svg>Calendrier Économique</button>
+      <button class="tv-tab" data-tab="pane-compare"><svg class="ico" aria-hidden="true"><use href="#ico-compare" /></svg>Comparateur Base 100</button>
+      <button class="tv-tab" data-tab="pane-sim"><svg class="ico" aria-hidden="true"><use href="#ico-sim" /></svg>Et si ?</button>
+      <button class="tv-tab" data-tab="pane-track"><svg class="ico" aria-hidden="true"><use href="#ico-track" /></svg>Track Record IA</button>
+      <button class="tv-tab" data-tab="pane-history"><svg class="ico" aria-hidden="true"><use href="#ico-history" /></svg>Historique</button>
+      <button class="tv-tab" data-tab="pane-radar"><svg class="ico" aria-hidden="true"><use href="#ico-radar" /></svg>Radar Influence</button>
+      <button class="tv-tab" data-tab="pane-risk"><svg class="ico" aria-hidden="true"><use href="#ico-risk" /></svg>Risques</button>
+      <button class="tv-tab" data-tab="pane-corr"><svg class="ico" aria-hidden="true"><use href="#ico-corr" /></svg>Corrélations</button>
+      <button class="tv-tab" data-tab="pane-news"><svg class="ico" aria-hidden="true"><use href="#ico-news" /></svg>Actus Live</button>
+      <button class="tv-tab" data-tab="pane-zb"><svg class="ico" aria-hidden="true"><use href="#ico-zone" /></svg>Zonebourse</button>
+      <button class="tv-tab" data-tab="pane-watchlist"><svg class="ico" aria-hidden="true"><use href="#ico-watch" /></svg>Ma Watchlist</button>
       <!-- Pour rouvrir l'onglet : enlever « disabled » et la mention « Coming soon » -->
-      <button class="tv-tab" data-tab="pane-portfolio" disabled>💼 Mon portefeuille <small>Coming soon</small></button>
+      <button class="tv-tab" data-tab="pane-portfolio" disabled><svg class="ico" aria-hidden="true"><use href="#ico-wallet" /></svg>Mon portefeuille <small>Coming soon</small></button>
     </div>
 
     <div id="pane-cockpit" class="tab-pane active">
@@ -78,7 +96,7 @@ __STYLE_CSS__
       <section class="cockpit" id="cockpit">
         <div class="panel">
           <div class="panel-bar">
-            <span>Graphique interactif</span>
+            <span><svg class="ico" aria-hidden="true"><use href="#ico-cockpit" /></svg>Graphique interactif</span>
             <span class="sym" id="active-chart-label">—</span>
           </div>
           <div id="tv-chart" class="widget-box"></div>
@@ -96,7 +114,7 @@ __STYLE_CSS__
     <div id="pane-heatmap" class="tab-pane">
       <div class="panel">
         <div class="panel-bar">
-          <span>Heatmap S&amp;P 500 (Secteurs &amp; Capitalisations)</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ico-heatmap" /></svg>Heatmap S&amp;P 500 (Secteurs &amp; Capitalisations)</span>
           <span class="sym">TradingView Live</span>
         </div>
         <div id="tv-heatmap" class="widget-tall"></div>
@@ -106,7 +124,7 @@ __STYLE_CSS__
     <div id="pane-calendar" class="tab-pane">
       <div class="panel">
         <div class="panel-bar">
-          <span>Calendrier Économique Mondial (Fed, BCE, CPI, Emploi)</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ico-calendar" /></svg>Calendrier Économique Mondial (Fed, BCE, CPI, Emploi)</span>
           <span class="sym">TradingView Live</span>
         </div>
         <div id="tv-calendar" class="widget-tall"></div>
@@ -116,7 +134,7 @@ __STYLE_CSS__
     <div id="pane-compare" class="tab-pane">
       <div class="panel">
         <div class="panel-bar">
-          <span>📊 Comparateur de performance (Base 100)</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ico-compare" /></svg>Comparateur de performance (Base 100)</span>
           <span class="sym">Sélectionne jusqu'à 6 valeurs</span>
         </div>
         <div class="cmp-controls">
@@ -138,7 +156,7 @@ __STYLE_CSS__
 
     <div id="pane-events" class="tab-pane">
       <div class="panel">
-        <div class="panel-bar"><span>⏳ Prochains rendez-vous de tes entreprises</span></div>
+        <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-events" /></svg>Prochains rendez-vous de tes entreprises</span></div>
         <div class="tool-body">
           <div class="flt-group" id="ev-filters">
             <button type="button" class="flt-btn active" data-kind="all">Tout</button>
@@ -155,7 +173,7 @@ __STYLE_CSS__
 
     <div id="pane-sim" class="tab-pane">
       <div class="panel">
-        <div class="panel-bar"><span>🧮 Et si j'avais investi ?</span></div>
+        <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-sim" /></svg>Et si j'avais investi ?</span></div>
         <div class="tool-body">
           <form class="sim-form" id="sim-form" autocomplete="off">
             <div class="wl-field"><label for="sim-amount">Somme placée (€)</label><input type="text" inputmode="decimal" id="sim-amount" value="500" maxlength="12" /></div>
@@ -177,7 +195,7 @@ __STYLE_CSS__
 
     <div id="pane-risk" class="tab-pane">
       <div class="panel">
-        <div class="panel-bar"><span>🛡️ Risques — ce que tu pourrais perdre</span></div>
+        <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-risk" /></svg>Risques — ce que tu pourrais perdre</span></div>
         <div class="tool-body">
           <div class="flt-group">
             <button type="button" class="flt-btn active" aria-pressed="true">⚖️ À parts égales</button>
@@ -224,7 +242,7 @@ __STYLE_CSS__
 
     <div id="pane-history" class="tab-pane">
       <div class="panel">
-        <div class="panel-bar"><span>📜 Historique des matins</span></div>
+        <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-history" /></svg>Historique des matins</span></div>
         <div class="tool-body">
           <div class="hist-nav">
             <button type="button" class="flt-btn" id="hist-prev" aria-label="Jour précédent" disabled>◀</button>
@@ -255,7 +273,7 @@ __STYLE_CSS__
 
     <div id="pane-zb" class="tab-pane">
       <div class="panel">
-        <div class="panel-bar"><span>🗞️ Zonebourse — l'actualité à retenir</span><span class="sym">Mis à jour le __UPDATED__</span></div>
+        <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-zone" /></svg>Zonebourse — l'actualité à retenir</span><span class="sym">Mis à jour le __UPDATED__</span></div>
         <div class="tool-body">
           <div class="zb-grid" id="zb-list"></div>
           <p class="tool-note" id="zb-empty" hidden>Aucun titre trouvé pour le moment. Tu peux aller directement sur leur site.</p>
@@ -268,7 +286,7 @@ __STYLE_CSS__
     <div id="pane-news" class="tab-pane">
       <div class="panel">
         <div class="panel-bar">
-          <span>📰 Fil d'actualités Live — Temps réel</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ico-news" /></svg>Fil d'actualités Live — Temps réel</span>
           <span class="sym" id="news-mode-label">Tous les marchés • Live</span>
         </div>
         <div class="cmp-controls">
@@ -287,7 +305,7 @@ __STYLE_CSS__
     
     <div id="pane-portfolio" class="tab-pane">
       <div class="panel">
-        <div class="panel-bar"><span>💼 Mon portefeuille — privé, pour tes e-mails</span></div>
+        <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-wallet" /></svg>Mon portefeuille — privé, pour tes e-mails</span></div>
         <div class="wl-body">
           <p class="pf-text">🔒 Ce que tu écris ici reste sur cet appareil. Le terminal ne l'envoie nulle part et ne l'affiche à personne. Remplis tes lignes, copie le code, puis colle-le dans GitHub : tes e-mails s'en serviront.</p>
           <div class="pf-lines" id="pf-lines"></div>
@@ -310,7 +328,7 @@ __STYLE_CSS__
     <div id="pane-watchlist" class="tab-pane">
       <div class="panel">
         <div class="panel-bar">
-          <span>⚙️ Ma Watchlist — Actions, ETF &amp; Cryptos</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ico-watch" /></svg>Ma Watchlist — Actions, ETF &amp; Cryptos</span>
           <span class="sym" id="wl-count-badge">0 actifs</span>
         </div>
         <div class="wl-body">
@@ -2435,7 +2453,7 @@ __STYLE_CSS__
         twins.forEach((p) => { const li = el("li"); li.append(el("span", "", `${p[0]} et ${p[1]}`), el("b", "", p[2].toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))); twinList.append(li); });
         $("rk-pairs").replaceChildren(
           el("p", "hist-text", twins.length ? "Ces paires montent et baissent souvent le même jour. Avoir les deux protège peu : si l'une chute, l'autre risque de suivre." : "Aucune paire ne bouge vraiment ensemble en ce moment : bonne nouvelle."),
-          twinList, el("p", "tool-note", (alone.length === 2 ? `À l'inverse, ${alone[0]} et ${alone[1]} suivent le moins les autres. ` : "") + "1 = elles bougent pareil, 0 = aucun lien. Mesuré sur 60 séances. Tout le détail est dans l'onglet « 🧬 Corrélations »."));
+          twinList, el("p", "tool-note", (alone.length === 2 ? `À l'inverse, ${alone[0]} et ${alone[1]} suivent le moins les autres. ` : "") + "1 = elles bougent pareil, 0 = aucun lien. Mesuré sur 60 séances. Tout le détail est dans l'onglet « Corrélations »."));
 
         const brief = [];
         if (sectors[0][1] >= 40) brief.push(["⚠️", `${pc(sectors[0][1])} de l'argent serait dans un seul secteur : ${sectors[0][0]}.`]);
@@ -2576,7 +2594,7 @@ __STYLE_CSS__
           vs("Les ventes augmentent.", "Les ventes reculent.")],
         ["Bêta", "Bêta", "La sensibilité de l'action aux mouvements du marché. Avec un bêta de 1,5, elle bouge en général une fois et demie plus que le marché, à la hausse comme à la baisse.",
           (v) => (v > 1.3 ? "Plus agitée que le marché." : v < 0.8 ? "Plus calme que le marché." : "Proche du marché.")],
-        ["Pire chute", "Pire chute (maximum drawdown)", "La plus grosse baisse entre un sommet et le point le plus bas qui a suivi. Elle montre ce que tu aurais pu perdre en achetant au pire moment. L'onglet « 🛡️ Risques » la calcule."],
+        ["Pire chute", "Pire chute (maximum drawdown)", "La plus grosse baisse entre un sommet et le point le plus bas qui a suivi. Elle montre ce que tu aurais pu perdre en achetant au pire moment. L'onglet « Risques » la calcule."],
         ["Short", "Ventes à découvert", "La part des actions en circulation sur laquelle des investisseurs parient à la baisse.",
           (v) => (v >= 8 ? "Élevée : beaucoup parient sur une baisse. Si le cours monte, ils doivent racheter vite, ce qui peut accélérer la hausse." : "Niveau habituel.")],
         ["Insiders", "Achats et ventes des dirigeants", "Ce que les dirigeants ont acheté ou vendu dans leur propre entreprise sur 60 jours. Un achat est souvent bon signe. Une vente dit peu de choses : ils vendent aussi pour des raisons personnelles."],

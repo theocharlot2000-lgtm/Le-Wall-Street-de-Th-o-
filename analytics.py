@@ -340,7 +340,7 @@ def build_correlation_pane_html(corr_data: dict) -> str:
     if len(names) < 2:
         return """
         <div class="panel">
-          <div class="panel-bar"><span>🧬 Matrice de corrélation</span><span class="sym">Données insuffisantes</span></div>
+          <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-corr" /></svg>Matrice de corrélation</span><span class="sym">Données insuffisantes</span></div>
           <p class="ras-text" style="padding: 16px;">Pas assez d'historique disponible pour calculer les corrélations.</p>
         </div>
         """
@@ -370,7 +370,7 @@ def build_correlation_pane_html(corr_data: dict) -> str:
     return f"""
     <div class="panel">
       <div class="panel-bar">
-        <span>🧬 Matrice de corrélation ({len(names)} actifs • {window} séances)</span>
+        <span><svg class="ico" aria-hidden="true"><use href="#ico-corr" /></svg>Matrice de corrélation ({len(names)} actifs • {window} séances)</span>
         <span class="sym">Pearson sur rendements journaliers</span>
       </div>
       <div class="corr-body">

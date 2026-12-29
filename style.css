@@ -605,6 +605,17 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
   .wl-table .wl-row-btns button { min-width: 40px; min-height: 40px; }
 }
 
+/* Logos des onglets */
+.ico-sprite { position: absolute; }
+.tv-tab { display: inline-flex; align-items: center; gap: 8px; }
+.ico { --ico: var(--yellow); --ico2: var(--green); width: 20px; height: 20px; flex: none; fill: none; stroke: var(--ico); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+symbol .f { fill: var(--ico); fill-opacity: 0.28; }
+symbol .g { stroke: var(--ico2); }
+symbol .gf { fill: var(--ico2); fill-opacity: 0.35; }
+.panel-bar .ico { width: 18px; height: 18px; margin-right: 8px; vertical-align: -4px; }
+.tv-tab.active .ico { --ico: #071221; --ico2: #14532d; }
+.tv-tab:disabled .ico { --ico: var(--muted); --ico2: var(--muted); }
+
 /* Onglets sur téléphone : une seule ligne à faire glisser, le bord droit s'estompe pour montrer qu'il y a une suite */
 @media (max-width: 768px) {
   .tv-tabs {
