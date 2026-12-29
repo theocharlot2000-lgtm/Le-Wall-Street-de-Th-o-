@@ -842,3 +842,40 @@ summary.chg-line { cursor: pointer; }
   .card { transition: none; }
   .card:hover { transform: none; }
 }
+
+/* Ordinateur : chaque page occupe toute la largeur et toute la hauteur de l'écran */
+@media (min-width: 1024px) {
+  .shell > .container { max-width: 2300px; min-height: 100vh; box-sizing: border-box; padding-bottom: 18px; display: flex; flex-direction: column; }
+  .shell footer { margin-top: 0; }
+  .tab-pane { margin-bottom: 16px; }
+  .tab-pane.active { flex: 1; display: flex; flex-direction: column; }
+  .tab-pane.active > * { flex-shrink: 0; min-width: 0; }
+  .tab-pane.active > .panel:last-child, .tab-pane.active > .cockpit, .tab-pane.active > .hm-grid { flex: 1 0 auto; }
+  .tab-pane.active > .panel:last-child > :last-child { flex: 1 0 auto; }
+  /* modules TradingView : ils prennent la place restante */
+  .widget-box, .widget-tall { position: relative; flex: 1 0 auto; height: auto; min-height: 540px; }
+  .widget-box > *, .widget-tall > * { position: absolute; inset: 0; }
+  /* graphiques : même principe */
+  .hm-chart .hm-in { flex: 1; }
+  .hm-canvas, .sim-chart { flex: 1 0 auto; height: auto; min-height: 280px; }
+  .cmp-chart-wrap { flex: 1 0 auto; height: auto; min-height: 460px; }
+  .hm-canvas canvas, .sim-chart canvas { position: absolute; inset: 0; }
+  .cmp-chart-wrap canvas { position: absolute; inset: 16px; }
+  /* corrélations : lignes plus hautes et chiffres plus lisibles */
+  .corr-body > :last-child { flex: 1 0 auto; display: grid; }
+  .corr-table th, .corr-table td { font-size: 13px; }
+  /* À retenir : les cartes se partagent la hauteur */
+  #pane-macro > .macro-box { flex: 1 0 auto; display: flex; flex-direction: column; }
+  #pane-macro .macro-grid { flex: 1 0 auto; }
+  /* Radar : trois grandes cartes par ligne, texte plus gros */
+  .radar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .radar-card { padding: 20px 22px; gap: 14px; }
+  .radar-author { font-size: 17px; }
+  .radar-card h4 { font-size: 17px; }
+  .radar-quote, .radar-effect { font-size: 15px; }
+}
+@media (min-width: 1900px) {
+  .macro-item { padding: 17px 19px; }
+  .macro-item h4 { font-size: 16.5px; }
+  .macro-item p { font-size: 15px; }
+}
