@@ -118,6 +118,23 @@ def _signal(kind: str, label: str) -> str:
     return f'<svg class="ico sig" aria-hidden="true"><use href="#ico-{kind}" /></svg>{label}'
 
 
+def _home_data(items: list[dict], overview: str, macro: list[dict], regime: dict, track: dict) -> dict:
+    """Page d'accueil : le résumé de ce que les autres sections détaillent."""
+    actions = [str(i.get("action", "")).lower().strip() for i in items if not i.get("ai_failed")]
+    week = track["horizons"].get("1s")
+    return {
+        "overview": overview or "",
+        "macro": [
+            {"category": str(m.get("category") or "Marchés").strip(), "cls": resolve_cat_css_class(str(m.get("category") or "")),
+             "title": str(m.get("title") or ""), "url": str(m.get("url") or "")}
+            for m in macro or []
+        ],
+        "regime": {"score": regime["score"], "label": regime["label"]} if regime else None,
+        "signals": {a: actions.count(a) for a in ("acheter", "attendre", "vendre")},
+        "track": {"wins": week["wins"], "count": week["count"]} if week else None,
+    }
+
+
 def _json_script(data) -> str:
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -721,6 +738,7 @@ def build_terminal_html(
         .replace("__UPDATED__", html.escape(updated_str))
         .replace("__STALE_NOTICE__", _stale_notice(market_data, thermometer))
         .replace("__CHANGES__", changes)
+        .replace("__HOME_JSON__", _json_script(_home_data(items, market_overview, macro_highlights, regime, track_record)))
         .replace("__ZONEBOURSE_JSON__", _json_script(zonebourse or {}))
         .replace("__RISK_JSON__", _json_script(_risk_assets(market_data)))
         .replace("__RADAR_JSON__", _json_script(_radar_people()))

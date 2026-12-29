@@ -44,6 +44,9 @@ __STYLE_CSS__
     <symbol id="ico-regime" viewBox="0 0 24 24"><path class="f" d="M3.5 17a8.5 8.5 0 0 1 17 0z" stroke="none" /><path d="M3 17a9 9 0 0 1 18 0M3 17h2.5M18.5 17H21M12 8v2" /><path class="g" d="M12 17l4-5" /></symbol>
     <symbol id="ico-pulse" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="9" /><path class="g" d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z" /></symbol>
     <symbol id="ico-key" viewBox="0 0 24 24"><path class="f" d="M13.5 2.5L4.5 14H11l-1 7.5L19.5 10H13z" /></symbol>
+    <symbol id="ico-home" viewBox="0 0 24 24"><path class="f" d="M5 10.5L12 4l7 6.5V20H5z" stroke="none" /><path d="M3 12l9-8.5 9 8.5M5 10.5V20h14v-9.5" /><path class="g" d="M10 20v-5.5h4V20" /></symbol>
+    <symbol id="ico-cards" viewBox="0 0 24 24"><path class="f" d="M4 9h9v12H4z" /><path d="M13 21h7V4h-7v17M4 21h16" /><path class="g" d="M16.5 8v0M16.5 12v0M16.5 16v0M7 13h3M7 17h3" /></symbol>
+    <symbol id="ico-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16" /><path class="g" d="M4 17h10" /></symbol>
     <symbol id="ico-buy" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M14.5 6H21v6.5" /></symbol>
     <symbol id="ico-hold" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="9" /><path d="M9.7 8.5v7M14.3 8.5v7" /></symbol>
     <symbol id="ico-sell" viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 9M14.5 18H21v-6.5" /></symbol>
@@ -58,11 +61,48 @@ __STYLE_CSS__
     </div>
   </div>
 
+  <div class="shell">
+    <div class="side-shade" id="side-shade" hidden></div>
+    <aside class="side" id="side">
+      <div class="side-brand"><img src="icon.svg" alt="" width="64" height="64" /><span class="gold-shine">Golden Bull Trading</span></div>
+      <nav class="tv-tabs" aria-label="Menu">
+        <button class="tv-tab active" data-tab="pane-home"><svg class="ico" aria-hidden="true"><use href="#ico-home" /></svg>Accueil</button>
+        <p class="side-lbl">Mes valeurs</p>
+        <button class="tv-tab" data-tab="pane-list"><svg class="ico" aria-hidden="true"><use href="#ico-cards" /></svg>Mes entreprises</button>
+        <button class="tv-tab" data-tab="pane-cockpit"><svg class="ico" aria-hidden="true"><use href="#ico-cockpit" /></svg>Graphiques</button>
+        <button class="tv-tab" data-tab="pane-events"><svg class="ico" aria-hidden="true"><use href="#ico-events" /></svg>Rendez-vous</button>
+        <button class="tv-tab" data-tab="pane-risk"><svg class="ico" aria-hidden="true"><use href="#ico-risk" /></svg>Risques</button>
+        <button class="tv-tab" data-tab="pane-corr"><svg class="ico" aria-hidden="true"><use href="#ico-corr" /></svg>Corrélations</button>
+        <p class="side-lbl">Marchés</p>
+        <button class="tv-tab" data-tab="pane-macro"><svg class="ico" aria-hidden="true"><use href="#ico-key" /></svg>À retenir</button>
+        <button class="tv-tab" data-tab="pane-heatmap"><svg class="ico" aria-hidden="true"><use href="#ico-heatmap" /></svg>Heatmap S&amp;P 500</button>
+        <button class="tv-tab" data-tab="pane-calendar"><svg class="ico" aria-hidden="true"><use href="#ico-calendar" /></svg>Calendrier Économique</button>
+        <button class="tv-tab" data-tab="pane-radar"><svg class="ico" aria-hidden="true"><use href="#ico-radar" /></svg>Radar Influence</button>
+        <button class="tv-tab" data-tab="pane-zb"><svg class="ico" aria-hidden="true"><use href="#ico-zone" /></svg>Zonebourse</button>
+        <button class="tv-tab" data-tab="pane-news"><svg class="ico" aria-hidden="true"><use href="#ico-news" /></svg>Actus Live</button>
+        <p class="side-lbl">Outils</p>
+        <button class="tv-tab" data-tab="pane-compare"><svg class="ico" aria-hidden="true"><use href="#ico-compare" /></svg>Comparateur Base 100</button>
+        <button class="tv-tab" data-tab="pane-sim"><svg class="ico" aria-hidden="true"><use href="#ico-sim" /></svg>Et si ?</button>
+        <button class="tv-tab" data-tab="pane-track"><svg class="ico" aria-hidden="true"><use href="#ico-track" /></svg>Track Record IA</button>
+        <button class="tv-tab" data-tab="pane-history"><svg class="ico" aria-hidden="true"><use href="#ico-history" /></svg>Historique</button>
+        <p class="side-lbl">Réglages</p>
+        <button class="tv-tab" data-tab="pane-watchlist"><svg class="ico" aria-hidden="true"><use href="#ico-watch" /></svg>Ma Watchlist</button>
+        <button class="tv-tab" data-tab="pane-portfolio" disabled><svg class="ico" aria-hidden="true"><use href="#ico-wallet" /></svg>Portefeuille <small>Coming soon</small></button>
+      </nav>
+    </aside>
   <main class="container">
+    <div class="mob-bar">
+      <button type="button" id="side-open" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side"><svg class="ico" aria-hidden="true"><use href="#ico-menu" /></svg>Menu</button>
+      <span id="mob-title">Accueil</span>
+      <img src="icon.svg" alt="" width="34" height="34" />
+    </div>
+    __STALE_NOTICE__
+
+    <div id="pane-home" class="tab-pane active">
     <header class="hero">
       <div class="hero-tag">NYSE • NASDAQ • EURONEXT &nbsp;|&nbsp; SALLE DES MARCHÉS </div>
-      <h1><img class="logo" src="icon.svg" alt="" width="46" height="46" /> <span class="gold-shine">Golden Bull Trading</span></h1>
-      <p class="hero-sub">Cross-Asset, fondamentaux, insiders, comparateur Base 100 &amp; Track Record IA — Mis à jour le __UPDATED__</p>
+      <h1><span class="gold-shine">Terminal</span></h1>
+      <p class="hero-sub"><span id="hello-day">Voici ta synthèse du jour</span> — Mis à jour le __UPDATED__</p>
       <div class="markets" id="markets"></div>
       <div class="hero-bull" aria-hidden="true">
         <img src="taureau.svg" alt="" width="400" height="230" />
@@ -72,34 +112,133 @@ __STYLE_CSS__
         <i style="left: 72%; top: 42%; --size: 13px; --wait: 3.8s"></i>
       </div>
     </header>
-
-    __STALE_NOTICE__
-    __CHANGES__
-    __THERMO_BAR__
-    __REGIME_BAR__
-    __SECTOR_BAR__
-    __MACRO_BOX__
-
-    <div class="tv-tabs">
-      <button class="tv-tab active" data-tab="pane-cockpit"><svg class="ico" aria-hidden="true"><use href="#ico-cockpit" /></svg>Cockpit Actions</button>
-      <button class="tv-tab" data-tab="pane-heatmap"><svg class="ico" aria-hidden="true"><use href="#ico-heatmap" /></svg>Heatmap S&amp;P 500</button>
-      <button class="tv-tab" data-tab="pane-events"><svg class="ico" aria-hidden="true"><use href="#ico-events" /></svg>Rendez-vous</button>
-      <button class="tv-tab" data-tab="pane-calendar"><svg class="ico" aria-hidden="true"><use href="#ico-calendar" /></svg>Calendrier Économique</button>
-      <button class="tv-tab" data-tab="pane-compare"><svg class="ico" aria-hidden="true"><use href="#ico-compare" /></svg>Comparateur Base 100</button>
-      <button class="tv-tab" data-tab="pane-sim"><svg class="ico" aria-hidden="true"><use href="#ico-sim" /></svg>Et si ?</button>
-      <button class="tv-tab" data-tab="pane-track"><svg class="ico" aria-hidden="true"><use href="#ico-track" /></svg>Track Record IA</button>
-      <button class="tv-tab" data-tab="pane-history"><svg class="ico" aria-hidden="true"><use href="#ico-history" /></svg>Historique</button>
-      <button class="tv-tab" data-tab="pane-radar"><svg class="ico" aria-hidden="true"><use href="#ico-radar" /></svg>Radar Influence</button>
-      <button class="tv-tab" data-tab="pane-risk"><svg class="ico" aria-hidden="true"><use href="#ico-risk" /></svg>Risques</button>
-      <button class="tv-tab" data-tab="pane-corr"><svg class="ico" aria-hidden="true"><use href="#ico-corr" /></svg>Corrélations</button>
-      <button class="tv-tab" data-tab="pane-news"><svg class="ico" aria-hidden="true"><use href="#ico-news" /></svg>Actus Live</button>
-      <button class="tv-tab" data-tab="pane-zb"><svg class="ico" aria-hidden="true"><use href="#ico-zone" /></svg>Zonebourse</button>
-      <button class="tv-tab" data-tab="pane-watchlist"><svg class="ico" aria-hidden="true"><use href="#ico-watch" /></svg>Ma Watchlist</button>
-      <!-- Pour rouvrir l'onglet : enlever « disabled » et la mention « Coming soon » -->
-      <button class="tv-tab" data-tab="pane-portfolio" disabled><svg class="ico" aria-hidden="true"><use href="#ico-wallet" /></svg>Mon portefeuille <small>Coming soon</small></button>
+      __CHANGES__
+      <div class="hm-tiles">
+        <button type="button" class="hm-tile" data-go="pane-heatmap"><span class="hm-top"><svg class="ico" aria-hidden="true"><use href="#ico-compare" /></svg>S&amp;P 500</span><span class="hm-body" id="hm-spx"></span></button>
+        <button type="button" class="hm-tile" data-go="pane-list"><span class="hm-top"><svg class="ico" aria-hidden="true"><use href="#ico-cards" /></svg>Tes entreprises</span><span class="hm-body" id="hm-mine"></span></button>
+        <button type="button" class="hm-tile" data-go="pane-macro"><span class="hm-top"><svg class="ico" aria-hidden="true"><use href="#ico-regime" /></svg>Régime de marché</span><span class="hm-body" id="hm-regime"></span></button>
+        <button type="button" class="hm-tile" data-go="pane-list"><span class="hm-top"><svg class="ico" aria-hidden="true"><use href="#ico-buy" /></svg>Signaux du jour</span><span class="hm-body" id="hm-signals"></span></button>
+      </div>
+      __THERMO_BAR__
+      <div class="hm-grid">
+        <section class="panel hm-chart">
+          <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-compare" /></svg>Tes entreprises face au S&amp;P 500</span>
+            <span class="flt-group" id="hm-range">
+              <button type="button" class="flt-btn" data-months="1">1M</button><button type="button" class="flt-btn" data-months="3">3M</button><button type="button" class="flt-btn" data-months="6">6M</button><button type="button" class="flt-btn active" data-months="12">1A</button>
+            </span>
+          </div>
+          <div class="hm-in">
+            <div class="hm-legend" id="hm-legend"></div>
+            <div class="hm-canvas"><canvas id="hm-canvas"></canvas></div>
+            <p class="tool-note">Comme si tu avais mis la même somme sur chacune, en euros. Ce n'est pas ton portefeuille.</p>
+          </div>
+        </section>
+        <section class="panel hm-key">
+          <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-key" /></svg>À retenir aujourd'hui</span><button type="button" class="hm-more" data-go="pane-macro">Voir tout →</button></div>
+          <ul class="hm-list" id="hm-macro"></ul>
+        </section>
+        <section class="panel hm-ai">
+          <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-cockpit" /></svg>Analyse du jour</span><button type="button" class="hm-more" data-go="pane-macro">Voir tout →</button></div>
+          <div class="hm-in"><p class="hm-text" id="hm-overview"></p><p class="tool-note" id="hm-track"></p></div>
+        </section>
+        <section class="panel hm-next">
+          <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-events" /></svg>Prochaines échéances</span><button type="button" class="hm-more" data-go="pane-events">Voir tout →</button></div>
+          <ul class="hm-list" id="hm-events"></ul>
+        </section>
+        <section class="panel hm-quick">
+          <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-watch" /></svg>Accès rapides</span></div>
+          <div class="hm-links"><button type="button" data-go="pane-list"><svg class="ico" aria-hidden="true"><use href="#ico-cards" /></svg>Mes entreprises</button><button type="button" data-go="pane-risk"><svg class="ico" aria-hidden="true"><use href="#ico-risk" /></svg>Risques</button><button type="button" data-go="pane-sim"><svg class="ico" aria-hidden="true"><use href="#ico-sim" /></svg>Et si ?</button><button type="button" data-go="pane-cockpit"><svg class="ico" aria-hidden="true"><use href="#ico-cockpit" /></svg>Graphiques</button><button type="button" data-go="pane-track"><svg class="ico" aria-hidden="true"><use href="#ico-track" /></svg>Track Record</button><button type="button" data-go="pane-zb"><svg class="ico" aria-hidden="true"><use href="#ico-zone" /></svg>Zonebourse</button></div>
+        </section>
+      </div>
     </div>
 
-    <div id="pane-cockpit" class="tab-pane active">
+    <div id="pane-macro" class="tab-pane">
+      __REGIME_BAR__
+      __SECTOR_BAR__
+      __MACRO_BOX__
+    </div>
+
+    <div id="pane-list" class="tab-pane">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Briefing IA, Quantitatif &amp; Fondamentaux</h2>
+        <p class="lex-hint">Touche un chiffre pour savoir ce qu'il veut dire. <button type="button" id="lex-open">📖 Tout le lexique</button></p>
+      </div>
+      <div class="view-switch">
+        <button class="view-btn active" id="view-cards-btn">🗂️ Vue Cartes</button>
+        <button class="view-btn" id="view-screener-btn">📋 Mode Screener</button>
+      </div>
+    </div>
+
+    <!-- Appareil connecté : barre d'ajout, et « Retirer » sur chaque carte. Sinon : un simple bouton. -->
+    <div class="wl-quick">
+      <button type="button" class="flt-btn" id="wl-quick-open">✏️ Modifier la liste</button>
+      <form class="wl-quick-form" id="wl-quick-form" autocomplete="off" hidden>
+        <input type="text" id="wl-quick-name" class="search-input" maxlength="60" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Entreprise à ajouter" placeholder="Entreprise (ex. Airbus)" />
+        <button type="submit" class="wl-save-btn">Ajouter</button>
+        <select id="wl-quick-sector" class="sort-select" aria-label="Secteur de l'entreprise à ajouter"></select>
+        <button type="button" class="flt-btn" id="wl-quick-settings">⚙️ Réglages</button>
+      </form>
+      <p class="wl-quick-msg" id="wl-quick-msg" role="status"></p>
+      <div class="wl-chips" id="wl-chips"></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="flt-group" id="action-filters">
+          <button class="flt-btn active" data-action="all">Tous signaux</button>
+          <button class="flt-btn" data-action="acheter"><svg class="ico sig" aria-hidden="true"><use href="#ico-buy" /></svg>Acheter</button>
+          <button class="flt-btn" data-action="attendre"><svg class="ico sig" aria-hidden="true"><use href="#ico-hold" /></svg>Attendre</button>
+          <button class="flt-btn" data-action="vendre"><svg class="ico sig" aria-hidden="true"><use href="#ico-sell" /></svg>Vendre</button>
+        </div>
+        <div class="flt-group">
+          <input type="text" id="search-input" class="search-input" placeholder="🔍 Filtrer une entreprise..." />
+          <select id="sort-select" class="sort-select">
+            <option value="default">Tri : Ordre Watchlist</option>
+            <option value="day-desc">Tri : Plus forte hausse 24h</option>
+            <option value="day-asc">Tri : Plus forte baisse 24h</option>
+            <option value="rsi-asc">Tri : RSI le plus bas (survente)</option>
+            <option value="rsi-desc">Tri : RSI le plus haut (surachat)</option>
+            <option value="upside-desc">Tri : Plus fort potentiel Wall St.</option>
+          </select>
+          <span class="count-lbl" id="count-lbl"></span>
+        </div>
+      </div>
+      <div class="toolbar-row">
+        <div class="flt-group" id="sector-filters">__SECTOR_BTNS__</div>
+      </div>
+    </div>
+
+    <section class="panel screener-panel" id="screener-panel">
+      <div class="table-scroll">
+        <table class="pro-table" id="screener-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-key="name">Valeur ⇅</th>
+              <th>Secteur</th>
+              <th class="num">Cours</th>
+              <th class="num sortable" data-key="daypct">24h ⇅</th>
+              <th class="num sortable" data-key="monthpct">1M ⇅</th>
+              <th class="num sortable" data-key="alpha">Alpha 1M ⇅</th>
+              <th class="num sortable" data-key="rsi">RSI 14 ⇅</th>
+              <th class="num sortable" data-key="mm50">vs MM50 ⇅</th>
+              <th class="num sortable" data-key="pe">Fwd P/E ⇅</th>
+              <th class="num sortable" data-key="upside">Cible Wall St. ⇅</th>
+              <th>Signal IA</th>
+              <th class="num">Chart</th>
+            </tr>
+          </thead>
+          <tbody id="screener-tbody">__SCREENER_ROWS__</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cards-grid" id="cards-grid">
+      __CARDS_HTML__
+    </section>
+    </div>
+
+    <div id="pane-cockpit" class="tab-pane">
       <div class="quick-bar">
         <input type="text" id="quick-sym-input" class="search-input" placeholder="⚡ Aperçu direct TradingView (ex: BINANCE:BTCUSDT, NASDAQ:PLTR, EURONEXT:MC)..." />
         <button type="button" id="quick-view-btn" class="flt-btn active">👁️ Voir en direct</button>
@@ -422,84 +561,6 @@ __STYLE_CSS__
       </div>
     </div>
 
-    <div class="section-head">
-      <div>
-        <h2 class="section-title">Briefing IA, Quantitatif &amp; Fondamentaux</h2>
-        <p class="lex-hint">Touche un chiffre pour savoir ce qu'il veut dire. <button type="button" id="lex-open">📖 Tout le lexique</button></p>
-      </div>
-      <div class="view-switch">
-        <button class="view-btn active" id="view-cards-btn">🗂️ Vue Cartes</button>
-        <button class="view-btn" id="view-screener-btn">📋 Mode Screener</button>
-      </div>
-    </div>
-
-    <!-- Appareil connecté : barre d'ajout, et « Retirer » sur chaque carte. Sinon : un simple bouton. -->
-    <div class="wl-quick">
-      <button type="button" class="flt-btn" id="wl-quick-open">✏️ Modifier la liste</button>
-      <form class="wl-quick-form" id="wl-quick-form" autocomplete="off" hidden>
-        <input type="text" id="wl-quick-name" class="search-input" maxlength="60" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Entreprise à ajouter" placeholder="Entreprise (ex. Airbus)" />
-        <button type="submit" class="wl-save-btn">Ajouter</button>
-        <select id="wl-quick-sector" class="sort-select" aria-label="Secteur de l'entreprise à ajouter"></select>
-        <button type="button" class="flt-btn" id="wl-quick-settings">⚙️ Réglages</button>
-      </form>
-      <p class="wl-quick-msg" id="wl-quick-msg" role="status"></p>
-      <div class="wl-chips" id="wl-chips"></div>
-    </div>
-
-    <div class="toolbar">
-      <div class="toolbar-row">
-        <div class="flt-group" id="action-filters">
-          <button class="flt-btn active" data-action="all">Tous signaux</button>
-          <button class="flt-btn" data-action="acheter"><svg class="ico sig" aria-hidden="true"><use href="#ico-buy" /></svg>Acheter</button>
-          <button class="flt-btn" data-action="attendre"><svg class="ico sig" aria-hidden="true"><use href="#ico-hold" /></svg>Attendre</button>
-          <button class="flt-btn" data-action="vendre"><svg class="ico sig" aria-hidden="true"><use href="#ico-sell" /></svg>Vendre</button>
-        </div>
-        <div class="flt-group">
-          <input type="text" id="search-input" class="search-input" placeholder="🔍 Filtrer une entreprise..." />
-          <select id="sort-select" class="sort-select">
-            <option value="default">Tri : Ordre Watchlist</option>
-            <option value="day-desc">Tri : Plus forte hausse 24h</option>
-            <option value="day-asc">Tri : Plus forte baisse 24h</option>
-            <option value="rsi-asc">Tri : RSI le plus bas (survente)</option>
-            <option value="rsi-desc">Tri : RSI le plus haut (surachat)</option>
-            <option value="upside-desc">Tri : Plus fort potentiel Wall St.</option>
-          </select>
-          <span class="count-lbl" id="count-lbl"></span>
-        </div>
-      </div>
-      <div class="toolbar-row">
-        <div class="flt-group" id="sector-filters">__SECTOR_BTNS__</div>
-      </div>
-    </div>
-
-    <section class="panel screener-panel" id="screener-panel">
-      <div class="table-scroll">
-        <table class="pro-table" id="screener-table">
-          <thead>
-            <tr>
-              <th class="sortable" data-key="name">Valeur ⇅</th>
-              <th>Secteur</th>
-              <th class="num">Cours</th>
-              <th class="num sortable" data-key="daypct">24h ⇅</th>
-              <th class="num sortable" data-key="monthpct">1M ⇅</th>
-              <th class="num sortable" data-key="alpha">Alpha 1M ⇅</th>
-              <th class="num sortable" data-key="rsi">RSI 14 ⇅</th>
-              <th class="num sortable" data-key="mm50">vs MM50 ⇅</th>
-              <th class="num sortable" data-key="pe">Fwd P/E ⇅</th>
-              <th class="num sortable" data-key="upside">Cible Wall St. ⇅</th>
-              <th>Signal IA</th>
-              <th class="num">Chart</th>
-            </tr>
-          </thead>
-          <tbody id="screener-tbody">__SCREENER_ROWS__</tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="cards-grid" id="cards-grid">
-      __CARDS_HTML__
-    </section>
-
     <footer>
       <button id="bg-toggle" class="bg-toggle-btn" title="Activer ou couper les courbes en arrière-plan">✨ Courbes : ON</button><br />
       Généré automatiquement par GitHub Actions • TradingView, Chart.js, Google News &amp; Yahoo Finance • Conçu avec Claude<br />
@@ -507,6 +568,7 @@ __STYLE_CSS__
       © Propriété intellectuelle de Théo Charlot, tous droits réservés.
     </footer>
   </main>
+  </div>
 
   <div class="wl-bar" id="wl-bar" hidden>
     <div class="wl-bar-text" role="status" aria-live="polite">
@@ -727,11 +789,35 @@ __STYLE_CSS__
       renderCompareChart();
     }
 
+    // Menu : colonne fixe sur ordinateur, volet qui s'ouvre sur téléphone
+    const side = document.getElementById("side"), sideOpen = document.getElementById("side-open"), sideShade = document.getElementById("side-shade");
+    function closeMenu() {
+      side.classList.remove("open");
+      sideShade.hidden = true;
+      sideOpen.setAttribute("aria-expanded", "false");
+    }
+    sideOpen.addEventListener("click", () => {
+      side.classList.add("open");
+      sideShade.hidden = false;
+      sideOpen.setAttribute("aria-expanded", "true");
+      side.querySelector(".tv-tab.active").focus({ preventScroll: true });
+    });
+    sideShade.addEventListener("click", closeMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && side.classList.contains("open")) { closeMenu(); sideOpen.focus(); } });
+    // Comme un clic dans le menu, puis retour en haut de la section
+    function goTo(tabId) {
+      document.querySelector(`.tv-tab[data-tab="${tabId}"]`).click();
+    }
+    document.querySelectorAll("[data-go]").forEach((btn) => btn.addEventListener("click", () => goTo(btn.dataset.go)));
+
+    let chartPending = false;                 // graphique choisi mais pas encore affiché
     function activateTab(tabId) {
       document.querySelectorAll(".tv-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === tabId));
-      const bar = document.querySelector(".tv-tabs"), tab = bar.querySelector(".active");
-      if (tab) bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });  // sur téléphone : onglet choisi au milieu
+      const tab = document.querySelector(".tv-tab.active");
+      document.getElementById("mob-title").textContent = tab ? tab.textContent.trim() : "";
+      closeMenu();
+      if (tabId === "pane-cockpit" && chartPending) mountCharts();
 
       if (tabId === "pane-heatmap" && !heatmapMounted) {
         heatmapMounted = true;
@@ -759,7 +845,11 @@ __STYLE_CSS__
     }
 
     document.querySelectorAll(".tv-tab").forEach((btn) => {
-      btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+      btn.addEventListener("click", () => {
+        activateTab(btn.dataset.tab);
+        const top = document.querySelector(".shell").getBoundingClientRect().top + window.scrollY;
+        if (window.scrollY > top) window.scrollTo({ top });
+      });
     });
 
     document.querySelectorAll("#news-mode-filters .flt-btn").forEach((btn) => {
@@ -771,8 +861,7 @@ __STYLE_CSS__
       });
     });
 
-    function selectSymbol(tvSymbol, label) {
-      activateTab("pane-cockpit");
+    function selectSymbol(tvSymbol, label, show = true) {
       currentSymbol = tvSymbol;
     currentLabel = label;
     const newsSymBtn = document.getElementById("news-symbol-btn");
@@ -784,6 +873,13 @@ __STYLE_CSS__
       document.getElementById("active-ta-label").textContent = tvSymbol;
       document.querySelectorAll(".pill").forEach((btn) => btn.classList.toggle("active", btn.dataset.tv === tvSymbol));
 
+      chartPending = true;
+      if (show) activateTab("pane-cockpit");
+    }
+
+    function mountCharts() {
+      chartPending = false;
+      const tvSymbol = currentSymbol;
       mountWidget("tv-chart", "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js", {
         autosize: true, symbol: tvSymbol, interval: "D", timezone: "Europe/Paris", theme: "dark",
         style: "1", locale: "fr", backgroundColor: "rgba(7, 17, 31, 1)", gridColor: "rgba(250, 204, 21, 0.08)",
@@ -825,7 +921,7 @@ __STYLE_CSS__
       const requested = params.get("symbol");
       const matched = ASSETS.find((a) => a.tv.toLowerCase() === (requested || "").toLowerCase());
       const initial = matched || ASSETS[0];
-      selectSymbol(initial.tv, initial.name);
+      selectSymbol(initial.tv, initial.name, Boolean(matched));
       // Arrivée depuis un e-mail ou une notification (?symbol=...) : on va droit au graphique demandé.
       if (matched) setTimeout(() => document.getElementById("cockpit").scrollIntoView({ block: "start" }), 50);
     }
@@ -2039,6 +2135,7 @@ __STYLE_CSS__
       if (phase === "fresh" && update.added.length) {
         const card = [...document.querySelectorAll("#cards-grid .card")].find((el) => find(update.added, keyOf(el.dataset.name)));
         if (card) {
+          activateTab("pane-list");
           card.classList.add("wl-new");
           setTimeout(() => card.scrollIntoView({ block: "center" }), 100);
         }
@@ -2514,6 +2611,119 @@ __STYLE_CSS__
           },
         });
       });
+
+      // --- Accueil
+      const HOME = __HOME_JSON__;
+      (() => {
+        $("hello-day").textContent = `Voici ta synthèse du ${longDate(parisToday())}`;
+
+        const tone = (v) => (v >= 0 ? "pos" : "neg");
+        const svg = (tag, attrs) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+        function spark(values, up) {
+          const lo = Math.min(...values), span = Math.max(...values) - lo || 1;
+          const pts = values.map((v, i) => `${((i / (values.length - 1)) * 120).toFixed(1)},${(38 - ((v - lo) / span) * 34).toFixed(1)}`);
+          const box = svg("svg", { viewBox: "0 0 120 42", class: `hm-spark ${up ? "pos" : "neg"}`, "aria-hidden": "true", preserveAspectRatio: "none" });
+          box.append(svg("polygon", { points: `0,42 ${pts.join(" ")} 120,42` }), svg("polyline", { points: pts.join(" ") }));
+          return box;
+        }
+        const words = (big, cls, small) => { const d = el("span", "hm-words"); d.append(el("b", cls, big), el("small", "", small)); return d; };
+        const assets = RISK.map((x) => ({ ...x, ...COMPARE_DATA.find((s) => s.name === x.name) })).filter((a) => a.points && a.points.length > 1);
+        assets.forEach((a) => { a.euros = path(a.points, a.cur || "EUR", 1, "").points; });
+        const mix = assets.length > 1 ? equalMix(assets) : [];
+        const spxRaw = SIMULATOR.spx, spxAsset = ASSETS.find((a) => a.name === "S&P 500");
+        const month = (list, key) => list.slice(-22).map((pt) => pt[key]);
+
+        if (spxRaw.length > 2) {
+          const day = spxAsset && spxAsset.dayPct !== null ? spxAsset.dayPct : (spxRaw[spxRaw.length - 1].p / spxRaw[spxRaw.length - 2].p - 1) * 100;
+          $("hm-spx").append(words(pct(day).replace(/,(\d) /, ",$1 "), tone(day), "sur la séance"), spark(month(spxRaw, "p"), day >= 0));
+        }
+        const days = ASSETS.filter((a) => assets.some((x) => x.name === a.name) && a.dayPct !== null).map((a) => a.dayPct);
+        if (days.length && mix.length > 2) {
+          const avg = days.reduce((t, v) => t + v, 0) / days.length;
+          const up = days.filter((v) => v > 0).length;
+          $("hm-mine").append(words(pct(avg), tone(avg), `${up} en hausse sur ${days.length}`), spark(month(mix, "v"), avg >= 0));
+        }
+        if (HOME.regime) {
+          const { score, label } = HOME.regime;
+          const gauge = svg("svg", { viewBox: "0 0 120 66", class: "hm-gauge", "aria-hidden": "true" });
+          const spot = (v, rad) => { const a = Math.PI * (1 - v / 100); return [60 + rad * Math.cos(a), 60 - rad * Math.sin(a)]; };
+          [["#ef4444", 0, 23], ["#f97316", 26, 48], ["#facc15", 51, 73], ["#4ade80", 76, 100]].forEach(([color, a, b]) => {
+            const [x1, y1] = spot(a, 50), [x2, y2] = spot(b, 50);
+            gauge.append(svg("path", { d: `M${x1.toFixed(1)} ${y1.toFixed(1)}A50 50 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`, stroke: color }));
+          });
+          const [x, y] = spot(score, 34);
+          gauge.append(svg("line", { x1: 60, y1: 60, x2: x.toFixed(1), y2: y.toFixed(1) }), svg("circle", { cx: 60, cy: 60, r: 5 }));
+          const text = words(String(score), "gold", label);
+          text.firstChild.append(el("i", "", "/100"));
+          $("hm-regime").append(text, gauge);
+        }
+        const counts = el("span", "hm-counts");
+        [["buy", "Acheter", HOME.signals.acheter], ["hold", "Attendre", HOME.signals.attendre], ["sell", "Vendre", HOME.signals.vendre]].forEach(([kind, label, n]) => {
+          const row = el("span", `sig-${kind}`);
+          row.append(el("b", "", String(n)), el("small", "", label));
+          counts.append(row);
+        });
+        $("hm-signals").append(counts);
+
+        const line = (head, body, side) => { const li = el("li"); if (side) li.append(side); const d = el("div"); d.append(head, el("small", "", body)); li.append(d); return li; };
+        $("hm-macro").append(...HOME.macro.slice(0, 5).map((m) => {
+          const safe = /^https:\/\//.test(m.url);
+          const title = el(safe ? "a" : "b", "", m.title);
+          if (safe) { title.href = m.url; title.target = "_blank"; title.rel = "noopener"; }
+          const li = el("li"), d = el("div");
+          d.append(el("span", `cat-tag ${m.cls}`, m.category), title);
+          li.append(d);
+          return li;
+        }));
+        if (!HOME.macro.length) $("hm-macro").append(line(el("b", "", "Rien pour le moment"), "Les nouvelles arrivent à la prochaine mise à jour."));
+
+        $("hm-overview").textContent = HOME.overview || "L'analyse n'est pas disponible aujourd'hui.";
+        const tr = HOME.track;
+        $("hm-track").textContent = tr
+          ? `Résultats réels de l'IA : ${tr.wins} signaux gagnants sur ${tr.count} après une semaine. ${tr.count < 30 ? "C'est encore trop peu pour juger." : "Détail dans Track Record IA."}`
+          : "L'IA peut se tromper. Ses premiers résultats arriveront dans Track Record IA.";
+
+        const today = parisToday();
+        const next = EVENTS.flatMap((c) => c.events.map((ev) => ({ ...ev, name: c.name, last: ev.range ? ev.range[1] : ev.date })))
+          .filter((ev) => ev.last >= today).map((ev) => ({ ...ev, day: ev.date < today ? today : ev.date }))
+          .sort((a, b) => a.day.localeCompare(b.day) || a.name.localeCompare(b.name)).slice(0, 5);
+        $("hm-events").append(...next.map((ev) => {
+          const left = Math.round((utcDay(ev.day) - utcDay(today)) / DAY);
+          return line(el("b", "", ev.name), `${KINDS[ev.kind][1]} • ${longDate(ev.day)}${ev.estimate ? " (estimée)" : ""}`,
+            el("span", "hm-when" + (left <= 7 ? " soon" : ""), left === 0 ? "Aujourd'hui" : left === 1 ? "Demain" : `${left} j`));
+        }));
+        if (!next.length) $("hm-events").append(line(el("b", "", "Aucune date connue"), "Rien d'annoncé dans les 4 prochains mois."));
+
+        let chart = null;
+        function draw(months) {
+          if (typeof Chart === "undefined" || mix.length < 3) { document.querySelector(".hm-canvas").hidden = true; return; }
+          const from = monthsAgo(months), own = mix.filter((pt) => pt.d >= from);
+          const ref = spxRaw.length > 2 ? path(spxRaw, "USD", 1, own[0].d).points.map((pt) => ({ d: pt.d, p: pt.v })) : [];
+          const base = own[0].v, a = own.map((pt) => (pt.v / base - 1) * 100), b = ref.length ? own.map((pt) => (at(ref, pt.d) / ref[0].p - 1) * 100) : [];
+          const tag = (name, color, v) => { const t = el("span"); const dot = el("i"); dot.style.background = color; t.append(dot, name, el("b", tone(v), pct(v))); return t; };
+          $("hm-legend").replaceChildren(tag("Tes entreprises", "#facc15", a[a.length - 1]), ...(b.length ? [tag("S&P 500", "#38bdf8", b[b.length - 1])] : []));
+          const set = (label, color, data, extra) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2.2, pointRadius: 0, pointHoverRadius: 4, tension: 0.15, ...extra });
+          const sets = [set("Tes entreprises", "#facc15", a, { fill: "origin", backgroundColor: "rgba(250,204,21,0.08)" })];
+          if (b.length) sets.push(set("S&P 500", "#38bdf8", b, { borderDash: [5, 4], borderWidth: 1.8 }));
+          if (chart) chart.destroy();
+          chart = new Chart($("hm-canvas").getContext("2d"), {
+            type: "line", data: { labels: own.map((pt) => shortDate(pt.d)), datasets: sets },
+            options: {
+              responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+              plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.dataset.label} : ${pct(c.parsed.y)}` } } },
+              scales: {
+                x: { ticks: { color: "#94a3b8", maxTicksLimit: 5, maxRotation: 0 }, grid: { display: false } },
+                y: { ticks: { color: "#cbd5e1", callback: (v) => `${v} %` }, grid: { color: "rgba(148,163,184,0.1)" } },
+              },
+            },
+          });
+        }
+        document.querySelectorAll("#hm-range .flt-btn").forEach((btn) => btn.addEventListener("click", () => {
+          document.querySelectorAll("#hm-range .flt-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          draw(Number(btn.dataset.months));
+        }));
+        draw(12);
+      })();
 
       // --- Historique
       const ACTIONS = { acheter: ["Acheter", "buy"], attendre: ["Attendre", "hold"], vendre: ["Vendre", "sell"] };
