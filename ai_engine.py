@@ -6,7 +6,7 @@ from datetime import date
 from google import genai
 from google.genai import types
 
-from config import GEMINI_API_KEY, WATCHLIST, close_on_or_before
+from config import GEMINI_API_KEY, GEMINI_TIMEOUT_MS, WATCHLIST, close_on_or_before
 
 GEMINI_MODEL = "gemini-3.1-flash-lite"
 WATCHLIST_BATCH_SIZE = 5
@@ -36,6 +36,7 @@ def call_gemini_json(client: genai.Client, prompt: str, label: str):
                     response_mime_type="application/json",
                     max_output_tokens=8192,
                     temperature=0.2,
+                    http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
                 ),
             )
             if _is_truncated(response):

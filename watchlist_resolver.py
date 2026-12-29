@@ -11,7 +11,7 @@ from urllib.parse import quote as url_quote
 from google import genai
 from google.genai import types
 
-from config import GEMINI_API_KEY
+from config import GEMINI_API_KEY, GEMINI_TIMEOUT_MS
 
 CRYPTO_PRESETS = {
     "bitcoin": ("BTC-USD", "BINANCE:BTCUSDT"),
@@ -258,6 +258,7 @@ def _ask_gemini(name: str, symbol: str, categories: list[str]) -> dict[str, str]
                 response_mime_type="application/json",
                 temperature=0.0,
                 max_output_tokens=256,
+                http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
             ),
         )
         text = (resp.text or "").strip()

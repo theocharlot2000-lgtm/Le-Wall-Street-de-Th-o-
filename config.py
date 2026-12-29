@@ -9,6 +9,8 @@ from zoneinfo import ZoneInfo
 GMAIL_USER = os.environ["GMAIL_USER"]
 BREVO_API_KEY = os.environ["BREVO_API_KEY"]
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
+# Attente maximale d'une réponse de Gemini, en millisecondes. Sans limite, un appel bloqué retarde tout l'e-mail.
+GEMINI_TIMEOUT_MS = 120_000
 PORTFOLIO_RAW = os.environ.get("PORTFOLIO_JSON", "").strip()
 # "false" quand la mise à jour est lancée par le bouton « Enregistrer » de la liste : terminal seul, sans e-mail.
 SEND_EMAILS = os.environ.get("ENVOYER_EMAIL", "").strip().lower() != "false"
