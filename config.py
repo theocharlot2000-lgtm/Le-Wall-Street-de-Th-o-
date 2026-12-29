@@ -41,28 +41,35 @@ CURRENCY_SYMBOLS = {
     "JPY": " ¥",
 }
 
-RADAR_VOICES = [
-    {
-        "who": "Elon Musk",
-        "q": '("Elon Musk") (X OR tweet OR post OR Tesla OR SpaceX OR xAI OR Trump OR tariff OR economy OR China OR market)',
-        "locale": "hl=en-US&gl=US&ceid=US:en",
-    },
-    {
-        "who": "Donald Trump",
-        "q": '("Donald Trump" OR Trump) ("Truth Social" OR X OR post OR tariff OR Fed OR China OR Europe OR NATO OR oil OR market)',
-        "locale": "hl=en-US&gl=US&ceid=US:en",
-    },
-    {
-        "who": "Tech & IA (Huang / Altman / Zuckerberg)",
-        "q": '("Jensen Huang" OR "Sam Altman" OR "Mark Zuckerberg") (AI OR chip OR semiconductor OR NVIDIA OR OpenAI OR X OR warns OR says)',
-        "locale": "hl=en-US&gl=US&ceid=US:en",
-    },
-    {
-        "who": "Banques centrales & Europe",
-        "q": '("Christine Lagarde" OR "Jerome Powell" OR "Emmanuel Macron") (taux OR inflation OR économie OR défense OR "droits de douane" OR déclaration)',
-        "locale": "hl=fr&gl=FR&ceid=FR:fr",
-    },
-]
+RADAR_LOCALES = {
+    "en": ("hl=en-US&gl=US&ceid=US:en", "says OR warns OR post OR X OR market OR stocks OR economy OR Fed OR tariff OR AI"),
+    "fr": ("hl=fr&gl=FR&ceid=FR:fr", "déclare OR annonce OR bourse OR marchés OR économie OR taux OR entreprise"),
+}
+
+
+def load_radar(path: str = "radar.json") -> dict[str, list[tuple[str, str]]]:
+    """Personnes suivies par le Radar Influence (modifiables depuis le terminal) -> recherches Google News.
+
+    « topics » est facultatif : sans lui, des mots généraux sur l'économie et la Bourse sont utilisés.
+    """
+    voices = {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            people = json.load(f)
+        for person in people:
+            name = re.sub(r'["()\s]+', " ", str(person.get("name") or "")).strip()
+            if not name:
+                continue
+            langs = [person["lang"]] if person.get("lang") in RADAR_LOCALES else list(RADAR_LOCALES)
+            voices[name] = [
+                (f'"{name}" ({person.get("topics") or RADAR_LOCALES[lang][1]})', RADAR_LOCALES[lang][0]) for lang in langs
+            ]
+    except (OSError, ValueError, AttributeError, TypeError) as e:
+        print(f"Liste du Radar Influence illisible ({type(e).__name__}).")
+    return voices
+
+
+RADAR_VOICES = load_radar()
 
 
 def load_watchlist(path: str = "watchlist.json") -> dict[str, dict]:

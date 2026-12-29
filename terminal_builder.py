@@ -79,6 +79,14 @@ def _upcoming_events(market_data: dict) -> list[dict]:
     ]
 
 
+def _radar_people(path: str = "radar.json") -> list[dict]:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return [p for p in json.load(f) if isinstance(p, dict) and p.get("name")]
+    except (OSError, ValueError, TypeError):
+        return []
+
+
 def _json_script(data) -> str:
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -255,7 +263,26 @@ def build_radar_x_pane_html(radar_items: list[dict]) -> str:
         <span>𝕏 Radar Influence &amp; Pouvoir — Posts X &amp; Déclarations clés</span>
         <span class="sym">Filtré par IA • 36h</span>
       </div>
-      <div class="radar-grid">{cards}</div>
+      <div class="flt-group rd-tabs" id="rd-tabs">
+        <button type="button" class="flt-btn active" data-view="rd-news">📡 Déclarations</button>
+        <button type="button" class="flt-btn" data-view="rd-people">👥 Personnes suivies (<span id="rd-count">0</span>)</button>
+      </div>
+      <div class="radar-grid" id="rd-news">{cards}</div>
+      <div class="rd-people" id="rd-people" hidden>
+        <button type="button" class="flt-btn" id="rd-open">✏️ Modifier la liste</button>
+        <form class="rd-form" id="rd-form" autocomplete="off" hidden>
+          <input type="text" id="rd-name" class="search-input" maxlength="60" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Personne à ajouter" placeholder="Personne (ex. Warren Buffett)" />
+          <select id="rd-lang" class="sort-select" aria-label="Langue des articles à chercher">
+            <option value="both">Presse FR + EN</option>
+            <option value="en">Presse EN</option>
+            <option value="fr">Presse FR</option>
+          </select>
+          <button type="submit" class="wl-save-btn">Ajouter</button>
+        </form>
+        <p class="wl-quick-msg" id="rd-msg" role="status"></p>
+        <ul class="rd-list" id="rd-list"></ul>
+        <p class="tool-note">Le terminal cherche ce que la presse rapporte de leurs posts et déclarations sur 36 h, puis l'IA garde les 4 à 6 plus importants. Une personne suivie n'apparaît donc pas forcément chaque jour.</p>
+      </div>
     </div>
     """
 
@@ -661,6 +688,7 @@ def build_terminal_html(
         .replace("__UPDATED__", html.escape(updated_str))
         .replace("__STALE_NOTICE__", _stale_notice(market_data, thermometer))
         .replace("__CHANGES__", changes)
+        .replace("__RADAR_JSON__", _json_script(_radar_people()))
         .replace("__EVENTS_JSON__", _json_script(_upcoming_events(market_data)))
         .replace("__SIMULATOR_JSON__", _json_script(simulator or {"spx": [], "fx": {}}))
         .replace("__THERMO_BAR__", thermo_bar_html)

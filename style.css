@@ -507,7 +507,7 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
 .wl-out h3, .wl-out td:first-child strong { text-decoration: line-through; }
 .wl-out .wl-card-btn, .wl-out .wl-card-btn:hover, .wl-out .wl-del-btn { background: var(--yellow); color: #071221; border-color: var(--yellow); }
 .card.wl-new { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.55); }
-.wl-busy .cards-grid, .wl-busy .wl-body, .wl-busy .wl-quick, .wl-busy .screener-panel { pointer-events: none; }
+.wl-busy .cards-grid, .wl-busy .wl-body, .wl-busy .wl-quick, .wl-busy .rd-people, .wl-busy .screener-panel { pointer-events: none; }
 
 .wl-bar {
   position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
@@ -639,6 +639,21 @@ summary.chg-line { cursor: pointer; }
 .hist-item summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 11px 12px; cursor: pointer; font-size: 13.5px; }
 .hist-item summary .action-pill { margin-left: auto; }
 .hist-item > p { padding: 0 12px 10px; }
+
+.rd-tabs { padding: 14px 16px 0; }
+.rd-people { padding: 14px 16px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.rd-list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 8px; }
+.rd-list li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; min-height: 44px; background: #091526; border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; }
+.rd-list b { font-size: 14px; }
+.rd-list small { grid-column: 1; font-size: 12px; color: var(--muted); }
+.rd-list button { grid-column: 2; grid-row: 1 / 3; min-width: 40px; min-height: 40px; }
+.rd-list .out { border-color: #991b1b; }
+.rd-list .out b { text-decoration: line-through; color: var(--muted); }
+.rd-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.rd-form .search-input { flex: 1 1 220px; min-width: 0; }
+@media (max-width: 768px) {
+  .rd-form input, .rd-form select { font-size: 16px; min-height: 44px; }
+}
 
 /* Lexique */
 .lex { cursor: help; }

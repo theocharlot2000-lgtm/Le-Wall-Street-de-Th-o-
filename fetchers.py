@@ -109,14 +109,11 @@ def fetch_macro_news(hours: int = 24) -> dict[str, list[dict]]:
 
 
 def fetch_radar_x_news(hours: int = 36) -> dict[str, list[dict]]:
-    data = {}
-    for v in RADAR_VOICES:
-        data[v["who"]] = _collect_topic_feeds(
-            [(v["q"], v["locale"])],
-            hours=hours,
-            max_items=6,
-        )
-    return data
+    per_person = max(3, min(6, 48 // max(1, len(RADAR_VOICES))))  # beaucoup de monde : moins d'articles chacun
+    return {
+        who: _collect_topic_feeds(queries, hours=hours, max_items=per_person)
+        for who, queries in RADAR_VOICES.items()
+    }
 
 
 def fetch_macro_thermometer() -> list[dict]:

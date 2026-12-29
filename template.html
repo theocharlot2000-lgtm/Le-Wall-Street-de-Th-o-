@@ -1099,6 +1099,7 @@ __STYLE_CSS__
     // - GitHub reconstruit ensuite le terminal (2 à 3 min), sans envoyer d'e-mail.
     (() => {
       const PAGE_LIST = __WATCHLIST_JSON__;  // la liste affichée par cette page
+      const PAGE_RADAR = __RADAR_JSON__;     // les personnes suivies par le Radar Influence, enregistrées de la même façon
       const PAGE_STAMP = "__UPDATED__";      // et sa date de fabrication
       const TOKEN_KEY = "theo_gh_token";
       const UPDATE_KEY = "theo_wl_update";
@@ -1131,6 +1132,8 @@ __STYLE_CSS__
 
       let saved = clone(PAGE_LIST);          // ce qui est enregistré sur GitHub
       let items = clone(PAGE_LIST);          // la même liste, avec les changements en attente
+      let radarSaved = clone(PAGE_RADAR);
+      let radar = clone(PAGE_RADAR);
       let phase = "";                        // "", saving, error, building, ready, failed, fresh
       let update = null;                     // mise à jour du terminal en cours, gardée si on quitte la page
       let note = "";
@@ -1174,11 +1177,11 @@ __STYLE_CSS__
         return btoa(bin);
       }
 
-      async function readList() {
-        const res = await gh("/contents/watchlist.json?ref=main");
+      async function readList(file = "watchlist.json") {
+        const res = await gh(`/contents/${file}?ref=main`);
         if (!res.ok) throw refused(res.status);
-        const file = await res.json();
-        return { list: JSON.parse(fromBase64(file.content)), sha: file.sha };
+        const data = await res.json();
+        return { list: JSON.parse(fromBase64(data.content)), sha: data.sha };
       }
 
       // Champ par champ : ce que tu as changé ici l'emporte, le reste vient de GitHub.
@@ -1201,13 +1204,18 @@ __STYLE_CSS__
         return out.concat(ch.added.filter((x) => !find(out, keyOf(x.name))));
       }
 
-      async function writeList(ch) {
+      function applyPeople(latest, ch) {
+        const out = latest.filter((x) => !find(ch.peopleRemoved, keyOf(x.name)));
+        return out.concat(ch.peopleAdded.filter((x) => !find(out, keyOf(x.name))));
+      }
+
+      async function writeList(ch, file = "watchlist.json", apply = applyChanges) {
         for (let attempt = 1; ; attempt++) {
-          const { list, sha } = await readList();
-          const merged = applyChanges(list, ch);
+          const { list, sha } = await readList(file);
+          const merged = apply(list, ch);
           if (JSON.stringify(merged) === JSON.stringify(list)) return merged;  // déjà fait depuis un autre appareil
-          if (!merged.length) throw new GithubError(0, "Il faut garder au moins une valeur dans la liste.");
-          const res = await gh("/contents/watchlist.json", "PUT", {
+          if (!merged.length) throw new GithubError(0, "Il faut garder au moins un nom dans la liste.");
+          const res = await gh(`/contents/${file}`, "PUT", {
             message: `Liste : ${describe(ch, 8)}`,
             content: toBase64(JSON.stringify(merged, null, 2) + "\n"),
             sha, branch: "main",
@@ -1227,15 +1235,21 @@ __STYLE_CSS__
           added: items.filter((x) => !find(saved, keyOf(x.name))),
           removed: saved.filter((x) => !find(items, keyOf(x.name))),
           edited: items.filter((x) => { const base = find(saved, keyOf(x.name)); return base && !sameItem(base, x); }),
+          peopleAdded: radar.filter((x) => !find(radarSaved, keyOf(x.name))),
+          peopleRemoved: radarSaved.filter((x) => !find(radar, keyOf(x.name))),
         };
       }
-      const count = (ch) => ch.added.length + ch.removed.length + ch.edited.length;
+      const countList = (ch) => ch.added.length + ch.removed.length + ch.edited.length;
+      const countPeople = (ch) => ch.peopleAdded.length + ch.peopleRemoved.length;
+      const count = (ch) => countList(ch) + countPeople(ch);
 
       function describe(ch, max = 4) {
         const parts = [
           ...ch.added.map((x) => `+ ${x.name}`),
           ...ch.removed.map((x) => `− ${x.name}`),
           ...ch.edited.map((x) => `réglages de ${x.name}`),
+          ...ch.peopleAdded.map((x) => `+ 👤 ${x.name}`),
+          ...ch.peopleRemoved.map((x) => `− 👤 ${x.name}`),
         ];
         const more = parts.length - max;
         return parts.slice(0, max).join(", ") + (more > 0 ? ` et ${more} autre${more > 1 ? "s" : ""}` : "");
@@ -1292,8 +1306,27 @@ __STYLE_CSS__
         return "";
       }
 
+      function togglePerson(key) {
+        if (phase === "saving") return;
+        if (find(radar, key)) radar = radar.filter((x) => keyOf(x.name) !== key);
+        else radar = radarSaved.filter((x) => keyOf(x.name) === key || find(radar, keyOf(x.name))).concat(radar.filter((x) => !find(radarSaved, keyOf(x.name))));
+        changed(false);
+      }
+
+      function addPerson(name, lang) {
+        if (phase === "saving") return "Enregistrement en cours, un instant.";
+        const key = keyOf(name);
+        if (!key) return "Écris le nom d'une personne.";
+        if (find(radar, key)) return `${name} est déjà dans la liste.`;
+        if (radar.length >= 20) return "20 personnes au maximum : retires-en une d'abord.";
+        if (find(radarSaved, key)) togglePerson(key);  // retirée juste avant : on la remet
+        else { radar.push({ name, lang }); changed(false); }
+        return "";
+      }
+
       function discard() {
         items = clone(saved);
+        radar = clone(radarSaved);
         rest();
         render();
       }
@@ -1302,13 +1335,14 @@ __STYLE_CSS__
 
       async function save() {
         const ch = changes();
-        if (phase === "saving" || !count(ch) || !items.length) return;
+        if (phase === "saving" || !count(ch) || !items.length || !radar.length) return;
         if (!load(TOKEN_KEY)) { openConnect(); return; }
         phase = "saving";
         badKey = false;
         render(false);
         try {
-          saved = await writeList(ch);
+          if (countList(ch)) { saved = await writeList(ch); items = clone(saved); }
+          if (countPeople(ch)) { radarSaved = await writeList(ch, "radar.json", applyPeople); radar = clone(radarSaved); }
         } catch (err) {
           phase = "error";
           note = err instanceof GithubError ? err.message : "Réponse inattendue de GitHub. Réessaie dans quelques minutes.";
@@ -1316,10 +1350,11 @@ __STYLE_CSS__
           render(false);
           return;
         }
-        items = clone(saved);
         update = {
           added: saved.filter((x) => !find(PAGE_LIST, keyOf(x.name))),
           removed: PAGE_LIST.filter((x) => !find(saved, keyOf(x.name))).map((x) => x.name),
+          peopleAdded: radarSaved.filter((x) => !find(PAGE_RADAR, keyOf(x.name))),
+          peopleRemoved: PAGE_RADAR.filter((x) => !find(radarSaved, keyOf(x.name))).map((x) => x.name),
         };
         await launch();
       }
@@ -1444,6 +1479,8 @@ __STYLE_CSS__
         phase = "";
         saved = clone(PAGE_LIST);
         items = clone(PAGE_LIST);
+        radarSaved = clone(PAGE_RADAR);
+        radar = clone(PAGE_RADAR);
         remember();
         render();
       }
@@ -1453,6 +1490,8 @@ __STYLE_CSS__
         const done = [
           ...rec.added.filter((x) => !unknown.includes(x.name)).map((x) => `+ ${x.name}${x.yf ? ` (${x.yf})` : ""}`),
           ...rec.removed.map((name) => `− ${name}`),
+          ...(rec.peopleAdded || []).map((x) => `+ 👤 ${x.name}`),
+          ...(rec.peopleRemoved || []).map((name) => `− 👤 ${name}`),
         ];
         const text = done.length ? done.join(", ") + "." : unknown.length ? "" : "Tes réglages sont pris en compte.";
         return (text + (unknown.length ? ` ⚠︎ Symbole introuvable pour ${unknown.join(", ")} : vérifie le nom.` : "")).trim();
@@ -1468,7 +1507,11 @@ __STYLE_CSS__
           store(UPDATE_KEY, "");
           return;
         }
+        rec.peopleAdded = rec.peopleAdded || [];   // absents des mises à jour lancées avant la liste du radar
+        rec.peopleRemoved = rec.peopleRemoved || [];
         const upToDate = rec.stamp !== PAGE_STAMP
+          && rec.peopleAdded.every((x) => find(PAGE_RADAR, keyOf(x.name)))
+          && rec.peopleRemoved.every((name) => !find(PAGE_RADAR, keyOf(name)))
           && rec.added.every((x) => find(PAGE_LIST, keyOf(x.name)))
           && rec.removed.every((name) => !find(PAGE_LIST, keyOf(name)));
         if (upToDate) {
@@ -1485,6 +1528,11 @@ __STYLE_CSS__
           .concat(rec.added.filter((x) => !find(PAGE_LIST, keyOf(x.name))))
           .map((x) => ({ ...x }));
         items = clone(saved);
+        radarSaved = PAGE_RADAR
+          .filter((x) => !rec.peopleRemoved.some((name) => keyOf(name) === keyOf(x.name)))
+          .concat(rec.peopleAdded.filter((x) => !find(PAGE_RADAR, keyOf(x.name))))
+          .map((x) => ({ ...x }));
+        radar = clone(radarSaved);
         if (rec.launched || rec.failed || rec.closed) rest();
         else phase = "relaunch";             // page fermée juste après l'enregistrement : la mise à jour n'est pas partie
       }
@@ -1509,10 +1557,10 @@ __STYLE_CSS__
         }
         if (n) {
           const lostIndex = ch.removed.some((x) => keyOf(x.name) === "s&p 500");
-          const empty = !items.length;
+          const empty = !items.length || !radar.length;
           return {
             title: n > 1 ? `${n} changements` : "1 changement",
-            detail: empty ? "Garde au moins une valeur dans ta liste."
+            detail: !items.length ? "Garde au moins une valeur dans ta liste." : !radar.length ? "Garde au moins une personne dans le radar."
               : describe(ch) + (lostIndex ? ". ⚠︎ Le S&P 500 sert de repère aux calculs des autres valeurs (Alpha) : mieux vaut le garder." : ""),
             buttons: [["Annuler", discard], ["Enregistrer", save, empty]],
           };
@@ -1621,6 +1669,56 @@ __STYLE_CSS__
           return chip;
         }));
       }
+
+      const radarNews = [...document.querySelectorAll(".radar-author")].map((n) => keyOf(n.textContent));
+      function renderPeople() {
+        const connected = !!load(TOKEN_KEY);
+        $("rd-count").textContent = radar.length;
+        $("rd-open").hidden = connected;
+        $("rd-form").hidden = !connected;
+        const rows = radarSaved.concat(radar.filter((x) => !find(radarSaved, keyOf(x.name))));
+        $("rd-list").replaceChildren(...rows.map((x) => {
+          const key = keyOf(x.name);
+          const kept = !!find(radar, key);
+          const li = document.createElement("li");
+          li.className = kept ? "" : "out";
+          const name = document.createElement("b");
+          name.textContent = x.name;
+          const info = document.createElement("small");
+          const seen = radarNews.filter((who) => who.includes(key)).length;
+          info.textContent = !kept ? "sera retirée" : !find(radarSaved, key) ? "à enregistrer" : !find(PAGE_RADAR, key) ? "⏳ arrive à la mise à jour"
+            : seen ? `${seen} déclaration${seen > 1 ? "s" : ""} retenue${seen > 1 ? "s" : ""}` : "rien de retenu aujourd'hui";
+          li.append(name, info);
+          if (connected) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "wl-del-btn";
+            btn.textContent = kept ? "✕" : "↩︎";
+            btn.title = kept ? `Ne plus suivre ${x.name}` : `Garder ${x.name}`;
+            btn.setAttribute("aria-label", btn.title);
+            btn.addEventListener("click", () => togglePerson(key));
+            li.append(btn);
+          }
+          return li;
+        }));
+      }
+
+      document.querySelectorAll("#rd-tabs .flt-btn").forEach((btn) => btn.addEventListener("click", () => {
+        document.querySelectorAll("#rd-tabs .flt-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+          $(b.dataset.view).hidden = b !== btn;
+        });
+      }));
+      $("rd-open").addEventListener("click", () => openConnect());
+      $("rd-name").addEventListener("input", () => { $("rd-msg").textContent = ""; });
+      $("rd-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const problem = addPerson(cleanName($("rd-name").value), $("rd-lang").value);
+        $("rd-msg").textContent = problem;
+        if (problem) return;
+        e.target.reset();
+        $("rd-name").blur();
+      });
 
       function sectorOptions(select, value = "", autoLabel = "Automatique") {
         const known = [...new Set([...items, ...saved].map((x) => x.sector).filter(Boolean))];
@@ -1743,10 +1841,11 @@ __STYLE_CSS__
         $("wl-auth-badge").className = `wl-badge ${connected ? "ok" : "ko"}`;
         $("wl-auth-btn").textContent = connected ? "Déconnecter cet appareil" : "Connecter cet appareil";
         $("wl-count-badge").textContent = `${items.length} actifs`;
-        $("wl-push-btn").disabled = !n || !items.length || phase === "saving";
+        $("wl-push-btn").disabled = !n || !items.length || !radar.length || phase === "saving";
         $("wl-status").textContent = tabNote || (n ? `À enregistrer : ${describe(ch)}` : "Aucun changement en attente.");
         renderCards();
         renderChips();
+        renderPeople();
         renderBar();
         if (redrawTable) renderTable();
       }

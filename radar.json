@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Elon Musk",
+    "lang": "en",
+    "topics": "X OR tweet OR post OR Tesla OR SpaceX OR xAI OR Trump OR tariff OR economy OR China OR market"
+  },
+  {
+    "name": "Donald Trump",
+    "lang": "en",
+    "topics": "\"Truth Social\" OR X OR post OR tariff OR Fed OR China OR Europe OR NATO OR oil OR market"
+  },
+  {
+    "name": "Jensen Huang",
+    "lang": "en",
+    "topics": "AI OR chip OR semiconductor OR NVIDIA OR OpenAI OR X OR warns OR says"
+  },
+  {
+    "name": "Sam Altman",
+    "lang": "en",
+    "topics": "AI OR chip OR semiconductor OR NVIDIA OR OpenAI OR X OR warns OR says"
+  },
+  {
+    "name": "Mark Zuckerberg",
+    "lang": "en",
+    "topics": "AI OR chip OR semiconductor OR Meta OR X OR warns OR says"
+  },
+  {
+    "name": "Christine Lagarde",
+    "lang": "fr",
+    "topics": "taux OR inflation OR économie OR défense OR \"droits de douane\" OR déclaration"
+  },
+  {
+    "name": "Kevin Warsh",
+    "lang": "en",
+    "topics": "Fed OR rates OR inflation OR economy OR says OR warns"
+  },
+  {
+    "name": "Emmanuel Macron",
+    "lang": "fr",
+    "topics": "taux OR inflation OR économie OR défense OR \"droits de douane\" OR déclaration"
+  }
+]
