@@ -182,9 +182,8 @@ __STYLE_CSS__
           <button type="submit" class="wl-save-btn">Ajouter</button>
           <datalist id="my-known"></datalist>
         </form>
-        <p class="my-info">Ta liste à toi, sans compte : elle reste sur cet appareil et ne change rien pour les autres.
-          <button type="button" class="link-btn" id="my-reset" hidden>Revenir à la liste de départ</button>
-          <button type="button" class="link-btn" id="wl-quick-open">Propriétaire du terminal ? Connecte cet appareil</button></p>
+        <p class="my-info">Ta liste à toi, sans compte : elle reste sur cet appareil.
+          <button type="button" class="link-btn" id="my-reset" hidden>Revenir à la liste de départ</button></p>
         <p class="wl-quick-msg" id="my-msg" role="status"></p>
         <div class="my-cards" id="my-cards"></div>
       </div>
@@ -2239,7 +2238,10 @@ __STYLE_CSS__
         $("wl-quick-msg").textContent = "✅ Appareil connecté. Ajoute une entreprise ici, ou appuie sur « Retirer » en bas d'une carte.";
       });
 
-      $("wl-quick-open").addEventListener("click", openConnect);
+      // Entrée réservée au propriétaire, sans bouton visible : l'adresse du site suivie de #connexion
+      const askConnect = () => { if (location.hash === "#connexion" && guest()) openConnect(); };
+      window.addEventListener("hashchange", askConnect);
+      askConnect();
       $("wl-connect-close").addEventListener("click", closeConnect);
       $("wl-auth-btn").addEventListener("click", () => {
         if (!load(TOKEN_KEY)) { openConnect(); return; }
