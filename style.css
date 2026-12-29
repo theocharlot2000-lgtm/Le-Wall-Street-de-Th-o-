@@ -12,9 +12,10 @@
   /* Curseurs dorés : flèche partout, main sur ce qui se clique (le curseur normal prend le relais si besoin) */
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3l20.5 12.2-9.3 1.9-4.7 8.4z' fill='%23b45309'/%3E%3Cpath d='M4 3l20.5 12.2-9.3 1.9z' fill='%23fde047'/%3E%3Cpath d='M4 3l11.2 14.1-4.7 8.4z' fill='%23eab308'/%3E%3Cpath d='M4 3l8.2 14.8-1.7 7.7z' fill='%23b45309'/%3E%3Cpath d='M4 3l20.5 12.2-9.3 1.9-4.7 8.4z' fill='none' stroke='%23071221' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
   --hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CclipPath id='a'%3E%3Cpath d='M10 5.5a2.5 2.5 0 0 1 5 0v8.3a2.3 2.3 0 0 1 4 1 2.3 2.3 0 0 1 3.9 1.2 2.2 2.2 0 0 1 3.6 1.8V22c0 4.5-2.6 7.5-6.7 7.5h-3.3c-2.6 0-4.3-1-5.8-3l-5-6.7c-1.3-1.9 1-4 2.8-2.6l1.5 1.3z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23a)'%3E%3Cpath d='M0 0h32v32H0z' fill='%23eab308'/%3E%3Cpath d='M9 0h4l-1 19 14-4-13 9z' fill='%23fde047'/%3E%3Cpath d='M4 16l9 8 14-6v14H10z' fill='%23ca8a04'/%3E%3Cpath d='M27 20L11 28l4 4h12z' fill='%23b45309'/%3E%3C/g%3E%3Cpath d='M10 5.5a2.5 2.5 0 0 1 5 0v8.3a2.3 2.3 0 0 1 4 1 2.3 2.3 0 0 1 3.9 1.2 2.2 2.2 0 0 1 3.6 1.8V22c0 4.5-2.6 7.5-6.7 7.5h-3.3c-2.6 0-4.3-1-5.8-3l-5-6.7c-1.3-1.9 1-4 2.8-2.6l1.5 1.3z' fill='none' stroke='%23071221' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M15 13.8v4.5M19 14.8v3.7M22.9 16v3' fill='none' stroke='%23071221' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 12 3, pointer;
+  --ask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3l20.5 12.2-9.3 1.9-4.7 8.4z' fill='%23b45309'/%3E%3Cpath d='M4 3l20.5 12.2-9.3 1.9z' fill='%23fde047'/%3E%3Cpath d='M4 3l11.2 14.1-4.7 8.4z' fill='%23eab308'/%3E%3Cpath d='M4 3l8.2 14.8-1.7 7.7z' fill='%23b45309'/%3E%3Cpath d='M4 3l20.5 12.2-9.3 1.9-4.7 8.4z' fill='none' stroke='%23071221' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 21.5c0-5 7.5-4.5 7.5-.3 0 2.8-3.5 2.6-3.5 5M23.5 29.3v.1' stroke='%23071221' stroke-width='5'/%3E%3Cpath d='M19.5 21.5c0-5 7.5-4.5 7.5-.3 0 2.8-3.5 2.6-3.5 5M23.5 29.3v.1' stroke='%23facc15' stroke-width='2.5'/%3E%3C/g%3E%3C/svg%3E") 3 2, help;
 }
 
-html, button, select { cursor: var(--arrow); }
+html, button, select, label, input:disabled, option { cursor: var(--arrow); }
 a, button:not(:disabled), select, summary, input[type="checkbox"], input[type="radio"] { cursor: var(--hand); }
 
 * { box-sizing: border-box; }
@@ -160,7 +161,7 @@ body {
 }
 .tv-tab:hover { background: rgba(250, 204, 21, 0.06); color: var(--text); }
 .tv-tab.active { background: linear-gradient(90deg, rgba(250, 204, 21, 0.2), rgba(250, 204, 21, 0.03)); border-left-color: var(--yellow); color: var(--yellow); }
-.tv-tab:disabled { opacity: 0.55; cursor: not-allowed; background: none; }
+.tv-tab:disabled { opacity: 0.55; cursor: var(--arrow); background: none; }
 .tv-tab small { white-space: nowrap; font-size: 10.5px; font-weight: 700; color: var(--yellow); }
 .mob-bar, .side-shade { display: none; }
 @media (max-width: 1023px) {
@@ -762,7 +763,7 @@ summary.chg-line { cursor: var(--hand); }
 .sim-chart { position: relative; height: 280px; }
 .hist-nav { display: flex; gap: 8px; }
 .hist-nav select { flex: 1; min-width: 0; max-width: 360px; }
-.hist-nav button:disabled { opacity: 0.35; cursor: default; }
+.hist-nav button:disabled { opacity: 0.35; cursor: var(--arrow); }
 .hist-day { display: grid; gap: 8px; }
 .hist-meta { margin: 0; font-size: 12.5px; color: var(--muted); }
 .hist-text { margin: 0; font-size: 13.5px; line-height: 1.55; color: #cbd5e1; }
@@ -787,7 +788,7 @@ summary.chg-line { cursor: var(--hand); }
 }
 
 /* Risques */
-.rk-soon:disabled { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
+.rk-soon:disabled { opacity: 0.55; cursor: var(--arrow); border-style: dashed; }
 .rk-soon small { margin-left: 5px; font-size: 10.5px; font-weight: 700; color: var(--yellow); }
 .rk-brief { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .rk-brief li { display: grid; grid-template-columns: 24px 1fr; font-size: 14.5px; line-height: 1.5; }
@@ -821,7 +822,7 @@ summary.chg-line { cursor: var(--hand); }
 .zb-items small { font-size: 12.5px; color: var(--muted); }
 
 /* Lexique */
-.lex { cursor: help; }
+.lex { cursor: var(--ask); }
 .lex-hint { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
 .lex-hint button { background: none; border: 0; padding: 6px 0; font: inherit; color: var(--yellow); text-decoration: underline; cursor: var(--hand); }
 .lexicon {
