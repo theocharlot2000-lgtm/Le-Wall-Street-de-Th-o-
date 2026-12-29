@@ -1,5 +1,5 @@
 /**
- * ⏰ Minuteur de Théo-ring & Trading
+ * ⏰ Minuteur de Golden Bull Trading
  *
  * GitHub lance tes programmes avec des heures de retard. Ce script tourne chez Google :
  * toutes les 5 minutes, il regarde l'heure et lance ce qui doit l'être.

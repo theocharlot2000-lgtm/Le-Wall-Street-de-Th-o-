@@ -1,5 +1,5 @@
-name: Théo-ring & Trading
-run-name: "${{ github.event.inputs.envoyer_email == 'false' && 'Mise à jour de la liste' || github.event.inputs.programme == 'true' && 'Minuteur Google : e-mail du matin' || 'Théo-ring & Trading' }}"
+name: Golden Bull Trading
+run-name: "${{ github.event.inputs.envoyer_email == 'false' && 'Mise à jour de la liste' || github.event.inputs.programme == 'true' && 'Minuteur Google : e-mail du matin' || 'Golden Bull Trading' }}"
 
 on:
   schedule:
