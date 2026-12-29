@@ -4,6 +4,7 @@ On n'affiche que le titre, l'heure et un lien vers l'article : le contenu reste 
 """
 import html
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -13,6 +14,7 @@ from config import WATCHLIST
 
 LOCALE = "hl=fr&gl=FR&ceid=FR:fr"
 MAX_MINE, MAX_KEY, MAX_LATEST = 12, 8, 10
+MAX_PER_COMPANY = 3  # sinon les plus médiatisées prennent toute la place
 NAMES_PER_QUERY = 8  # Google raccourcit les recherches trop longues
 
 # Mots trop courants pour reconnaître une entreprise : « Micron Technology » s'écrit souvent « Micron »
@@ -58,7 +60,12 @@ def _companies() -> dict[str, re.Pattern]:
 def _search(query: str, hours: int) -> list[dict]:
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     days = max(1, -(-hours // 24))
-    feed = feedparser.parse(f"https://news.google.com/rss/search?q={quote(f'site:zonebourse.com {query} when:{days}d'.replace('  ', ' '))}&{LOCALE}")
+    text = f"site:zonebourse.com {query} when:{days}d".replace("  ", " ")
+    url = f"https://news.google.com/rss/search?q={quote(text)}&{LOCALE}"
+    feed = feedparser.parse(url)
+    if not feed.entries:  # Google renvoie parfois une page vide : un seul nouvel essai
+        time.sleep(3)
+        feed = feedparser.parse(url)
     found = []
     for entry in feed.entries:
         published = getattr(entry, "published_parsed", None)
@@ -80,10 +87,14 @@ def _same_story(a: set[str], b: set[str]) -> bool:
 def _newest(articles: list[dict], seen: list[set[str]], limit: int) -> list[dict]:
     """Les plus récents, sans répéter la même nouvelle écrite deux fois."""
     kept = []
+    shown: dict[str, int] = {}
     for art in sorted(articles, key=lambda a: a["when"], reverse=True):
         words = {w for w in re.findall(r"\w+", art["title"].lower()) if len(w) > 3}
-        if any(_same_story(words, other) for other in seen):
+        who = art.get("who", [])
+        if any(_same_story(words, other) for other in seen) or (who and all(shown.get(n, 0) >= MAX_PER_COMPANY for n in who)):
             continue
+        for name in who:
+            shown[name] = shown.get(name, 0) + 1
         seen.append(words)
         kept.append(art)
         if len(kept) == limit:
