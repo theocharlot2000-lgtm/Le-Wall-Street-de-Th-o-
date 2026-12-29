@@ -16,6 +16,9 @@
   <style>
 __STYLE_CSS__
   </style>
+  <!-- Compteur de visites (Umami, sans cookie) : uniquement sur le vrai site, jamais sur les appareils de Théo -->
+  <script>try { if (localStorage.getItem("theo_gh_token")) localStorage.setItem("umami.disabled", "1"); } catch { /* stockage refusé */ }</script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="4e09355d-8f78-46f9-a98b-6a4042cd907c" data-domains="theocharlot2000-lgtm.github.io" data-auto-track="false"></script>
 </head>
 <body>
   <!-- Logos des onglets : traits dorés, une touche de vert (classe « g ») -->
@@ -88,6 +91,7 @@ __STYLE_CSS__
         <p class="side-lbl">Réglages</p>
         <button class="tv-tab" data-tab="pane-watchlist"><svg class="ico" aria-hidden="true"><use href="#ico-watch" /></svg>Ma Watchlist</button>
         <button class="tv-tab" data-tab="pane-portfolio" disabled><svg class="ico" aria-hidden="true"><use href="#ico-wallet" /></svg>Portefeuille <small>Coming soon</small></button>
+        <a class="tv-tab" id="admin-link" href="https://cloud.umami.is/" target="_blank" rel="noopener noreferrer" hidden><svg class="ico" aria-hidden="true"><use href="#ico-radar" /></svg>Admin <small>Visiteurs</small></a>
       </nav>
     </aside>
   <main class="container">
@@ -565,6 +569,7 @@ __STYLE_CSS__
       <button id="bg-toggle" class="bg-toggle-btn" title="Activer ou couper les courbes en arrière-plan">✨ Courbes : ON</button><br />
       Généré automatiquement par GitHub Actions • TradingView, Chart.js, Google News &amp; Yahoo Finance • Conçu avec Claude<br />
       Les signaux « Acheter / Attendre / Vendre » sont générés par IA à titre indicatif et ne constituent pas un conseil financier.<br />
+      Visites comptées de façon anonyme et sans cookie avec Umami.<br />
       © Propriété intellectuelle de Théo Charlot, tous droits réservés.
     </footer>
   </main>
@@ -810,6 +815,20 @@ __STYLE_CSS__
     }
     document.querySelectorAll("[data-go]").forEach((btn) => btn.addEventListener("click", () => goTo(btn.dataset.go)));
 
+    // Compteur de visites : la section ouverte, puis un signe toutes les 4 min tant que la page est à l'écran
+    // (Umami considère qu'on est parti après 5 min sans rien).
+    let counted = "";
+    function countVisit() {
+      const tab = document.querySelector(".tv-tab.active");
+      if (!window.umami || !tab || counted === tab.dataset.tab) return;
+      counted = tab.dataset.tab;
+      const title = tab.textContent.trim();
+      const url = "/" + title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      window.umami.track((props) => ({ ...props, url, title }));
+    }
+    window.addEventListener("load", countVisit);
+    setInterval(() => { if (window.umami && counted && document.visibilityState === "visible") window.umami.track("toujours là"); }, 240000);
+
     let chartPending = false;                 // graphique choisi mais pas encore affiché
     function activateTab(tabId) {
       document.querySelectorAll(".tv-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
@@ -817,6 +836,7 @@ __STYLE_CSS__
       const tab = document.querySelector(".tv-tab.active");
       document.getElementById("mob-title").textContent = tab ? tab.textContent.trim() : "";
       closeMenu();
+      countVisit();
       if (tabId === "pane-cockpit" && chartPending) mountCharts();
 
       if (tabId === "pane-heatmap" && !heatmapMounted) {
@@ -844,7 +864,7 @@ __STYLE_CSS__
       }
     }
 
-    document.querySelectorAll(".tv-tab").forEach((btn) => {
+    document.querySelectorAll(".tv-tab[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activateTab(btn.dataset.tab);
         const top = document.querySelector(".shell").getBoundingClientRect().top + window.scrollY;
@@ -2016,6 +2036,21 @@ __STYLE_CSS__
         if (redrawTable) renderTable();
       }
 
+      // Lien « Admin » : seulement si la clé de cet appareil appartient au propriétaire du terminal.
+      // Les chiffres, eux, sont protégés par le mot de passe du compte Umami.
+      async function checkAdmin() {
+        const key = load(TOKEN_KEY), link = $("admin-link");
+        link.hidden = true;
+        try { if (key) localStorage.setItem("umami.disabled", "1"); else localStorage.removeItem("umami.disabled"); } catch { /* stockage refusé */ }
+        if (!key || !repoOwner) return;
+        try {
+          const res = await fetch("https://api.github.com/user", { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${key}` }, cache: "no-store" });
+          const user = res.ok ? await res.json() : {};
+          link.hidden = load(TOKEN_KEY) !== key || String(user.login ?? "").toLowerCase() !== repoOwner.toLowerCase();
+        } catch { /* pas de réseau : le lien reste caché */ }
+      }
+      checkAdmin();
+
       // --- Connexion de l'appareil ----------------------------------------------------
 
       const dialog = $("wl-connect");
@@ -2068,6 +2103,7 @@ __STYLE_CSS__
         if (problem) { tellConnect(problem); return; }
         store(TOKEN_KEY, key);
         badKey = false;
+        checkAdmin();
         if (phase === "error") rest();
         closeConnect();
         render();
@@ -2079,6 +2115,7 @@ __STYLE_CSS__
       $("wl-auth-btn").addEventListener("click", () => {
         if (!load(TOKEN_KEY)) { openConnect(); return; }
         store(TOKEN_KEY, "");
+        checkAdmin();
         render();
       });
 

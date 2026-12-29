@@ -163,6 +163,8 @@ body {
 .tv-tab.active { background: linear-gradient(90deg, rgba(250, 204, 21, 0.2), rgba(250, 204, 21, 0.03)); border-left-color: var(--yellow); color: var(--yellow); }
 .tv-tab:disabled { opacity: 0.55; cursor: var(--arrow); background: none; }
 .tv-tab small { white-space: nowrap; font-size: 10.5px; font-weight: 700; color: var(--yellow); }
+a.tv-tab { box-sizing: border-box; text-decoration: none; }
+.tv-tab[hidden] { display: none; }
 .mob-bar, .side-shade { display: none; }
 @media (max-width: 1023px) {
   html { scroll-padding-top: 66px; }  /* la barre du haut ne cache pas ce qu'on ouvre */
