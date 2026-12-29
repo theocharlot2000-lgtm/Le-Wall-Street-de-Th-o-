@@ -324,10 +324,7 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
   backdrop-filter: blur(3px);
 }
 .bg-toggle-btn {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 50;
+  margin-bottom: 14px;
   background: rgba(12, 22, 38, 0.88);
   color: var(--yellow);
   border: 1px solid var(--yellow-dim);
@@ -526,7 +523,6 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
 .wl-bar-btns .flt-btn { padding: 10px 14px; font-size: 13px; }
 .wl-bar-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(250, 204, 21, 0.18); }
 .wl-bar-progress i { display: block; height: 100%; width: 0; background: var(--yellow); }
-.wl-bar-open .bg-toggle-btn { display: none; }
 .wl-bar-open .container { padding-bottom: 150px; }
 
 .wl-dialog {
@@ -589,6 +585,16 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
   .wl-table td:last-child { grid-column: 5 / 7; grid-row: 1; align-items: flex-end; }
   .wl-table .wl-num-input, .wl-table .wl-txt-input { width: 100%; min-width: 0; min-height: 40px; }
   .wl-table .wl-row-btns button { min-width: 40px; min-height: 40px; }
+}
+
+/* Onglets sur téléphone : une seule ligne à faire glisser, le bord droit s'estompe pour montrer qu'il y a une suite */
+@media (max-width: 768px) {
+  .tv-tabs {
+    position: relative; flex-wrap: nowrap; overflow-x: auto; margin: 0 -10px 12px; padding: 2px 36px 2px 10px; scrollbar-width: none; overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+  .tv-tabs::-webkit-scrollbar { display: none; }
+  .tv-tab { flex: none; min-height: 44px; }
 }
 
 /* Ce qui a changé */

@@ -19,7 +19,6 @@ __STYLE_CSS__
 </head>
 <body>
   <canvas id="bg-curves" aria-hidden="true"></canvas>
-  <button id="bg-toggle" class="bg-toggle-btn" title="Activer ou couper les courbes en arrière-plan">✨ Courbes : ON</button>
 
   <div class="ticker-bar">
     <div class="tradingview-widget-container">
@@ -402,6 +401,7 @@ __STYLE_CSS__
     </section>
 
     <footer>
+      <button id="bg-toggle" class="bg-toggle-btn" title="Activer ou couper les courbes en arrière-plan">✨ Courbes : ON</button><br />
       Généré automatiquement par GitHub Actions • TradingView, Chart.js, Google News &amp; Yahoo Finance • Conçu avec Claude<br />
       Les signaux « Acheter / Attendre / Vendre » sont générés par IA à titre indicatif et ne constituent pas un conseil financier.<br />
       © Propriété intellectuelle de Théo Charlot, tous droits réservés.
@@ -630,6 +630,8 @@ __STYLE_CSS__
     function activateTab(tabId) {
       document.querySelectorAll(".tv-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === tabId));
+      const bar = document.querySelector(".tv-tabs"), tab = bar.querySelector(".active");
+      if (tab) bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });  // sur téléphone : onglet choisi au milieu
 
       if (tabId === "pane-heatmap" && !heatmapMounted) {
         heatmapMounted = true;
