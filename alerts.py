@@ -11,6 +11,7 @@ from notify import send_push
 
 SENDER_NAME = "Alertes — Golden Bull Trading"
 TEST_MODE = os.environ.get("TEST_MODE", "false").lower() == "true"
+EN_PAUSE = True  # alertes de seuil suspendues pour tout le monde ; mettre False pour les relancer
 
 GH_REPO = os.environ.get("GITHUB_REPOSITORY", "")
 if "/" in GH_REPO:
@@ -428,6 +429,9 @@ def share_with_friends(alerts: list[dict], time_str: str) -> None:
 
 
 if __name__ == "__main__":
+    if EN_PAUSE and not TEST_MODE:
+        print("Alertes de seuil en pause : rien n'est vérifié ni envoyé.")
+        raise SystemExit(0)
     now = get_paris_now()
     time_str = now.strftime("%d/%m/%Y à %Hh%M")
     watchlist = load_watchlist()
