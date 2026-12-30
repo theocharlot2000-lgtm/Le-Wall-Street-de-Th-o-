@@ -38,5 +38,25 @@
     "name": "Emmanuel Macron",
     "lang": "fr",
     "topics": "taux OR inflation OR économie OR défense OR \"droits de douane\" OR déclaration"
+  },
+  {
+    "name": "Xi Jinping",
+    "lang": "en",
+    "topics": "chips OR Taiwan OR trade OR tariff OR economy OR AI OR export OR says"
+  },
+  {
+    "name": "Friedrich Merz",
+    "lang": "fr",
+    "topics": "défense OR budget OR économie OR dette OR industrie OR \"droits de douane\" OR déclaration"
+  },
+  {
+    "name": "Abdulaziz bin Salman",
+    "lang": "en",
+    "topics": "OPEC OR oil OR crude OR output OR quota OR energy OR says"
+  },
+  {
+    "name": "Kazuo Ueda",
+    "lang": "en",
+    "topics": "BOJ OR rates OR yen OR inflation OR economy OR says OR warns"
   }
 ]
