@@ -61,6 +61,7 @@ SIMULATOR_REFS = [
     ("Nasdaq 100", "^NDX", "USD"),
     ("CAC 40", "^FCHI", "EUR"),
     ("ETF MSCI World", "IWDA.AS", "EUR"),  # iShares Core MSCI World, coté à Amsterdam, dividendes réinvestis
+    ("ETF Marchés émergents", "EMIM.AS", "EUR"),  # iShares Core MSCI EM IMI, coté à Amsterdam, dividendes réinvestis
 ]
 
 
@@ -76,6 +77,7 @@ def build_simulator_data(market_data: dict, spx_points: list[tuple], fetch_serie
         if points:
             fx[code] = compact(points)
     refs = [{"name": name, "cur": cur, "points": compact(fetch_series(ticker))} for name, ticker, cur in SIMULATOR_REFS]
+    print("Repères des graphiques : " + ", ".join(f"{r['name']} ({len(r['points'])} j, {r['points'][-1]['p']})" for r in refs if r["points"]) + ".")
     return {"spx": compact(spx_points), "fx": fx, "refs": [r for r in refs if len(r["points"]) > 1]}
 
 

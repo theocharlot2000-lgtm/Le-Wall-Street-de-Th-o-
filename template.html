@@ -2507,7 +2507,7 @@ __STYLE_CSS__
         };
       }
       let simChart = null;
-      const REF_COLORS = { "S&P 500": "#38bdf8", "Nasdaq 100": "#c084fc", "CAC 40": "#facc15", "ETF MSCI World": "#fb923c" };
+      const REF_COLORS = { "S&P 500": "#38bdf8", "Nasdaq 100": "#c084fc", "CAC 40": "#facc15", "ETF MSCI World": "#fb923c", "ETF Marchés émergents": "#f472b6" };
       const REFS = [{ name: "S&P 500", cur: "USD", points: SIMULATOR.spx }, ...SIMULATOR.refs].filter((x) => x.points.length > 1);
       let refsOff = [];                       // repères masqués, retenus sur cet appareil
       try { refsOff = JSON.parse(localStorage.getItem("theo_sim_refs_off")) || []; } catch { /* réglage illisible : tout afficher */ }
@@ -2553,7 +2553,7 @@ __STYLE_CSS__
         const fact = (label, value) => { const li = el("li"); li.append(el("span", "", label), el("b", "", value)); facts.append(li); };
         refs.forEach((ref) => {
           const v = ref.path.points[ref.path.points.length - 1].v;
-          fact(`La même somme sur ${ref.name === "ETF MSCI World" ? "un" : "le"} ${ref.name}`, `${euros(v)} (${pct((v / amount - 1) * 100)})`);
+          fact(`La même somme sur ${ref.name.startsWith("ETF") ? "un" : "le"} ${ref.name}`, `${euros(v)} (${pct((v / amount - 1) * 100)})`);
         });
         const low = mine.points.reduce((m, pt) => (pt.v < m.v ? pt : m));
         fact("Au pire moment", low.v < amount ? `${euros(low.v)} le ${shortDate(low.d)}` : "jamais en dessous de ta mise");
@@ -2561,7 +2561,7 @@ __STYLE_CSS__
         const notes = [];
         if (first > start && (utcDay(first) - utcDay(start)) / DAY > 5) notes.push(`Premier cours connu : ${shortDate(first)}.`);
         if (!mine.converted) notes.push("Calcul sans l'effet du change : le taux de cette monnaie n'est pas disponible.");
-        notes.push(`Cours du ${shortDate(end.d)}. Avant frais et impôts. ${isIndex ? "Dividendes non comptés." : "Dividendes de l'action comptés."}${refs.length ? " Les indices (S&P 500, Nasdaq 100, CAC 40) sont sans dividendes ; l'ETF MSCI World les réinvestit." : ""} Le passé ne dit pas ce que fera la suite.`);
+        notes.push(`Cours du ${shortDate(end.d)}. Avant frais et impôts. ${isIndex ? "Dividendes non comptés." : "Dividendes de l'action comptés."}${refs.length ? " Les indices (S&P 500, Nasdaq 100, CAC 40) sont sans dividendes ; les ETF les réinvestissent." : ""} Le passé ne dit pas ce que fera la suite.`);
         out.replaceChildren(big, facts, el("p", "sim-note", notes.join(" ")));
 
         $("sim-chart-wrap").hidden = typeof Chart === "undefined";
