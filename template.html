@@ -2866,7 +2866,7 @@ __STYLE_CSS__
           $(id).after(line);
         };
         const words = (big, cls, small) => { const d = el("span", "hm-words"); d.append(el("b", cls, big), el("small", "", small)); return d; };
-        const assets = RISK.map((x) => ({ ...x, ...COMPARE_DATA.find((s) => s.name === x.name) })).filter((a) => a.points && a.points.length > 1);
+        const assets = RISK.map((x) => ({ ...x, ...COMPARE_DATA.find((s) => s.name === x.name) })).filter((a) => a.points && a.points.length > 1 && a.sector !== "ETF");  // les fonds ne sont pas des entreprises
         assets.forEach((a) => { a.euros = path(a.points, a.cur || "EUR", 1, "").points; });
         const mix = assets.length > 1 ? equalMix(assets) : [];
         const spxRaw = SIMULATOR.spx, spxAsset = ASSETS.find((a) => a.name === "S&P 500");

@@ -511,5 +511,119 @@
     "buy_below": null,
     "sell_above": null,
     "email": false
+  },
+  {
+    "name": "Stadler Rail",
+    "yf": "SRAIL.SW",
+    "tv": "SIX:SRAIL",
+    "sector": "Industrie & Énergie",
+    "lang": "both",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false
+  },
+  {
+    "name": "Canadian National Railway",
+    "yf": "CNI",
+    "tv": "NYSE:CNI",
+    "sector": "Industrie & Énergie",
+    "lang": "both",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false
+  },
+  {
+    "name": "GE Vernova",
+    "yf": "GEV",
+    "tv": "NYSE:GEV",
+    "sector": "Industrie & Énergie",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false
+  },
+  {
+    "name": "Engie",
+    "yf": "ENGI.PA",
+    "tv": "EURONEXT:ENGI",
+    "sector": "Industrie & Énergie",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false
+  },
+  {
+    "name": "Alstom",
+    "yf": "ALO.PA",
+    "tv": "EURONEXT:ALO",
+    "sector": "Industrie & Énergie",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false
+  },
+  {
+    "name": "Legrand",
+    "yf": "LR.PA",
+    "tv": "EURONEXT:LR",
+    "sector": "Industrie & Énergie",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false
+  },
+  {
+    "name": "BNP Paribas Easy S&P 500",
+    "yf": "ESE.PA",
+    "tv": "EURONEXT:ESE",
+    "sector": "ETF",
+    "lang": "fr",
+    "alert_pct": 3,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false,
+    "query": "\"S&P 500\" (Wall Street OR bourse OR clôture)"
+  },
+  {
+    "name": "Amundi PEA Global",
+    "yf": "GPEA.PA",
+    "tv": "EURONEXT:GPEA",
+    "sector": "ETF",
+    "lang": "fr",
+    "alert_pct": 3,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false,
+    "query": "\"MSCI ACWI\" OR \"Amundi PEA\" OR \"actions mondiales\""
+  },
+  {
+    "name": "WisdomTree Copper (cuivre)",
+    "yf": "OD7C.DE",
+    "tv": "XETR:OD7C",
+    "sector": "ETF",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false,
+    "query": "cuivre (prix OR cours OR LME OR marché)"
+  },
+  {
+    "name": "Global X Copper Miners (mines de cuivre)",
+    "yf": "4COP.DE",
+    "tv": "XETR:4COP",
+    "sector": "ETF",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false,
+    "query": "(mine OR minière OR producteur) cuivre (action OR bourse OR production)"
   }
 ]
