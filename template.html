@@ -584,7 +584,8 @@ __STYLE_CSS__
       <button id="bg-toggle" class="bg-toggle-btn" title="Activer ou couper les courbes en arrière-plan">✨ Courbes : ON</button><br />
       Généré automatiquement par GitHub Actions • TradingView, Chart.js, Google News &amp; Yahoo Finance • Conçu avec Claude<br />
       Les signaux « Acheter / Attendre / Vendre » sont générés par IA à titre indicatif et ne constituent pas un conseil financier.<br />
-      © Propriété intellectuelle de Théo Charlot, tous droits réservés.
+      © Propriété intellectuelle de Théo Charlot, tous droits réservés. <button type="button" class="privacy-link" id="privacy-open" aria-expanded="false" aria-controls="privacy">Confidentialité</button>
+      <p class="privacy" id="privacy" hidden>Les visites sont comptées avec Umami, sans cookie et sans nom : page ouverte, pays, type d'appareil, navigateur et site d'où tu viens. Ça sert seulement à savoir si le site est utilisé. Tes réglages et ta liste restent sur ton appareil. Les graphiques en direct viennent de TradingView, qui a ses propres règles.</p>
     </footer>
   </main>
   </div>
@@ -830,6 +831,13 @@ __STYLE_CSS__
       document.querySelector(`.tv-tab[data-tab="${tabId}"]`).click();
     }
     document.querySelectorAll("[data-go]").forEach((btn) => btn.addEventListener("click", () => goTo(btn.dataset.go)));
+
+    document.getElementById("privacy-open").addEventListener("click", (e) => {
+      const text = document.getElementById("privacy");
+      text.hidden = !text.hidden;
+      e.currentTarget.setAttribute("aria-expanded", String(!text.hidden));
+      if (!text.hidden) text.scrollIntoView({ block: "nearest" });
+    });
 
     // Compteur de visites : la section ouverte, puis un signe toutes les 4 min tant que la page est à l'écran
     // (Umami considère qu'on est parti après 5 min sans rien).

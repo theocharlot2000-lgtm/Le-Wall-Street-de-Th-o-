@@ -932,3 +932,7 @@ summary.chg-line { cursor: var(--hand); }
 .thermo-month { font-size: 11.5px; color: var(--muted); }
 .thermo-card .hm-mini { flex: none; height: 88px; margin-top: 6px; }
 @media (min-width: 1700px) { .thermo-val { font-size: 17px; } }
+
+.privacy-link { background: none; border: 0; padding: 4px; font: inherit; font-size: 0.85em; color: #64748b; cursor: var(--hand); }
+.privacy-link:hover { color: var(--muted); text-decoration: underline; }
+.privacy { max-width: 620px; margin: 8px auto 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
