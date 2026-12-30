@@ -303,9 +303,10 @@ def summarize_radar_x(client: genai.Client, radar_news: dict[str, list[dict]]) -
     if not any(radar_news.values()):
         return []
     tagged_news, links = _tag_articles(radar_news, "R")
+    most = 9 if len(radar_news) > 10 else 6  # beaucoup de monde suivi : plus de déclarations gardées
 
     prompt = f"""
-    Tu es un analyste macro et géopolitique senior. À partir des dépêches ci-dessous relayant les posts X (Twitter), Truth Social et déclarations publiques de personnalités influentes, sélectionne UNIQUEMENT les 4 à 6 sorties ayant un réel impact économique, boursier, technologique ou géopolitique.
+    Tu es un analyste macro et géopolitique senior. À partir des dépêches ci-dessous relayant les posts X (Twitter), Truth Social et déclarations publiques de personnalités influentes, sélectionne UNIQUEMENT les {most - 2} à {most} sorties ayant un réel impact économique, boursier, technologique ou géopolitique.
     Ignore totalement les mèmes, polémiques personnelles ou bruits sans conséquence pour les marchés.
 
     Renvoie UNIQUEMENT un tableau JSON valide respectant strictement cette structure :
@@ -326,6 +327,7 @@ def summarize_radar_x(client: genai.Client, radar_news: dict[str, list[dict]]) -
     - Rédige et traduis TOUT en français naturel.
     - N'invente aucune déclaration absente des sources fournies.
     {SRC_RULE}
+    - Au maximum 2 sorties par personne, et varie les personnes et les pays quand l'actualité le permet.
     - Classe par ordre d'importance (les impacts "fort" en premier).
 
     Sources brutes : {json.dumps(tagged_news, ensure_ascii=False)}
@@ -335,7 +337,7 @@ def summarize_radar_x(client: genai.Client, radar_news: dict[str, list[dict]]) -
         parsed = next((v for v in parsed.values() if isinstance(v, list)), [])
     if not isinstance(parsed, list):
         return []
-    return [_attach_url(r, links) for r in parsed[:6] if isinstance(r, dict)]
+    return [_attach_url(r, links) for r in parsed[:most] if isinstance(r, dict)]
 
 
 def summarize_all(

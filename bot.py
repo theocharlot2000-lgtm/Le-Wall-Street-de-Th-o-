@@ -155,7 +155,8 @@ def main() -> None:
     corr_data = compute_correlation_matrix(market_data)
     # Les alertes ne servent qu'à l'e-mail : elles ne regardent que les valeurs qui y figurent
     email_market = {name: st for name, st in market_data.items() if name in EMAIL_WATCHLIST}
-    alerts = detect_conditional_alerts(thermometer, email_market, radar_x, EMAIL_WATCHLIST)
+    email_radar = radar_x[:5]  # l'e-mail reste court : les plus importantes seulement
+    alerts = detect_conditional_alerts(thermometer, email_market, email_radar, EMAIL_WATCHLIST)
     with_news = sum(1 for arts in news_by_company.values() if arts)
     print(f"Actus récupérées : {with_news}/{len(news_by_company)} valeurs ont au moins un article.")
     if news_by_company and with_news < len(news_by_company) * 0.3:
@@ -242,7 +243,7 @@ def main() -> None:
         date_str,
         EMAIL_WATCHLIST,
         regime=regime,
-        radar_x=radar_x,
+        radar_x=email_radar,
         terminal_url=TERMINAL_URL,
         results_html=build_results_block(email_market),
     )

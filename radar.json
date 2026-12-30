@@ -58,5 +58,25 @@
     "name": "Kazuo Ueda",
     "lang": "en",
     "topics": "BOJ OR rates OR yen OR inflation OR economy OR says OR warns"
+  },
+  {
+    "name": "Scott Bessent",
+    "lang": "en",
+    "topics": "Treasury OR dollar OR debt OR tariff OR sanctions OR China OR says"
+  },
+  {
+    "name": "Jamie Dimon",
+    "lang": "en",
+    "topics": "JPMorgan OR economy OR inflation OR rates OR recession OR AI OR says OR warns"
+  },
+  {
+    "name": "C.C. Wei",
+    "lang": "en",
+    "topics": "TSMC OR chip OR semiconductor OR AI OR demand OR capacity OR says"
+  },
+  {
+    "name": "Lisa Su",
+    "lang": "en",
+    "topics": "AMD OR AI OR chip OR semiconductor OR NVIDIA OR says"
   }
 ]
