@@ -30,6 +30,7 @@ from config import (
     SEND_EMAILS,
     TERMINAL_URL,
     WATCHLIST,
+    EMAIL_WATCHLIST,
     get_paris_now,
 )
 from email_builder import build_morning_email_html, morning_subject
@@ -152,7 +153,9 @@ def main() -> None:
     print("Calcul du régime de marché, matrice de corrélation et alertes...")
     regime = compute_market_regime(thermometer, market_data)
     corr_data = compute_correlation_matrix(market_data)
-    alerts = detect_conditional_alerts(thermometer, market_data, radar_x, WATCHLIST)
+    # Les alertes ne servent qu'à l'e-mail : elles ne regardent que les valeurs qui y figurent
+    email_market = {name: st for name, st in market_data.items() if name in EMAIL_WATCHLIST}
+    alerts = detect_conditional_alerts(thermometer, email_market, radar_x, EMAIL_WATCHLIST)
     with_news = sum(1 for arts in news_by_company.values() if arts)
     print(f"Actus récupérées : {with_news}/{len(news_by_company)} valeurs ont au moins un article.")
     if news_by_company and with_news < len(news_by_company) * 0.3:
@@ -227,20 +230,21 @@ def main() -> None:
         print(f"Journal d'investissement indisponible ({type(e).__name__}).")
 
     print("Génération et envoi de l'e-mail privé...")
+    email_names = {name.strip().lower() for name in EMAIL_WATCHLIST}
     build_page = partial(
         build_morning_email_html,
-        structured_news,
+        [item for item in structured_news if str(item.get("company", "")).strip().lower() in email_names],
         market_overview,
         macro_highlights,
         thermometer,
-        sector_pulse,
-        market_data,
+        compute_sector_pulse(email_market),
+        email_market,
         date_str,
-        WATCHLIST,
+        EMAIL_WATCHLIST,
         regime=regime,
         radar_x=radar_x,
         terminal_url=TERMINAL_URL,
-        results_html=build_results_block(market_data),
+        results_html=build_results_block(email_market),
     )
     page = build_page(
         alerts=alerts, portfolio_raw=PORTFOLIO_RAW, portfolio_summary=portfolio_summary, reminders_html=reminders_html

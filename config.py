@@ -79,6 +79,8 @@ def load_watchlist(path: str = "watchlist.json") -> dict[str, dict]:
 
 
 WATCHLIST = load_watchlist()
+# "email": false dans watchlist.json : la valeur est sur le terminal, mais ni dans l'e-mail du matin ni dans le bilan.
+EMAIL_WATCHLIST = {name: cfg for name, cfg in WATCHLIST.items() if cfg.get("email") is not False}
 
 
 def get_paris_now() -> datetime:

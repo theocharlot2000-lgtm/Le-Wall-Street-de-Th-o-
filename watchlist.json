@@ -199,7 +199,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "TSMC",
@@ -209,7 +210,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Hermès",
@@ -219,7 +221,8 @@
     "lang": "fr",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Broadcom",
@@ -229,7 +232,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "BlackRock",
@@ -239,7 +243,8 @@
     "lang": "both",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Siemens",
@@ -249,7 +254,8 @@
     "lang": "both",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Palantir",
@@ -259,7 +265,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Marvell Technology",
@@ -269,7 +276,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Airbus",
@@ -279,7 +287,8 @@
     "lang": "fr",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Alibaba",
@@ -289,7 +298,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Tencent",
@@ -299,7 +309,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Airbnb",
@@ -309,7 +320,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Hensoldt",
@@ -319,7 +331,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "GTT (Gaztransport & Technigaz)",
@@ -330,7 +343,8 @@
     "alert_pct": 4,
     "buy_below": null,
     "sell_above": null,
-    "query": "\"GTT\" (Technigaz OR méthanier OR bourse OR action)"
+    "query": "\"GTT\" (Technigaz OR méthanier OR bourse OR action)",
+    "email": false
   },
   {
     "name": "Dassault Aviation",
@@ -340,7 +354,8 @@
     "lang": "fr",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Uranium (Sprott, en USD)",
@@ -351,7 +366,8 @@
     "alert_pct": 4,
     "buy_below": null,
     "sell_above": null,
-    "query": "uranium (prix OR cours OR Sprott OR marché)"
+    "query": "uranium (prix OR cours OR Sprott OR marché)",
+    "email": false
   },
   {
     "name": "Pembina Pipeline",
@@ -361,7 +377,8 @@
     "lang": "both",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Visa",
@@ -371,7 +388,8 @@
     "lang": "both",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Perpetua Resources",
@@ -381,7 +399,8 @@
     "lang": "both",
     "alert_pct": 6,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "D-Wave Quantum",
@@ -391,7 +410,8 @@
     "lang": "both",
     "alert_pct": 7,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Netflix",
@@ -401,7 +421,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Société Générale",
@@ -411,7 +432,8 @@
     "lang": "fr",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Booking Holdings",
@@ -421,7 +443,8 @@
     "lang": "both",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Abivax",
@@ -431,7 +454,8 @@
     "lang": "fr",
     "alert_pct": 6,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "Anthropic",
@@ -441,7 +465,8 @@
     "lang": "both",
     "alert_pct": 5,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "IBM",
@@ -451,7 +476,8 @@
     "lang": "both",
     "alert_pct": 4,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "IonQ",
@@ -461,7 +487,8 @@
     "lang": "both",
     "alert_pct": 7,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   },
   {
     "name": "MP Materials",
@@ -471,6 +498,7 @@
     "lang": "both",
     "alert_pct": 6,
     "buy_below": null,
-    "sell_above": null
+    "sell_above": null,
+    "email": false
   }
 ]

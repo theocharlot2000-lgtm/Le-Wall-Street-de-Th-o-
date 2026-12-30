@@ -25,6 +25,7 @@ from config import (
     PORTFOLIO_RAW,
     SEND_EMAILS,
     TERMINAL_URL,
+    EMAIL_WATCHLIST,
     WATCHLIST,
     clean_snippet,
     format_price,
@@ -523,7 +524,8 @@ def build_weekly_html(ctx: dict) -> str:
 
 def prepare_track_record(quotes: dict, spx_points: list[tuple], monday: date, today: date) -> str:
     """Résultats recalculés avec la clôture de vendredi, sans rien enregistrer (le bot du matin s'en charge)."""
-    history = load_signal_history()
+    hidden = {cfg.get("yf") for name, cfg in WATCHLIST.items() if name not in EMAIL_WATCHLIST}
+    history = [s for s in load_signal_history() if s.get("ticker") not in hidden]
     series = {ticker: q["points"] for ticker, q in quotes.items()}
     series[SPX_TICKER] = spx_points
     pending = {s["ticker"] for s in history if "ret_1m" not in s and s.get("ticker")}
@@ -590,11 +592,11 @@ def main() -> None:
     today = now.date()
     date_str = now.strftime("%d/%m/%Y")
     calendar_end = today - timedelta(days=today.weekday()) + timedelta(days=13)  # dimanche de la semaine prochaine
-    watchlist = list(WATCHLIST.values())
+    watchlist = list(EMAIL_WATCHLIST.values())  # celles du bilan ; les cours, eux, servent aussi au portefeuille
 
     print("Cours de la semaine, résultats et dividendes à venir...")
     quotes = {}
-    for item in watchlist:
+    for item in WATCHLIST.values():
         ticker = item.get("yf", "")
         if ticker and ticker not in quotes:
             quotes[ticker] = fetch_weekly_quote(ticker, today, calendar_end)
