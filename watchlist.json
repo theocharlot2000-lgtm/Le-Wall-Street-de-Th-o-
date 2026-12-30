@@ -500,5 +500,16 @@
     "buy_below": null,
     "sell_above": null,
     "email": false
+  },
+  {
+    "name": "Palo Alto Networks",
+    "yf": "PANW",
+    "tv": "NASDAQ:PANW",
+    "sector": "Tech & Cloud",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null,
+    "email": false
   }
 ]
