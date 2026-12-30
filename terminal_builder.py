@@ -114,9 +114,34 @@ def _radar_people(path: str = "radar.json") -> list[dict]:
 THERMO_ICONS = {"VIX": "vix", "US 10Y": "us10y", "EUR/USD": "eurusd", "Or": "gold", "Brent": "brent", "SOX Semi": "sox"}
 
 
+# Mêmes dessins que les logos de template.html, découpés en morceaux pour s'animer au passage de la souris (style.css).
+# "x" : morceau caché au repos.
+FUN_ICONS = {
+    "vix": '<g class="head"><circle class="f" cx="24" cy="24" r="18"/><circle cx="17.5" cy="19.5" r="4"/><circle cx="30.5" cy="19.5" r="4"/>'
+           '<g class="look"><circle cx="17.5" cy="19.5" r=".6"/><circle cx="30.5" cy="19.5" r=".6"/></g><path class="brows" d="M12.5 12.5l4-2.5M35.5 12.5l-4-2.5"/>'
+           '<path class="g mouth" d="M14 33l3.5-4.5 4 5.5 4-7 4 6.5 4.5-4"/></g>'
+           '<path class="g gf x sweat1" d="M5 8c1.500 2.200 2.400 3.400 2.400 4.800a2.400 2.400 0 0 1-4.800 0C2.600 11.400 3.500 10.200 5 8z"/>'
+           '<path class="g gf x sweat2" d="M43 8c1.500 2.200 2.400 3.400 2.400 4.800a2.400 2.400 0 0 1-4.800 0C40.600 11.400 41.500 10.200 43 8z"/>',
+    "us10y": '<g class="x coin1"><circle class="f" cx="19" cy="13" r="3.500"/></g><g class="x coin2"><circle class="g gf" cx="29" cy="13" r="3.500"/></g>'
+             '<path d="M7 41h34M10 36.5h28"/><path class="col c1" d="M13.5 20v12"/><path class="col c2" d="M20.5 20v12"/><path class="col c3" d="M27.5 20v12"/><path class="col c4" d="M34.5 20v12"/>'
+             '<g class="roof"><path class="f" d="M24 6l17 9.5H7z"/><path d="M10 15.5h28"/><circle class="g gf" cx="24" cy="11.8" r="1.5"/></g>',
+    "eurusd": '<g class="euro"><g class="spin"><circle class="f" cx="17.5" cy="18.5" r="12"/><path d="M22 14.2a5.8 5.8 0 1 0 0 8.6M10.5 17h7M10.5 20h7"/></g></g>'
+              '<g class="dollar"><g class="spin"><path class="g" d="M32.3 20.2a11 11 0 1 1-13.2 13.5"/>'
+              '<path class="g" d="M34 25.8c-1-1.3-2.3-1.7-3.7-1.7-2 0-3.6 1-3.6 2.8 0 4 7.6 2 7.6 6 0 1.9-1.7 3-3.9 3-1.7 0-3.2-.6-4.2-2M30.4 22v16"/></g></g>',
+    "gold": '<g class="base1"><path class="f" d="M9 25h12l4 13H5z"/></g><g class="base2"><path class="f" d="M27 25h12l4 13H23z"/></g>'
+            '<g class="top"><path class="f" d="M18 9h12l4 12H14z"/><path d="M18 9l2.5 4.5h7L30 9M20.5 13.5L18.5 21M27.5 13.5l2 7.5"/></g><path class="g star" d="M39 6v7M35.5 9.5h7"/>',
+    "brent": '<g class="barrel"><path class="f" d="M11 9h26v32H11z" stroke="none"/><path d="M9 9h30M9 41h30M11 9c-1.5 5-1.5 11 0 16s1.5 11 0 16M37 9c1.5 5 1.5 11 0 16s-1.5 11 0 16M10 19.5h28M10 30.5h28"/>'
+             '<path class="g gf drop" d="M24 13c3.5 5 5.5 8 5.5 11.5a5.5 5.5 0 0 1-11 0C18.5 21 20.5 18 24 13z"/>'
+             '<path class="g x hic" d="M18 5c0-3 3-3 3-6M27 5c0-3 3-3 3-6"/></g>',
+    "sox": '<g class="chip"><path class="legs1" d="M17 8V13M24 35v5M31 8V13M8 17h5M35 24h5M8 31h5"/><path class="legs2" d="M17 35v5M24 8V13M31 35v5M35 17h5M8 24h5M35 31h5"/>'
+           '<rect class="f" x="13" y="13" width="22" height="22" rx="3"/><rect class="g gf core" x="19" y="19" width="10" height="10" rx="1.5"/>'
+           '<g class="x face"><circle cx="19.5" cy="21" r="1.400"/><circle cx="28.5" cy="21" r="1.400"/><path class="g" d="M18 27c2 4.500 10 4.500 12 0z"/></g></g>',
+}
+
+
 def _thermo_icon(label: str) -> str:
     kind = THERMO_ICONS.get(label)
-    return f'<svg class="ico thermo-ico" aria-hidden="true"><use href="#ico-{kind}" /></svg>' if kind else ""
+    return f'<svg class="ico thermo-ico fun fun-{kind}" viewBox="0 0 48 48" aria-hidden="true">{FUN_ICONS[kind]}</svg>' if kind else ""
 
 
 def _signal(kind: str, label: str) -> str:

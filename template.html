@@ -831,6 +831,21 @@ __STYLE_CSS__
     }
     document.querySelectorAll("[data-go]").forEach((btn) => btn.addEventListener("click", () => goTo(btn.dataset.go)));
 
+    // Logos du VIX, des taux, de l'or... : une petite animation au passage de la souris, qui finit toujours son tour (1,6 s)
+    document.querySelectorAll(".thermo-card").forEach((card) => {
+      const icon = card.querySelector(".fun"), TURN = 1600;
+      if (!icon) return;
+      let since = 0, stop = 0;
+      card.addEventListener("pointerenter", () => {
+        clearTimeout(stop);
+        if (!icon.classList.contains("play")) { icon.classList.add("play"); since = performance.now(); }
+      });
+      card.addEventListener("pointerleave", () => {
+        clearTimeout(stop);
+        stop = setTimeout(() => icon.classList.remove("play"), TURN - ((performance.now() - since) % TURN));
+      });
+    });
+
     // Compteur de visites : la section ouverte, puis un signe toutes les 4 min tant que la page est à l'écran
     // (Umami considère qu'on est parti après 5 min sans rien).
     let counted = "";

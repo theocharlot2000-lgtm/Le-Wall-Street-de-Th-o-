@@ -882,9 +882,77 @@ summary.chg-line { cursor: var(--hand); }
   .market span { grid-column: 1 / -1; font-weight: 500; }
 }
 
+/* Logos animés de l'accueil : tout tourne sur 1,6 s, voir FUN_ICONS dans terminal_builder.py */
+.fun { overflow: visible; }
+.fun .f { fill: var(--ico); fill-opacity: 0.28; }
+.fun .g { stroke: var(--ico2); }
+.fun .gf { fill: var(--ico2); fill-opacity: 0.35; }
+.fun .x { opacity: 0; }
+.fun * { transform-box: fill-box; transform-origin: center; }
+.fun.play * { animation-duration: 1.6s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+/* VIX : il panique */
+.fun-vix.play .head { animation-name: f-shake; animation-duration: 0.2s; }
+.fun-vix.play .look { animation-name: f-look; }
+.fun-vix.play .brows { animation-name: f-brows; animation-duration: 0.4s; }
+.fun-vix.play .mouth { animation-name: f-chatter; animation-duration: 0.2s; }
+.fun-vix.play .sweat1 { animation-name: f-sweat-l; animation-duration: 0.8s; }
+.fun-vix.play .sweat2 { animation-name: f-sweat-r; animation-duration: 0.8s; animation-delay: 0.4s; }
+@keyframes f-shake { 25% { transform: translate(-1.6px, 0.6px) rotate(-4deg); } 75% { transform: translate(1.6px, -0.6px) rotate(4deg); } }
+@keyframes f-look { 0%, 100% { transform: none; } 15%, 35% { transform: translateX(-2.4px); } 50%, 70% { transform: translateX(2.4px); } 85% { transform: translateY(-2px); } }
+@keyframes f-brows { 50% { transform: translateY(-2.5px); } }
+@keyframes f-chatter { 50% { transform: scaleY(-0.8); } }
+@keyframes f-sweat-l { 0% { opacity: 0; transform: translate(6px, 4px) scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-6px, -6px) rotate(-40deg); } }
+@keyframes f-sweat-r { 0% { opacity: 0; transform: translate(-6px, 4px) scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -6px) rotate(40deg); } }
+/* Taux : la banque saute son toit et crache des pièces */
+.fun .col { transform-origin: bottom; }
+.fun-us10y.play .roof { animation-name: f-roof; }
+.fun-us10y.play .col { animation-name: f-col; }
+.fun-us10y.play .c2 { animation-delay: 0.06s; }
+.fun-us10y.play .c3 { animation-delay: 0.12s; }
+.fun-us10y.play .c4 { animation-delay: 0.18s; }
+.fun-us10y.play .coin1 { animation-name: f-coin-l; }
+.fun-us10y.play .coin2 { animation-name: f-coin-r; }
+@keyframes f-roof { 0%, 78%, 100% { transform: none; } 14% { transform: translateY(5px); } 32% { transform: translateY(-13px) rotate(-14deg); } 48% { transform: translateY(-11px) rotate(12deg); } 64% { transform: translateY(2px); } 71% { transform: translateY(-2px); } }
+@keyframes f-col { 0%, 74%, 100% { transform: none; } 14% { transform: scaleY(0.62); } 28% { transform: scaleY(1.12); } 62% { transform: scaleY(0.88); } }
+@keyframes f-coin-l { 0%, 20% { opacity: 0; transform: none; } 26% { opacity: 1; } 42% { opacity: 1; transform: translate(-11px, -15px) scaleX(0.3); } 66% { opacity: 1; transform: translate(-18px, 8px); } 74%, 100% { opacity: 0; transform: translate(-19px, 16px) scaleX(0.4); } }
+@keyframes f-coin-r { 0%, 24% { opacity: 0; transform: none; } 30% { opacity: 1; } 46% { opacity: 1; transform: translate(10px, -17px) scaleX(0.3); } 70% { opacity: 1; transform: translate(16px, 6px); } 78%, 100% { opacity: 0; transform: translate(17px, 15px) scaleX(0.4); } }
+/* Euro / dollar : les deux pièces se prennent la place en tournant */
+.fun-eurusd.play .euro { animation-name: f-euro; }
+.fun-eurusd.play .dollar { animation-name: f-dollar; }
+.fun-eurusd.play .spin { animation-name: f-spin; animation-duration: 0.8s; }
+@keyframes f-euro { 0%, 100% { transform: none; } 25% { transform: translate(16px, -5px); } 50% { transform: translate(12px, 11px); } 75% { transform: translate(-3px, 16px); } }
+@keyframes f-dollar { 0%, 100% { transform: none; } 25% { transform: translate(-16px, 5px); } 50% { transform: translate(-12px, -11px); } 75% { transform: translate(3px, -16px); } }
+@keyframes f-spin { 0%, 100% { transform: none; } 50% { transform: scaleX(-1); } }
+/* Or : le lingot du haut fait un salto */
+.fun .base1, .fun .base2 { transform-origin: bottom; }
+.fun-gold.play .top { animation-name: f-flip; }
+.fun-gold.play .base1, .fun-gold.play .base2 { animation-name: f-squash; }
+.fun-gold.play .star { animation-name: f-star; }
+@keyframes f-flip { 0% { transform: none; } 12% { transform: translateY(3px) scaleY(0.8); } 38% { transform: translateY(-17px) rotate(180deg); } 62% { transform: translateY(1px) rotate(360deg); } 68% { transform: translateY(4px) rotate(360deg) scaleY(0.75); } 76% { transform: translateY(-2px) rotate(360deg); } 84%, 100% { transform: rotate(360deg); } }
+@keyframes f-squash { 0%, 60%, 82%, 100% { transform: none; } 12% { transform: scaleY(0.88); } 68% { transform: scale(1.08, 0.72); } 75% { transform: scaleY(1.06); } }
+@keyframes f-star { 0%, 100% { transform: none; } 40% { transform: rotate(180deg) scale(0.4); } 70% { transform: rotate(270deg) scale(1.7); } }
+/* Pétrole : le baril a trop bu */
+.fun .barrel { transform-origin: 50% 88%; }
+.fun-brent.play .barrel { animation-name: f-tipsy; }
+.fun-brent.play .drop { animation-name: f-slosh; animation-duration: 0.4s; }
+.fun-brent.play .hic { animation-name: f-hic; }
+@keyframes f-tipsy { 0%, 100% { transform: none; } 15% { transform: rotate(-15deg); } 32% { transform: rotate(13deg); } 46% { transform: rotate(-9deg); } 58% { transform: rotate(4deg) scaleY(0.88); } 68% { transform: translateY(-7px) scaleY(1.08); } 80% { transform: scaleY(0.9); } }
+@keyframes f-slosh { 25% { transform: rotate(16deg); } 75% { transform: rotate(-16deg); } }
+@keyframes f-hic { 0%, 60% { opacity: 0; transform: translateY(4px); } 70% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: translateY(-6px); } }
+/* Semi-conducteurs : la puce sourit et danse */
+.fun-sox.play .chip { animation-name: f-dance; animation-duration: 0.8s; }
+.fun-sox.play .legs1 { animation-name: f-legs; animation-duration: 0.2s; }
+.fun-sox.play .legs2 { animation-name: f-legs; animation-duration: 0.2s; animation-direction: reverse; animation-delay: -0.1s; }
+.fun-sox.play .core { animation-name: f-core; }
+.fun-sox.play .face { animation-name: f-face; }
+@keyframes f-dance { 0%, 50%, 100% { transform: none; } 25% { transform: translate(-3px, -5px) rotate(-14deg); } 75% { transform: translate(3px, -5px) rotate(14deg); } }
+@keyframes f-legs { 50% { transform: scale(1.09, 0.93); } }
+@keyframes f-core { 0%, 100% { opacity: 1; transform: none; } 10%, 90% { opacity: 0; transform: scale(0.3); } }
+@keyframes f-face { 0%, 5%, 95%, 100% { opacity: 0; transform: scale(0.4); } 14%, 48%, 56%, 86% { opacity: 1; transform: none; } 52% { opacity: 1; transform: scaleY(0.6); } }
+
 /* Animations coupées dans les réglages de l'appareil : on respecte */
 @media (prefers-reduced-motion: reduce) {
-  .gold-shine, .bull-shine, .hero-bull i, .market i, .card.glow-up, .card.glow-down { animation: none !important; }
+  .fun.play *, .gold-shine, .bull-shine, .hero-bull i, .market i, .card.glow-up, .card.glow-down { animation: none !important; }
   .card { transition: none; }
   .card:hover { transform: none; }
 }
