@@ -190,5 +190,287 @@
     "buy_below": null,
     "sell_above": null,
     "query": "(\"spread OAT\" OR \"OAT Bund\" OR \"écart de taux France Allemagne\" OR \"prime de risque\" France)"
+  },
+  {
+    "name": "Cloudflare",
+    "yf": "NET",
+    "tv": "NYSE:NET",
+    "sector": "Tech & Cloud",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "TSMC",
+    "yf": "TSM",
+    "tv": "NYSE:TSM",
+    "sector": "Semi-conducteurs & IA",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Hermès",
+    "yf": "RMS.PA",
+    "tv": "EURONEXT:RMS",
+    "sector": "Luxe & Conso",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Broadcom",
+    "yf": "AVGO",
+    "tv": "NASDAQ:AVGO",
+    "sector": "Semi-conducteurs & IA",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "BlackRock",
+    "yf": "BLK",
+    "tv": "NYSE:BLK",
+    "sector": "Finance",
+    "lang": "both",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Siemens",
+    "yf": "SIE.DE",
+    "tv": "XETR:SIE",
+    "sector": "Industrie & Énergie",
+    "lang": "both",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Palantir",
+    "yf": "PLTR",
+    "tv": "NASDAQ:PLTR",
+    "sector": "Tech & Cloud",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Marvell Technology",
+    "yf": "MRVL",
+    "tv": "NASDAQ:MRVL",
+    "sector": "Semi-conducteurs & IA",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Airbus",
+    "yf": "AIR.PA",
+    "tv": "EURONEXT:AIR",
+    "sector": "Aérospatial & Défense",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Alibaba",
+    "yf": "BABA",
+    "tv": "NYSE:BABA",
+    "sector": "Tech & Cloud",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Tencent",
+    "yf": "0700.HK",
+    "tv": "HKEX:700",
+    "sector": "Tech & Cloud",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Airbnb",
+    "yf": "ABNB",
+    "tv": "NASDAQ:ABNB",
+    "sector": "Luxe & Conso",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Hensoldt",
+    "yf": "HAG.DE",
+    "tv": "XETR:HAG",
+    "sector": "Aérospatial & Défense",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "GTT (Gaztransport & Technigaz)",
+    "yf": "GTT.PA",
+    "tv": "EURONEXT:GTT",
+    "sector": "Industrie & Énergie",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null,
+    "query": "\"GTT\" (Technigaz OR méthanier OR bourse OR action)"
+  },
+  {
+    "name": "Dassault Aviation",
+    "yf": "AM.PA",
+    "tv": "EURONEXT:AM",
+    "sector": "Aérospatial & Défense",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Uranium (Sprott, en USD)",
+    "yf": "U-U.TO",
+    "tv": "TSX:U.U",
+    "sector": "Industrie & Énergie",
+    "lang": "both",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null,
+    "query": "uranium (prix OR cours OR Sprott OR marché)"
+  },
+  {
+    "name": "Pembina Pipeline",
+    "yf": "PBA",
+    "tv": "NYSE:PBA",
+    "sector": "Industrie & Énergie",
+    "lang": "both",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Visa",
+    "yf": "V",
+    "tv": "NYSE:V",
+    "sector": "Finance",
+    "lang": "both",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Perpetua Resources",
+    "yf": "PPTA",
+    "tv": "NASDAQ:PPTA",
+    "sector": "Industrie & Énergie",
+    "lang": "both",
+    "alert_pct": 6,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "D-Wave Quantum",
+    "yf": "QBTS",
+    "tv": "NYSE:QBTS",
+    "sector": "Tech & Cloud",
+    "lang": "both",
+    "alert_pct": 7,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Netflix",
+    "yf": "NFLX",
+    "tv": "NASDAQ:NFLX",
+    "sector": "Médias & Télécoms",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Société Générale",
+    "yf": "GLE.PA",
+    "tv": "EURONEXT:GLE",
+    "sector": "Finance",
+    "lang": "fr",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Booking Holdings",
+    "yf": "BKNG",
+    "tv": "NASDAQ:BKNG",
+    "sector": "Luxe & Conso",
+    "lang": "both",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Abivax",
+    "yf": "ABVX.PA",
+    "tv": "EURONEXT:ABVX",
+    "sector": "Santé",
+    "lang": "fr",
+    "alert_pct": 6,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "Anthropic",
+    "yf": "ANT",
+    "tv": "NASDAQ:ANT",
+    "sector": "Semi-conducteurs & IA",
+    "lang": "both",
+    "alert_pct": 5,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "IBM",
+    "yf": "IBM",
+    "tv": "NYSE:IBM",
+    "sector": "Tech & Cloud",
+    "lang": "both",
+    "alert_pct": 4,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "IonQ",
+    "yf": "IONQ",
+    "tv": "NYSE:IONQ",
+    "sector": "Tech & Cloud",
+    "lang": "both",
+    "alert_pct": 7,
+    "buy_below": null,
+    "sell_above": null
+  },
+  {
+    "name": "MP Materials",
+    "yf": "MP",
+    "tv": "NYSE:MP",
+    "sector": "Industrie & Énergie",
+    "lang": "both",
+    "alert_pct": 6,
+    "buy_below": null,
+    "sell_above": null
   }
 ]
