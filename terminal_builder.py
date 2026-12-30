@@ -491,19 +491,18 @@ def build_terminal_html(
             d_cls = "pos" if sp["day_pct"] >= 0 else "neg"
             m_cls = "pos" if sp["month_pct"] >= 0 else "neg"
             s_items += f"""
-            <div class="sector-chip">
+            <div class="sector-chip {'up' if sp["day_pct"] >= 0 else 'down'}">
               <span class="sector-name">{html.escape(sp['sector'])} <small>({sp['count']})</small></span>
               <span class="sector-vals">
-                <b class="{d_cls}">{sp['day_pct']:+.2f}%</b> <span class="muted">24h</span>
-                <span class="sep">•</span>
-                <b class="{m_cls}">{sp['month_pct']:+.1f}%</b> <span class="muted">1M</span>
+                <span class="sector-day"><b class="{d_cls}">{sp['day_pct'] + 0.0:+.2f}%</b> <span class="muted">24h</span></span>
+                <span class="sector-month"><b class="{m_cls}">{sp['month_pct'] + 0.0:+.1f}%</b> <span class="muted">1M</span></span>
               </span>
             </div>
             """
         sector_bar_html = f"""
         <section class="sector-pulse">
           <div class="sector-pulse-lbl"><svg class="ico" aria-hidden="true"><use href="#ico-pulse" /></svg>Pouls Sectoriel</div>
-          <div class="sector-pulse-grid">{s_items}</div>
+          <div class="sector-pulse-grid" style="--cols: {len(sector_pulse) if len(sector_pulse) < 7 else (len(sector_pulse) + 1) // 2};">{s_items}</div>
         </section>
         """
 

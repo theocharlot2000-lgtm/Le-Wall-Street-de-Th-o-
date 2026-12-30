@@ -273,6 +273,17 @@ def detect_conditional_alerts(
     return alerts[:10]
 
 
+# Zones de la jauge : mêmes limites que compute_market_regime (25, 45, 60, 75)
+REGIME_ZONES = [(0, "Peur"), (25, "Prudence"), (45, "Neutre"), (60, "Optimisme"), (75, "Euphorie")]
+REGIME_NOTES = {
+    "RISK-OFF": "Les investisseurs ont peur et vendent.",
+    "DÉFENSIF": "Les investisseurs jouent la prudence.",
+    "ÉQUILIBRÉ": "Pas de direction claire pour le moment.",
+    "RISK-ON": "Les investisseurs prennent plus de risques.",
+    "SURCHAUFFE": "Tout monte vite : attention au retournement.",
+}
+
+
 def build_regime_banner_html(regime: dict) -> str:
     if not regime:
         return ""
@@ -285,6 +296,9 @@ def build_regime_banner_html(regime: dict) -> str:
         if regime["breadth_pct"] is not None else "—"
     )
     rsi_txt = f"{regime['avg_rsi']:.1f}" if regime["avg_rsi"] is not None else "—"
+    current = max(start for start, _ in REGIME_ZONES if start <= score)
+    zones = "".join(f'<span{" class=on" if start == current else ""}>{name}</span>' for start, name in REGIME_ZONES)
+    note = REGIME_NOTES.get(regime["mode"], "")
 
     return f"""
     <section class="regime-box">
@@ -297,16 +311,13 @@ def build_regime_banner_html(regime: dict) -> str:
           <span class="regime-score" style="color: {color};">{score}<small>/100</small></span>
           <span class="regime-label">{html.escape(regime['label'])}</span>
         </div>
+        <p class="regime-note">{note}</p>
       </div>
       <div class="regime-mid">
         <div class="regime-track">
           <div class="regime-pin" style="left: {score}%;"></div>
         </div>
-        <div class="regime-scale">
-          <span>0 Peur</span>
-          <span>50 Neutre</span>
-          <span>100 Euphorie</span>
-        </div>
+        <div class="regime-scale" style="--now: {color};">{zones}</div>
       </div>
       <div class="regime-stats">
         <div class="r-stat"><span>VIX</span><b>{vix_txt}</b></div>
