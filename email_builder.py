@@ -8,6 +8,7 @@ from email_kit import logo
 from mailer import friend_footer
 
 
+EMAIL_COMPANIES = False       # True : remet les cartes et le tableau des entreprises dans l'e-mail du matin
 MAX_EMAIL_BYTES = 95_000      # Gmail tronque au-delà de 102 Ko : on garde une marge
 MAX_DETAILED_CARDS = 8
 FOCUS_MIN_SCORE = 20          # en dessous : la valeur va dans le tableau compact
@@ -468,8 +469,8 @@ def build_morning_email_html(
         safe_url = html.escape(terminal_url, quote=True)
         terminal_cta = f"""
         <div style="margin-top: 16px;">
-          <a href="{safe_url}" style="display: inline-block; background-color: #facc15; color: #071221; text-decoration: none; font-weight: 800; font-size: 13px; padding: 10px 16px; border-radius: 8px; letter-spacing: 0.2px;">
-            🖥️ Ouvrir le Terminal  (Corrélations, Radar X &amp; Track Record) →
+          <a href="{safe_url}" style="display: inline-block; background-color: #facc15; color: #071221; text-decoration: none; font-weight: 800; font-size: 15px; padding: 13px 24px; border-radius: 8px;">
+            🖥️ Ouvrir le terminal →
           </a>
         </div>
         """
@@ -753,7 +754,7 @@ def build_morning_email_html(
                     </div>
                     <div style="font-size: 25px; font-weight: 800; color: #ffffff;">{logo(terminal_url, "📈")} Golden Bull Trading</div>
                     <div style="font-size: 13px; color: #94a3b8; margin-top: 6px;">
-                      Briefing — Régime de marché, Radar X, fondamentaux &amp; alertes ({len(items)} valeurs)
+                      {"Briefing — Régime de marché, Radar X, fondamentaux &amp; alertes (" + str(len(items)) + " valeurs)" if EMAIL_COMPANIES else "L'essentiel du matin"}
                     </div>
                     {terminal_cta}
                   </td>
@@ -806,6 +807,18 @@ def build_morning_email_html(
         key=priority,
         reverse=True,
     )[:MAX_DETAILED_CARDS]
+
+    if not EMAIL_COMPANIES:  # l'essentiel seulement : les entreprises se lisent sur le terminal
+        link_html = f"""
+        <div style="background-color: #0c1626; border: 1.5px solid #facc15; border-radius: 10px; padding: 22px 20px; margin-bottom: 14px; text-align: center;">
+          <div style="font-size: 16px; font-weight: 800; color: #f8fafc;">Les entreprises sont sur le terminal</div>
+          <div style="font-size: 13.5px; line-height: 1.55; color: #cbd5e1; margin: 6px 0 16px 0;">Cours, graphiques, signaux et analyses IA de chaque valeur.</div>
+          <a href="{html.escape(terminal_url, quote=True)}" style="display: inline-block; background-color: #facc15; color: #071221; text-decoration: none; font-weight: 800; font-size: 15px; padding: 13px 24px; border-radius: 8px;">🖥️ Ouvrir le terminal →</a>
+        </div>
+        """ if terminal_url else ""
+        page = minify_html(render_page(link_html))
+        print(f"E-mail du matin{' (version amis)' if for_friend else ''} : {len(page.encode('utf-8')) / 1024:.0f} Ko, sans les entreprises.")
+        return page
 
     n_detailed = len(ranked)
     while True:
