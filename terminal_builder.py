@@ -57,6 +57,10 @@ def _currency_of(stock: dict) -> str:
 
 
 # Repères du simulateur, en plus du S&P 500 : (nom, ticker Yahoo, devise)
+# Places que TradingView n'affiche pas dans son bandeau (un « ! » rouge à la place du cours) :
+# Corée, Hong Kong et taux des États. Ces valeurs restent partout ailleurs sur le terminal.
+NOT_IN_TICKER = ("KRX:", "HKEX:", "TVC:")
+
 SIMULATOR_REFS = [
     ("Nasdaq 100", "^NDX", "USD"),
     ("CAC 40", "^FCHI", "EUR"),
@@ -402,7 +406,8 @@ def build_terminal_html(
         tv_sym = cfg.get("tv", "")
         stock = market_data.get(name)
         if tv_sym:
-            ticker_symbols.append({"proName": tv_sym, "title": name})
+            if not tv_sym.upper().startswith(NOT_IN_TICKER):
+                ticker_symbols.append({"proName": tv_sym, "title": name})
             assets_list.append({
                 "name": name,
                 "tv": tv_sym,
