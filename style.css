@@ -219,8 +219,10 @@ a.tv-tab { box-sizing: border-box; text-decoration: none; }
 .hm-key, .hm-ai, .hm-next, .hm-quick { grid-column: span 4; }
 .hm-in { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 .hm-chart .panel-bar { flex-wrap: wrap; gap: 8px; }
-.hm-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13.5px; }
-.hm-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.hm-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 13.5px; }
+.hm-legend span, .hm-legend button { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; }
+.hm-legend button { padding: 0 10px; background: #0c1a2e; border: 1px solid var(--border); border-radius: 999px; font: inherit; color: var(--text); cursor: var(--hand); }
+.hm-legend button[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
 .hm-legend i { width: 10px; height: 10px; border-radius: 50%; }
 .hm-canvas { position: relative; height: 270px; }
 .hm-text { margin: 0; font-size: 14px; line-height: 1.6; color: #cbd5e1; }

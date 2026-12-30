@@ -126,7 +126,7 @@ __STYLE_CSS__
       __THERMO_BAR__
       <div class="hm-grid">
         <section class="panel hm-chart">
-          <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-compare" /></svg>Tes entreprises face au S&amp;P 500</span>
+          <div class="panel-bar"><span><svg class="ico" aria-hidden="true"><use href="#ico-compare" /></svg>Tes entreprises face aux grands indices</span>
             <span class="flt-group" id="hm-range">
               <button type="button" class="flt-btn" data-months="1">1M</button><button type="button" class="flt-btn" data-months="3">3M</button><button type="button" class="flt-btn" data-months="6">6M</button><button type="button" class="flt-btn active" data-months="12">1A</button>
             </span>
@@ -2927,18 +2927,33 @@ __STYLE_CSS__
         }));
         if (!next.length) $("hm-events").append(line(el("b", "", "Aucune date connue"), "Rien d'annoncé dans les 4 prochains mois."));
 
-        let chart = null;
+        let chart = null, homeOff = [];         // repères cachés, retenus sur cet appareil
+        try { const kept = JSON.parse(localStorage.getItem("gbt_home_refs_off")); if (Array.isArray(kept)) homeOff = kept; } catch { /* réglage illisible : tout afficher */ }
         function draw(months) {
           if (typeof Chart === "undefined" || mix.length < 3) { document.querySelector(".hm-canvas").hidden = true; return; }
           const from = monthsAgo(months), own = mix.filter((pt) => pt.d >= from);
-          const ref = spxRaw.length > 2 ? path(spxRaw, "USD", 1, own[0].d).points.map((pt) => ({ d: pt.d, p: pt.v })) : [];
-          const base = own[0].v, a = own.map((pt) => (pt.v / base - 1) * 100), b = ref.length ? own.map((pt) => (at(ref, pt.d) / ref[0].p - 1) * 100) : [];
+          const base = own[0].v, a = own.map((pt) => (pt.v / base - 1) * 100);
+          const refs = REFS.map((x) => {
+            const pts = path(x.points, x.cur, 1, own[0].d).points.map((pt) => ({ d: pt.d, p: pt.v }));
+            return { name: x.name, color: REF_COLORS[x.name], values: pts.length ? own.map((pt) => (at(pts, pt.d) / pts[0].p - 1) * 100) : [] };
+          }).filter((x) => x.values.length && Number.isFinite(x.values[x.values.length - 1]));
           const rise = a[a.length - 1] >= 0, tint = rise ? "#22c55e" : "#ef4444";
-          const tag = (name, color, v) => { const t = el("span"); const dot = el("i"); dot.style.background = color; t.append(dot, name, el("b", tone(v), pct(v))); return t; };
-          $("hm-legend").replaceChildren(tag("Tes entreprises", tint, a[a.length - 1]), ...(b.length ? [tag("S&P 500", "#38bdf8", b[b.length - 1])] : []));
+          const tag = (node, name, color, v) => { const dot = el("i"); dot.style.background = color; node.append(dot, name, el("b", tone(v), pct(v))); return node; };
+          $("hm-legend").replaceChildren(tag(el("span"), "Tes entreprises", tint, a[a.length - 1]), ...refs.map((x) => {
+            const btn = tag(el("button"), x.name, x.color, x.values[x.values.length - 1]);
+            btn.type = "button";
+            btn.title = "Afficher ou cacher";
+            btn.setAttribute("aria-pressed", String(!homeOff.includes(x.name)));
+            btn.addEventListener("click", () => {
+              homeOff = homeOff.includes(x.name) ? homeOff.filter((n) => n !== x.name) : [...homeOff, x.name];
+              try { localStorage.setItem("gbt_home_refs_off", JSON.stringify(homeOff)); } catch { /* navigation privée */ }
+              draw(months);
+            });
+            return btn;
+          }));
           const set = (label, color, data, extra) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2.2, pointRadius: (c) => (c.dataIndex === c.dataset.data.length - 1 ? 4 : 0), pointHoverRadius: 5, tension: 0.2, clip: 8, ...extra });
           const sets = [set("Tes entreprises", tint, a, { fill: "start", order: 2, borderWidth: 2.6, backgroundColor: rise ? "rgba(34,197,94,0.4)" : "rgba(239,68,68,0.4)", pointBackgroundColor: tint })];
-          if (b.length) sets.push(set("S&P 500", "#38bdf8", b, { order: 1, borderDash: [5, 4], borderWidth: 1.8 }));
+          refs.filter((x) => !homeOff.includes(x.name)).forEach((x) => sets.push(set(x.name, x.color, x.values, { order: 1, borderWidth: 2 })));
           if (chart) chart.destroy();
           chart = new Chart($("hm-canvas").getContext("2d"), {
             type: "line", data: { labels: own.map((pt) => shortDate(pt.d)), datasets: sets },
