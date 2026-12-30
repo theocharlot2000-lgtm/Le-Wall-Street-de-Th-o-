@@ -255,7 +255,9 @@
     "ticker": "SAF.PA",
     "action": "acheter",
     "price_at_signal": 329.7,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-29",
+    "entry_price": 331.2
   },
   {
     "date": "2026-12-29",
