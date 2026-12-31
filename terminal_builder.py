@@ -381,7 +381,7 @@ def build_radar_x_pane_html(radar_items: list[dict]) -> str:
         </form>
         <p class="wl-quick-msg" id="rd-msg" role="status"></p>
         <ul class="rd-list" id="rd-list"></ul>
-        <p class="tool-note">Le terminal cherche ce que la presse rapporte de leurs posts et déclarations sur 36 h, puis l'IA garde les 4 à 6 plus importants. Une personne suivie n'apparaît donc pas forcément chaque jour.</p>
+        <p class="tool-note">Le terminal cherche ce que la presse rapporte de leurs posts et déclarations sur 36 h, puis l'IA garde les plus importants (9 au maximum). Une personne suivie n'apparaît donc pas forcément chaque jour.</p>
       </div>
     </div>
     """
