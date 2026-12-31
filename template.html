@@ -281,12 +281,6 @@ __STYLE_CSS__
       <div class="panel">
         <div class="panel-bar">
           <span><svg class="ico" aria-hidden="true"><use href="#ico-heatmap" /></svg>Heatmap</span>
-          <div class="flt-group" id="heatmap-filters">
-            <button type="button" class="flt-btn active" data-source="SPX500" aria-pressed="true">S&amp;P 500</button>
-            <button type="button" class="flt-btn" data-source="NASDAQ100" aria-pressed="false">Nasdaq 100</button>
-            <button type="button" class="flt-btn" data-source="AllFR" aria-pressed="false">France</button>
-            <button type="button" class="flt-btn" data-source="AllWorld" aria-pressed="false">Monde</button>
-          </div>
           <span class="sym">TradingView Live</span>
         </div>
         <div id="tv-heatmap" class="widget-tall"></div>
@@ -700,10 +694,8 @@ __STYLE_CSS__
       host.appendChild(wrapper);
     }
 
-    // Nouvelle carte TradingView (octobre 2026) : l'ancienne restait bloquée sur le S&P 500 quand on changeait d'onglet.
-    // Ni le CAC 40 ni le MSCI World n'y ont été trouvés ; un nom inconnu afficherait le S&P 500 sans prévenir.
+    // Nouvelle carte TradingView (octobre 2026) : son menu « Source » permet de choisir l'indice ou le pays.
     let heatmapCode = "";                     // "" : pas encore demandé, "new" : nouvelle carte, "old" : ancienne en secours
-    let heatmapSource = "SPX500";
     function loadHeatmapCode(langs) {
       heatmapCode = "new";
       const script = document.createElement("script");
@@ -713,15 +705,14 @@ __STYLE_CSS__
         script.remove();
         if (langs.length > 1) return loadHeatmapCode(langs.slice(1));
         heatmapCode = "old";
-        renderHeatmap(heatmapSource);
+        renderHeatmap();
       };
       document.head.appendChild(script);
     }
-    function renderHeatmap(source) {
-      heatmapSource = source;
+    function renderHeatmap() {
       if (heatmapCode === "old") {
         mountWidget("tv-heatmap", "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js", {
-          exchanges: [], dataSource: source, grouping: "sector", blockSize: "market_cap_basic",
+          exchanges: [], dataSource: "SPX500", grouping: "sector", blockSize: "market_cap_basic",
           blockColor: "change", locale: "fr", symbolUrl: "", colorTheme: "dark", hasTopBar: true,
           isDataSetEnabled: false, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false,
           width: "100%", height: "100%"
@@ -730,7 +721,7 @@ __STYLE_CSS__
       }
       const map = document.createElement("tv-heatmap");
       const settings = {
-        "heatmap-type": "stock", "data-source": source, grouping: "sector", "block-size": "market_cap_basic",
+        "heatmap-type": "stock", "data-source": "SPX500", grouping: "sector", "block-size": "market_cap_basic",
         "block-color": "change", theme: "dark", "show-top-bar": ""
       };
       Object.entries(settings).forEach(([name, value]) => map.setAttribute(name, value));
@@ -917,7 +908,7 @@ __STYLE_CSS__
 
       if (tabId === "pane-heatmap" && !heatmapMounted) {
         heatmapMounted = true;
-        renderHeatmap("SPX500");
+        renderHeatmap();
       }
       if (tabId === "pane-calendar" && !calendarMounted) {
         calendarMounted = true;
@@ -943,13 +934,6 @@ __STYLE_CSS__
       });
     });
 
-    document.querySelectorAll("#heatmap-filters .flt-btn").forEach((btn, _, all) => {
-      btn.addEventListener("click", () => {
-        if (btn.classList.contains("active")) return;
-        all.forEach((b) => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", b === btn); });
-        renderHeatmap(btn.dataset.source);
-      });
-    });
     document.querySelectorAll("#news-mode-filters .flt-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeNewsMode = btn.dataset.mode;
