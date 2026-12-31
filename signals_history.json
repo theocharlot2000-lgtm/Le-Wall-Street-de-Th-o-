@@ -7,7 +7,10 @@
     "price_at_signal": 56.87,
     "currency": " $",
     "entry_date": "2026-12-22",
-    "entry_price": 56.87
+    "entry_price": 56.87,
+    "ret_1s": -0.53,
+    "exit_1s": "2026-12-30",
+    "spx_1s": 0.18
   },
   {
     "date": "2026-12-22",
@@ -285,7 +288,9 @@
     "ticker": "INTC",
     "action": "vendre",
     "price_at_signal": 57.5,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-30",
+    "entry_price": 56.57
   },
   {
     "date": "2026-12-30",
@@ -293,7 +298,9 @@
     "ticker": "SPCX",
     "action": "acheter",
     "price_at_signal": 154.5,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-30",
+    "entry_price": 151.0
   },
   {
     "date": "2026-12-30",
@@ -309,7 +316,9 @@
     "ticker": "ORCL",
     "action": "vendre",
     "price_at_signal": 115.26,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-30",
+    "entry_price": 113.42
   },
   {
     "date": "2026-12-30",
@@ -317,6 +326,112 @@
     "ticker": "005930.KS",
     "action": "acheter",
     "price_at_signal": 175700.0,
-    "currency": " KRW"
+    "currency": " KRW",
+    "entry_date": "2026-12-30",
+    "entry_price": 176100.0
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Intel",
+    "ticker": "INTC",
+    "action": "vendre",
+    "price_at_signal": 56.57,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Safran",
+    "ticker": "SAF.PA",
+    "action": "acheter",
+    "price_at_signal": 331.2,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Oracle",
+    "ticker": "ORCL",
+    "action": "vendre",
+    "price_at_signal": 113.42,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "TSMC",
+    "ticker": "TSM",
+    "action": "acheter",
+    "price_at_signal": 341.38,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Siemens",
+    "ticker": "SIE.DE",
+    "action": "acheter",
+    "price_at_signal": 264.55,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Dassault Aviation",
+    "ticker": "AM.PA",
+    "action": "vendre",
+    "price_at_signal": 372.4,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Perpetua Resources",
+    "ticker": "PPTA",
+    "action": "vendre",
+    "price_at_signal": 15.49,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "D-Wave Quantum",
+    "ticker": "QBTS",
+    "action": "vendre",
+    "price_at_signal": 8.81,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Palo Alto Networks",
+    "ticker": "PANW",
+    "action": "vendre",
+    "price_at_signal": 522.92,
+    "currency": " $"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Stadler Rail",
+    "ticker": "SRAIL.SW",
+    "action": "acheter",
+    "price_at_signal": 32.42,
+    "currency": " CHF"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Engie",
+    "ticker": "ENGI.PA",
+    "action": "acheter",
+    "price_at_signal": 26.56,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Alstom",
+    "ticker": "ALO.PA",
+    "action": "vendre",
+    "price_at_signal": 9.36,
+    "currency": " €"
+  },
+  {
+    "date": "2026-12-31",
+    "company": "Legrand",
+    "ticker": "LR.PA",
+    "action": "acheter",
+    "price_at_signal": 138.5,
+    "currency": " €"
   }
 ]
