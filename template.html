@@ -216,6 +216,7 @@ __STYLE_CSS__
             <option value="upside-desc">Tri : Plus fort potentiel Wall St.</option>
           </select>
           <span class="count-lbl" id="count-lbl"></span>
+          <button type="button" class="link-btn" id="order-reset" hidden>Remettre l'ordre de départ</button>
         </div>
       </div>
       <div class="toolbar-row">
@@ -1035,6 +1036,24 @@ __STYLE_CSS__
     const sortSelect = document.getElementById("sort-select");
     const countLbl = document.getElementById("count-lbl");
 
+    // Ordre choisi en glissant les cartes : gardé dans ce navigateur, chacun a le sien. Une nouvelle entreprise arrive à la fin.
+    const ORDER_KEY = "gbt_ordre_cartes";
+    let myOrder = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]");
+      if (Array.isArray(raw)) myOrder = raw.filter((x) => typeof x === "string");
+    } catch { /* ordre illisible : ordre de départ */ }
+    const rankOf = (el) => {
+      const place = myOrder.indexOf(el.dataset.name);
+      return place >= 0 ? place : myOrder.length + parseInt(el.dataset.index, 10);
+    };
+    function setOrder(names) {
+      myOrder = names;
+      try { if (names.length) localStorage.setItem(ORDER_KEY, JSON.stringify(names)); else localStorage.removeItem(ORDER_KEY); } catch { /* navigation privée */ }
+      sortSelect.value = "default";
+      applyFiltersAndSort();
+    }
+
     function applyFiltersAndSort() {
       const q = searchInput.value.trim().toLowerCase();
       const mode = sortSelect.value;
@@ -1047,7 +1066,7 @@ __STYLE_CSS__
         if (mode === "rsi-asc") return parseFloat(a.dataset.rsi) - parseFloat(b.dataset.rsi);
         if (mode === "rsi-desc") return parseFloat(b.dataset.rsi) - parseFloat(a.dataset.rsi);
         if (mode === "upside-desc") return parseFloat(b.dataset.upside) - parseFloat(a.dataset.upside);
-        return parseInt(a.dataset.index, 10) - parseInt(b.dataset.index, 10);
+        return rankOf(a) - rankOf(b);
       };
 
       cards.sort(cmp);
@@ -1074,6 +1093,8 @@ __STYLE_CSS__
       });
 
       countLbl.textContent = `${visible} / ${cards.length} valeurs`;
+      document.getElementById("order-reset").hidden = !myOrder.length;
+      sortSelect.options[0].textContent = myOrder.length ? "Tri : Mon ordre" : "Tri : Ordre Watchlist";
     }
 
     // Tri par clic sur les colonnes du Screener
@@ -1115,7 +1136,112 @@ __STYLE_CSS__
 
     searchInput.addEventListener("input", applyFiltersAndSort);
     sortSelect.addEventListener("change", applyFiltersAndSort);
+    document.getElementById("order-reset").addEventListener("click", () => setOrder([]));
     applyFiltersAndSort();
+
+    // Déplacer une carte : on attrape la poignée (ou tout le haut de la carte à la souris) et on la glisse.
+    // Pendant le geste, seul l'ordre d'affichage change (CSS « order ») : déplacer la carte dans la page couperait le geste au doigt.
+    (() => {
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const shownCards = () => [...cardsGrid.querySelectorAll(".card:not(.wl-gone):not(.hidden)")];
+      let drag = null, blockClick = false;
+
+      // Nouvelle place parmi les cartes visibles ; celles qu'un filtre cache gardent leur place dans la liste
+      function save(cards) {
+        const all = [...cardsGrid.querySelectorAll(".card")], moving = new Set(cards), next = cards[Symbol.iterator]();
+        setOrder(all.map((c) => (moving.has(c) ? next.next().value : c).dataset.name));
+      }
+      function arrange(cards) {
+        const before = calm.matches ? null : cards.map((c) => c.getBoundingClientRect());
+        cards.forEach((c, i) => { c.style.order = i; });
+        if (before) cards.forEach((c, i) => {
+          const now = c.getBoundingClientRect(), x = before[i].left - now.left, y = before[i].top - now.top;
+          if (c !== drag.card && (x || y)) c.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], { duration: 180, easing: "ease-out" });
+        });
+      }
+      function start() {
+        const { card, x, y } = drag, box = card.getBoundingClientRect();
+        const ghost = card.cloneNode(true);
+        ghost.removeAttribute("id");
+        ghost.className = "card card-ghost";
+        ghost.setAttribute("aria-hidden", "true");
+        ghost.style.width = `${box.width}px`;
+        document.body.append(ghost);
+        Object.assign(drag, { on: true, ghost, dx: x - box.left, dy: Math.min(y - box.top, 60), cards: shownCards(), last: null, quiet: 0 });
+        card.classList.add("card-moving");
+        document.body.classList.add("dragging");
+        requestAnimationFrame(tick);
+      }
+      function tick() {
+        if (!drag || !drag.on) return;
+        const { ghost, x, y, y0, dx, dy, card } = drag, edge = 80;
+        ghost.style.transform = `translate(${x - dx}px, ${y - dy}px) rotate(1.5deg)`;
+        // Près d'un bord, la page défile ; pas si la carte a simplement été attrapée à cet endroit
+        const push = y < edge && y < y0 - 15 ? y - edge : y > innerHeight - edge && y > y0 + 15 ? y - innerHeight + edge : 0;
+        if (push) window.scrollBy({ top: Math.max(-16, Math.min(16, push / 4)), behavior: "instant" });
+        const under = document.elementFromPoint(x, y)?.closest("#cards-grid .card") || null;
+        if (performance.now() > drag.quiet && under !== drag.last) {
+          drag.last = under;
+          if (under && under !== card) {
+            const from = drag.cards.indexOf(card), to = drag.cards.indexOf(under);
+            const next = drag.cards.filter((c) => c !== card);
+            next.splice(to, 0, card);
+            if (from >= 0 && to >= 0) { drag.cards = next; arrange(next); drag.quiet = performance.now() + 220; }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      function stop(keep) {
+        if (!drag) return;
+        const { on, ghost, card, cards } = drag;
+        drag = null;
+        if (!on) return;
+        ghost.remove();
+        card.classList.remove("card-moving");
+        document.body.classList.remove("dragging");
+        cardsGrid.querySelectorAll(".card").forEach((c) => { c.style.order = ""; });
+        blockClick = true;                    // lâcher la carte n'est pas un clic sur ce qui se trouve dessous
+        setTimeout(() => { blockClick = false; }, 0);
+        if (keep && cards.some((c, i) => c !== shownCards()[i])) save(cards);
+      }
+
+      cardsGrid.addEventListener("pointerdown", (e) => {
+        const grip = e.target.closest(".card-grip"), head = e.pointerType === "mouse" && e.target.closest(".card-head");
+        if (drag || e.button !== 0 || !(grip || head)) return;
+        drag = { card: e.target.closest(".card"), id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false };
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+        if (!drag.on && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > 6) start();
+      });
+      window.addEventListener("pointerup", (e) => { if (drag && e.pointerId === drag.id) stop(true); });
+      window.addEventListener("pointercancel", (e) => { if (drag && e.pointerId === drag.id) stop(false); });
+      window.addEventListener("blur", () => stop(false));
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") stop(false); });
+      window.addEventListener("click", (e) => { if (blockClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+      cardsGrid.querySelectorAll(".card").forEach((card) => {
+        const grip = document.createElement("button"), name = card.querySelector("h3").textContent;
+        grip.type = "button";
+        grip.className = "card-grip";
+        grip.textContent = "⠿";
+        grip.title = "Glisse pour déplacer";
+        grip.setAttribute("aria-label", `Déplacer ${name} (flèches gauche et droite au clavier)`);
+        grip.addEventListener("keydown", (e) => {
+          const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          const cards = shownCards(), from = cards.indexOf(card), to = from + step;
+          if (to < 0 || to >= cards.length) return;
+          [cards[from], cards[to]] = [cards[to], cards[from]];
+          save(cards);
+          grip.focus();
+        });
+        card.querySelector(".card-title-row").prepend(grip);
+      });
+    })();
 
     // Courbes animées en arrière-plan
     (() => {
