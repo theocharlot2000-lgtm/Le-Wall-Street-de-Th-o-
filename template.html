@@ -700,14 +700,43 @@ __STYLE_CSS__
       host.appendChild(wrapper);
     }
 
-    // TradingView ne propose ni le CAC 40 ni le MSCI World ici ; un nom inconnu afficherait le S&P 500 sans prévenir.
+    // Nouvelle carte TradingView (octobre 2026) : l'ancienne restait bloquée sur le S&P 500 quand on changeait d'onglet.
+    // Ni le CAC 40 ni le MSCI World n'y ont été trouvés ; un nom inconnu afficherait le S&P 500 sans prévenir.
+    let heatmapCode = "";                     // "" : pas encore demandé, "new" : nouvelle carte, "old" : ancienne en secours
+    let heatmapSource = "SPX500";
+    function loadHeatmapCode(langs) {
+      heatmapCode = "new";
+      const script = document.createElement("script");
+      script.type = "module";
+      script.src = `https://widgets.tradingview-widget.com/w/${langs[0]}/tv-heatmap.js`;
+      script.onerror = () => {
+        script.remove();
+        if (langs.length > 1) return loadHeatmapCode(langs.slice(1));
+        heatmapCode = "old";
+        renderHeatmap(heatmapSource);
+      };
+      document.head.appendChild(script);
+    }
     function renderHeatmap(source) {
-      mountWidget("tv-heatmap", "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js", {
-        exchanges: [], dataSource: source, grouping: "sector", blockSize: "market_cap_basic",
-        blockColor: "change", locale: "fr", symbolUrl: "", colorTheme: "dark", hasTopBar: true,
-        isDataSetEnabled: false, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false,
-        width: "100%", height: "100%"
-      });
+      heatmapSource = source;
+      if (heatmapCode === "old") {
+        mountWidget("tv-heatmap", "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js", {
+          exchanges: [], dataSource: source, grouping: "sector", blockSize: "market_cap_basic",
+          blockColor: "change", locale: "fr", symbolUrl: "", colorTheme: "dark", hasTopBar: true,
+          isDataSetEnabled: false, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false,
+          width: "100%", height: "100%"
+        });
+        return;
+      }
+      const map = document.createElement("tv-heatmap");
+      const settings = {
+        "heatmap-type": "stock", "data-source": source, grouping: "sector", "block-size": "market_cap_basic",
+        "block-color": "change", theme: "dark", "show-top-bar": ""
+      };
+      Object.entries(settings).forEach(([name, value]) => map.setAttribute(name, value));
+      map.style.cssText = "display:block;width:100%;height:100%";
+      document.getElementById("tv-heatmap").replaceChildren(map);
+      if (!heatmapCode) loadHeatmapCode(["fr", "en"]);
     }
 
     function renderCompareChart() {
