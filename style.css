@@ -1024,7 +1024,7 @@ summary.chg-line { cursor: var(--hand); }
 .thermo-card .hm-mini { flex: none; height: 88px; margin-top: 6px; }
 @media (min-width: 1700px) { .thermo-val { font-size: 17px; } }
 
-/* Même fond que « Pouls Sectoriel » : les courbes se devinent derrière le grand cadre, les cartes restent pleines */
+/* Fond de « Pouls Sectoriel », un peu plus transparent : les courbes se voient derrière le grand cadre, les cartes restent pleines */
 #pane-radar > .panel, #pane-events > .panel, #pane-zb > .panel, #pane-history > .panel, #pane-macro > .macro-box {
-  background: rgba(12, 22, 38, 0.88); backdrop-filter: blur(3px);
+  background: rgba(12, 22, 38, 0.68); backdrop-filter: blur(1px);
 }
