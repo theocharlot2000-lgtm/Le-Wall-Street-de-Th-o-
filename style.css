@@ -498,8 +498,6 @@ footer { text-align: center; margin-top: 28px; font-size: 12px; color: #64748b; 
   background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--yellow);
   border-radius: 9px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px;
 }
-/* Radar : le grand cadre laisse voir les courbes de fond, les cartes restent pleines */
-#pane-radar .panel { background: rgba(7, 17, 31, 0.35); }
 .radar-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .radar-author { font-size: 15px; font-weight: 800; color: var(--text); }
 .radar-handle { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--muted); }
@@ -1025,3 +1023,8 @@ summary.chg-line { cursor: var(--hand); }
 .thermo-month { font-size: 11.5px; color: var(--muted); }
 .thermo-card .hm-mini { flex: none; height: 88px; margin-top: 6px; }
 @media (min-width: 1700px) { .thermo-val { font-size: 17px; } }
+
+/* Le grand cadre laisse voir les courbes de fond, les cartes posées dessus restent pleines */
+#pane-radar > .panel, #pane-events > .panel, #pane-zb > .panel, #pane-history > .panel, #pane-macro > .macro-box { background: rgba(7, 17, 31, 0.35); }
+/* Ici les lignes prennent toute la largeur : pleines, elles cacheraient tout */
+#pane-events .ev-row, #pane-history .hist-item { background: rgba(9, 21, 38, 0.68); }
