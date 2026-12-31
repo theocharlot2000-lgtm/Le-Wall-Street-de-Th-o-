@@ -78,7 +78,7 @@ __STYLE_CSS__
         <button class="tv-tab" data-tab="pane-corr"><svg class="ico" aria-hidden="true"><use href="#ico-corr" /></svg>Corrélations</button>
         <p class="side-lbl">Marchés</p>
         <button class="tv-tab" data-tab="pane-macro"><svg class="ico" aria-hidden="true"><use href="#ico-key" /></svg>À retenir</button>
-        <button class="tv-tab" data-tab="pane-heatmap"><svg class="ico" aria-hidden="true"><use href="#ico-heatmap" /></svg>Heatmap S&amp;P 500</button>
+        <button class="tv-tab" data-tab="pane-heatmap"><svg class="ico" aria-hidden="true"><use href="#ico-heatmap" /></svg>Heatmap</button>
         <button class="tv-tab" data-tab="pane-calendar"><svg class="ico" aria-hidden="true"><use href="#ico-calendar" /></svg>Calendrier Économique</button>
         <button class="tv-tab" data-tab="pane-radar"><svg class="ico" aria-hidden="true"><use href="#ico-radar" /></svg>Radar Influence</button>
         <button class="tv-tab" data-tab="pane-zb"><svg class="ico" aria-hidden="true"><use href="#ico-zone" /></svg>Zonebourse</button>
@@ -280,7 +280,13 @@ __STYLE_CSS__
     <div id="pane-heatmap" class="tab-pane">
       <div class="panel">
         <div class="panel-bar">
-          <span><svg class="ico" aria-hidden="true"><use href="#ico-heatmap" /></svg>Heatmap S&amp;P 500 (Secteurs &amp; Capitalisations)</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#ico-heatmap" /></svg>Heatmap</span>
+          <div class="flt-group" id="heatmap-filters">
+            <button type="button" class="flt-btn active" data-source="SPX500" aria-pressed="true">S&amp;P 500</button>
+            <button type="button" class="flt-btn" data-source="NASDAQ100" aria-pressed="false">Nasdaq 100</button>
+            <button type="button" class="flt-btn" data-source="AllFR" aria-pressed="false">France</button>
+            <button type="button" class="flt-btn" data-source="AllWorld" aria-pressed="false">Monde</button>
+          </div>
           <span class="sym">TradingView Live</span>
         </div>
         <div id="tv-heatmap" class="widget-tall"></div>
@@ -694,6 +700,16 @@ __STYLE_CSS__
       host.appendChild(wrapper);
     }
 
+    // TradingView ne propose ni le CAC 40 ni le MSCI World ici ; un nom inconnu afficherait le S&P 500 sans prévenir.
+    function renderHeatmap(source) {
+      mountWidget("tv-heatmap", "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js", {
+        exchanges: [], dataSource: source, grouping: "sector", blockSize: "market_cap_basic",
+        blockColor: "change", locale: "fr", symbolUrl: "", colorTheme: "dark", hasTopBar: true,
+        isDataSetEnabled: false, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false,
+        width: "100%", height: "100%"
+      });
+    }
+
     function renderCompareChart() {
       if (!COMPARE_DATA.length || typeof Chart === "undefined") return;
       const picked = COMPARE_DATA.filter((s) => compareSelected.has(s.name));
@@ -872,12 +888,7 @@ __STYLE_CSS__
 
       if (tabId === "pane-heatmap" && !heatmapMounted) {
         heatmapMounted = true;
-        mountWidget("tv-heatmap", "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js", {
-          exchanges: [], dataSource: "SPX500", grouping: "sector", blockSize: "market_cap_basic",
-          blockColor: "change", locale: "fr", symbolUrl: "", colorTheme: "dark", hasTopBar: true,
-          isDataSetEnabled: false, isZoomEnabled: true, hasSymbolTooltip: true, isMonoSize: false,
-          width: "100%", height: "100%"
-        });
+        renderHeatmap("SPX500");
       }
       if (tabId === "pane-calendar" && !calendarMounted) {
         calendarMounted = true;
@@ -903,6 +914,13 @@ __STYLE_CSS__
       });
     });
 
+    document.querySelectorAll("#heatmap-filters .flt-btn").forEach((btn, _, all) => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("active")) return;
+        all.forEach((b) => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", b === btn); });
+        renderHeatmap(btn.dataset.source);
+      });
+    });
     document.querySelectorAll("#news-mode-filters .flt-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeNewsMode = btn.dataset.mode;
