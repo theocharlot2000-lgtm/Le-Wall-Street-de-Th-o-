@@ -33,7 +33,10 @@
     "price_at_signal": 59.2,
     "currency": " $",
     "entry_date": "2026-12-23",
-    "entry_price": 58.0
+    "entry_price": 58.0,
+    "ret_1s": -4.28,
+    "exit_1s": "2026-12-31",
+    "spx_1s": -1.53
   },
   {
     "date": "2026-12-23",
@@ -53,7 +56,10 @@
     "price_at_signal": 141.44,
     "currency": " $",
     "entry_date": "2026-12-23",
-    "entry_price": 140.81
+    "entry_price": 140.81,
+    "ret_1s": -4.23,
+    "exit_1s": "2026-12-31",
+    "spx_1s": -1.53
   },
   {
     "date": "2026-12-23",
@@ -341,7 +347,9 @@
     "ticker": "INTC",
     "action": "vendre",
     "price_at_signal": 56.57,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-31",
+    "entry_price": 55.52
   },
   {
     "date": "2026-12-31",
@@ -357,7 +365,9 @@
     "ticker": "ORCL",
     "action": "vendre",
     "price_at_signal": 113.42,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-31",
+    "entry_price": 111.04
   },
   {
     "date": "2026-12-31",
@@ -365,7 +375,9 @@
     "ticker": "TSM",
     "action": "acheter",
     "price_at_signal": 341.38,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-31",
+    "entry_price": 339.09
   },
   {
     "date": "2026-12-31",
@@ -389,7 +401,9 @@
     "ticker": "PPTA",
     "action": "vendre",
     "price_at_signal": 15.49,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-31",
+    "entry_price": 15.58
   },
   {
     "date": "2026-12-31",
@@ -397,7 +411,9 @@
     "ticker": "QBTS",
     "action": "vendre",
     "price_at_signal": 8.81,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-31",
+    "entry_price": 8.45
   },
   {
     "date": "2026-12-31",
@@ -405,7 +421,9 @@
     "ticker": "PANW",
     "action": "vendre",
     "price_at_signal": 522.92,
-    "currency": " $"
+    "currency": " $",
+    "entry_date": "2026-12-31",
+    "entry_price": 514.17
   },
   {
     "date": "2026-12-31",
@@ -437,6 +455,118 @@
     "ticker": "LR.PA",
     "action": "acheter",
     "price_at_signal": 138.5,
+    "currency": " €"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Intel",
+    "ticker": "INTC",
+    "action": "vendre",
+    "price_at_signal": 55.52,
+    "currency": " $"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Safran",
+    "ticker": "SAF.PA",
+    "action": "acheter",
+    "price_at_signal": 330.7,
+    "currency": " €"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Oracle",
+    "ticker": "ORCL",
+    "action": "vendre",
+    "price_at_signal": 111.04,
+    "currency": " $"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "TSMC",
+    "ticker": "TSM",
+    "action": "acheter",
+    "price_at_signal": 339.09,
+    "currency": " $"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Siemens",
+    "ticker": "SIE.DE",
+    "action": "acheter",
+    "price_at_signal": 266.65,
+    "currency": " €"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Dassault Aviation",
+    "ticker": "AM.PA",
+    "action": "vendre",
+    "price_at_signal": 372.8,
+    "currency": " €"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Perpetua Resources",
+    "ticker": "PPTA",
+    "action": "vendre",
+    "price_at_signal": 15.58,
+    "currency": " $"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "D-Wave Quantum",
+    "ticker": "QBTS",
+    "action": "vendre",
+    "price_at_signal": 8.45,
+    "currency": " $"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Palo Alto Networks",
+    "ticker": "PANW",
+    "action": "vendre",
+    "price_at_signal": 514.17,
+    "currency": " $"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Stadler Rail",
+    "ticker": "SRAIL.SW",
+    "action": "acheter",
+    "price_at_signal": 32.46,
+    "currency": " CHF"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Engie",
+    "ticker": "ENGI.PA",
+    "action": "acheter",
+    "price_at_signal": 26.58,
+    "currency": " €"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Alstom",
+    "ticker": "ALO.PA",
+    "action": "vendre",
+    "price_at_signal": 9.29,
+    "currency": " €"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "Legrand",
+    "ticker": "LR.PA",
+    "action": "acheter",
+    "price_at_signal": 138.0,
+    "currency": " €"
+  },
+  {
+    "date": "2027-01-01",
+    "company": "WisdomTree Copper (cuivre)",
+    "ticker": "COPA.MI",
+    "action": "acheter",
+    "price_at_signal": 43.76,
     "currency": " €"
   }
 ]
