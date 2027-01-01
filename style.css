@@ -1025,7 +1025,7 @@ summary.chg-line { cursor: var(--hand); }
 @media (min-width: 1700px) { .thermo-val { font-size: 17px; } }
 
 /* Fond de « Pouls Sectoriel », un peu plus transparent : les courbes se voient derrière le grand cadre, les cartes restent pleines */
-#pane-robot > .panel, #pane-radar > .panel, #pane-events > .panel, #pane-zb > .panel, #pane-history > .panel, #pane-macro > .macro-box {
+#pane-finds > .panel, #pane-robot > .panel, #pane-radar > .panel, #pane-events > .panel, #pane-zb > .panel, #pane-history > .panel, #pane-macro > .macro-box {
   background: rgba(12, 22, 38, 0.68); backdrop-filter: blur(1px);
 }
 
@@ -1048,3 +1048,17 @@ summary.chg-line { cursor: var(--hand); }
 .rb-bar i { display: block; height: 100%; background: var(--rb); }
 .rb-wait { margin: 0; padding: 26px 16px; text-align: center; font-size: 14px; color: #cbd5e1; border: 1px dashed var(--border); border-radius: 10px; }
 .tool-note b { color: var(--text); }
+
+/* Opportunités */
+.op-grid { padding: 0; }
+.op-card b { color: var(--text); }
+.op-risk { margin: 0; padding: 8px 11px; border-left: 3px solid var(--red); border-radius: 5px; background: rgba(248, 113, 113, 0.08); font-size: 13px; line-height: 1.5; color: #cbd5e1; }
+.op-add { align-self: flex-start; margin-top: auto; }
+.op-add:disabled { opacity: 0.6; cursor: default; }
+.op-h { margin: 6px 0 0; font-size: 16px; color: var(--text); }
+.op-total { margin: 0; font-size: 14px; line-height: 1.55; color: #cbd5e1; }
+.op-total b { color: var(--text); }
+.op-past { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 0 24px; font-size: 13.5px; color: #cbd5e1; }
+.op-past li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--border); }
+.op-total .pos, .op-past .pos { color: var(--green); } .op-total .neg, .op-past .neg { color: var(--red); }
+@media (min-width: 1024px) { .op-risk { font-size: 14.5px; } }

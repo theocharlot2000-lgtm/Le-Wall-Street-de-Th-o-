@@ -1,6 +1,7 @@
 import os
 from functools import partial
 
+import opportunites
 import robot
 from watchlist_resolver import resolve_and_save_watchlist
 from ai_engine import (
@@ -186,6 +187,13 @@ def main() -> None:
     save_signal_history(history)
     track_record = evaluate_live_track_record(history, market_data, now.date())
 
+    finds = None
+    try:
+        finds = opportunites.update(now, WATCHLIST, series_by_ticker.get(SPX_TICKER, []), opportunites.load())
+        opportunites.save(finds)
+    except Exception as e:  # cet onglet ne doit jamais bloquer le terminal ni l'e-mail
+        print(f"Opportunités indisponibles ({type(e).__name__} : {e}).")
+
     robot_state = None
     try:
         robot_state = robot.update(market_data, {n: c.get("sector") for n, c in WATCHLIST.items()}, now, robot.load())
@@ -221,6 +229,7 @@ def main() -> None:
         changes=changes,
         zonebourse=zonebourse,
         robot_state=robot_state,
+        finds=finds,
         simulator=build_simulator_data(market_data, series_by_ticker.get(SPX_TICKER, []), fetch_close_series),
     )
     with open("site/index.html", "w", encoding="utf-8") as f:
