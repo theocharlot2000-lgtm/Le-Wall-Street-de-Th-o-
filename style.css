@@ -1025,6 +1025,26 @@ summary.chg-line { cursor: var(--hand); }
 @media (min-width: 1700px) { .thermo-val { font-size: 17px; } }
 
 /* Fond de « Pouls Sectoriel », un peu plus transparent : les courbes se voient derrière le grand cadre, les cartes restent pleines */
-#pane-radar > .panel, #pane-events > .panel, #pane-zb > .panel, #pane-history > .panel, #pane-macro > .macro-box {
+#pane-robot > .panel, #pane-radar > .panel, #pane-events > .panel, #pane-zb > .panel, #pane-history > .panel, #pane-macro > .macro-box {
   background: rgba(12, 22, 38, 0.68); backdrop-filter: blur(1px);
 }
+
+/* Robot test */
+.rb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+.rb-card { background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--rb); border-radius: 10px; padding: 14px 16px; }
+.rb-prudent { --rb: #facc15; } .rb-cassecou { --rb: #f87171; } .rb-sp { --rb: #60a5fa; }
+.rb-card h3 { margin: 0; font-size: 16px; color: var(--text); }
+.rb-card p { margin: 6px 0 0; line-height: 1.5; }
+.rb-how, .rb-small { font-size: 12.5px; color: var(--muted); }
+.rb-state { font-size: 13.5px; color: #cbd5e1; }
+.rb-big { font-size: 28px; font-weight: 800; color: var(--text); }
+.rb-big span { font-size: 16px; }
+.rb-card .pos { color: var(--green); } .rb-card .neg { color: var(--red); }
+.rb-list, .rb-chances { list-style: none; margin: 4px 0 0; padding: 0; font-size: 13.5px; color: #cbd5e1; }
+.rb-list li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--border); }
+.rb-chances li { display: grid; grid-template-columns: 70px 1fr 44px; align-items: center; gap: 10px; padding: 3px 0; }
+.rb-chances b { text-align: right; color: var(--text); }
+.rb-bar { height: 8px; border-radius: 4px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+.rb-bar i { display: block; height: 100%; background: var(--rb); }
+.rb-wait { margin: 0; padding: 26px 16px; text-align: center; font-size: 14px; color: #cbd5e1; border: 1px dashed var(--border); border-radius: 10px; }
+.tool-note b { color: var(--text); }

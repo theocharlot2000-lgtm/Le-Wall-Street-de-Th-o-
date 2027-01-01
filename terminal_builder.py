@@ -2,6 +2,7 @@ import html
 import json
 import os
 
+import robot
 from analytics import build_correlation_pane_html, build_regime_banner_html
 from cache_manager import stale_text
 from config import GH_REPO, WATCHLIST, format_price
@@ -402,6 +403,7 @@ def build_terminal_html(
     changes: str = "",
     simulator: dict | None = None,
     zonebourse: dict | None = None,
+    robot_state: dict | None = None,
     template_path: str = "template.html",
     style_path: str = "style.css",
 ) -> str:
@@ -804,6 +806,8 @@ def build_terminal_html(
         .replace("__REGIME_BAR__", regime_bar_html)
         .replace("__SECTOR_BAR__", sector_bar_html)
         .replace("__MACRO_BOX__", macro_box_html)
+        .replace("__ROBOT_PANE__", robot.page_html(robot_state))
+        .replace("__ROBOT_JSON__", _json_script((robot_state or {}).get("courbe", [])))
         .replace("__TRACK_RECORD_PANE__", track_record_pane_html)
         .replace("__RADAR_X_PANE__", radar_x_pane_html)
         .replace("__CORR_PANE__", corr_pane_html)

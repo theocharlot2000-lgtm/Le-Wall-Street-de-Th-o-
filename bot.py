@@ -1,6 +1,7 @@
 import os
 from functools import partial
 
+import robot
 from watchlist_resolver import resolve_and_save_watchlist
 from ai_engine import (
     SPX_TICKER,
@@ -185,6 +186,15 @@ def main() -> None:
     save_signal_history(history)
     track_record = evaluate_live_track_record(history, market_data, now.date())
 
+    robot_state = None
+    try:
+        robot_state = robot.update(market_data, {n: c.get("sector") for n, c in WATCHLIST.items()}, now, robot.load())
+        if robot_state:
+            robot.save(robot_state)
+            print("Robot test (argent fictif) : " + ", ".join(f"{k} {r['argent']:.0f} €" for k, r in robot_state["robots"].items()) + f", séance du {robot_state['dernier']}.")
+    except Exception as e:  # un jeu ne doit jamais bloquer le terminal ni l'e-mail
+        print(f"Robot test indisponible ({type(e).__name__} : {e}).")
+
     print("Génération du Terminal Web Pro (sans données privées)...")
     os.makedirs("site", exist_ok=True)
     generate_pwa_assets("site")
@@ -210,6 +220,7 @@ def main() -> None:
         updated_str,
         changes=changes,
         zonebourse=zonebourse,
+        robot_state=robot_state,
         simulator=build_simulator_data(market_data, series_by_ticker.get(SPX_TICKER, []), fetch_close_series),
     )
     with open("site/index.html", "w", encoding="utf-8") as f:
