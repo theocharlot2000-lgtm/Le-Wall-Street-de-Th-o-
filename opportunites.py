@@ -59,8 +59,10 @@ def fetch_news(today: date) -> dict[str, list[dict]]:
     hours = 84 if today.weekday() == 0 else 48   # le lundi, on reprend aussi le week-end
     news = {}
     for kind, queries in QUERIES.items():
-        # Une moitié par langue : sinon la première recherche prend toutes les places
-        news[kind] = [art for q in queries for art in _collect_topic_feeds([q], hours=hours, max_items=8)]
+        # « when: » : sans lui, Google renvoie surtout de vieux articles. Une recherche par langue, pour que chacune ait sa part.
+        recent = [(f"{text} when:{-(-hours // 24)}d", lang) for text, lang in queries]
+        news[kind] = [art for q in recent for art in _collect_topic_feeds([q], hours=hours, max_items=10)]
+    print("Opportunités, articles lus : " + ", ".join(f"{kind} {len(arts)}" for kind, arts in news.items()) + ".")
     return news
 
 
