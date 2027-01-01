@@ -1,5 +1,5 @@
 {
-  "updated_str": "01/01/2027 à 23h31",
+  "updated_str": "01/01/2027 à 23h44",
   "thermometer": [
     {
       "label": "VIX",
@@ -8853,7 +8853,7 @@
         },
         {
           "d": "2026-01-02",
-          "p": 662663.69
+          "p": 662663.75
         },
         {
           "d": "2026-01-05",
@@ -8865,15 +8865,15 @@
         },
         {
           "d": "2026-01-07",
-          "p": 726287.25
+          "p": 726287.31
         },
         {
           "d": "2026-01-08",
-          "p": 739990.88
+          "p": 739990.75
         },
         {
           "d": "2026-01-09",
-          "p": 728245.0
+          "p": 728244.94
         },
         {
           "d": "2026-01-12",
@@ -8881,11 +8881,11 @@
         },
         {
           "d": "2026-01-13",
-          "p": 722372.0
+          "p": 722371.94
         },
         {
           "d": "2026-01-14",
-          "p": 726287.25
+          "p": 726287.31
         },
         {
           "d": "2026-01-15",
@@ -8893,11 +8893,11 @@
         },
         {
           "d": "2026-01-16",
-          "p": 739990.88
+          "p": 739990.75
         },
         {
           "d": "2026-01-19",
-          "p": 747821.44
+          "p": 747821.38
         },
         {
           "d": "2026-01-20",
@@ -8905,11 +8905,11 @@
         },
         {
           "d": "2026-01-21",
-          "p": 724329.56
+          "p": 724329.62
         },
         {
           "d": "2026-01-22",
-          "p": 739011.94
+          "p": 739012.0
         },
         {
           "d": "2026-01-23",
@@ -8921,11 +8921,11 @@
         },
         {
           "d": "2026-01-27",
-          "p": 783059.0
+          "p": 783059.06
         },
         {
           "d": "2026-01-28",
-          "p": 823190.81
+          "p": 823190.88
         },
         {
           "d": "2026-01-29",
@@ -8945,15 +8945,15 @@
         },
         {
           "d": "2026-02-04",
-          "p": 880941.44
+          "p": 880941.38
         },
         {
           "d": "2026-02-05",
-          "p": 824169.69
+          "p": 824169.62
         },
         {
           "d": "2026-02-06",
-          "p": 821233.25
+          "p": 821233.19
         },
         {
           "d": "2026-02-09",
@@ -8961,7 +8961,7 @@
         },
         {
           "d": "2026-02-10",
-          "p": 857449.62
+          "p": 857449.69
         },
         {
           "d": "2026-02-11",
@@ -8969,19 +8969,19 @@
         },
         {
           "d": "2026-02-12",
-          "p": 869195.56
+          "p": 869195.5
         },
         {
           "d": "2026-02-13",
-          "p": 861365.0
+          "p": 861364.88
         },
         {
           "d": "2026-02-19",
-          "p": 875068.44
+          "p": 875068.56
         },
         {
           "d": "2026-02-20",
-          "p": 928903.75
+          "p": 928903.88
         },
         {
           "d": "2026-02-23",
@@ -8989,15 +8989,15 @@
         },
         {
           "d": "2026-02-24",
-          "p": 983718.0
+          "p": 983717.94
         },
         {
           "d": "2026-02-25",
-          "p": 996442.69
+          "p": 996442.62
         },
         {
           "d": "2026-02-26",
-          "p": 1077712.38
+          "p": 1077712.25
         },
         {
           "d": "2026-02-27",
@@ -9009,15 +9009,15 @@
         },
         {
           "d": "2026-03-04",
-          "p": 832554.88
+          "p": 832554.81
         },
         {
           "d": "2026-03-05",
-          "p": 922772.88
+          "p": 922772.81
         },
         {
           "d": "2026-03-06",
-          "p": 906102.06
+          "p": 906102.12
         },
         {
           "d": "2026-03-09",
@@ -9025,23 +9025,23 @@
         },
         {
           "d": "2026-03-10",
-          "p": 919830.94
+          "p": 919830.88
         },
         {
           "d": "2026-03-11",
-          "p": 936501.62
+          "p": 936501.56
         },
         {
           "d": "2026-03-12",
-          "p": 911985.88
+          "p": 911985.94
         },
         {
           "d": "2026-03-13",
-          "p": 892373.31
+          "p": 892373.25
         },
         {
           "d": "2026-03-16",
-          "p": 955133.56
+          "p": 955133.62
         },
         {
           "d": "2026-03-17",
@@ -9049,15 +9049,15 @@
         },
         {
           "d": "2026-03-18",
-          "p": 1035545.31
+          "p": 1035545.25
         },
         {
           "d": "2026-03-19",
-          "p": 993378.19
+          "p": 993378.12
         },
         {
           "d": "2026-03-20",
-          "p": 987494.38
+          "p": 987494.44
         },
         {
           "d": "2026-03-23",
@@ -9065,11 +9065,11 @@
         },
         {
           "d": "2026-03-24",
-          "p": 966901.19
+          "p": 966901.12
         },
         {
           "d": "2026-03-25",
-          "p": 975726.81
+          "p": 975726.75
         },
         {
           "d": "2026-03-26",
@@ -9089,7 +9089,7 @@
         },
         {
           "d": "2026-04-01",
-          "p": 879625.06
+          "p": 879625.12
         },
         {
           "d": "2026-04-02",
@@ -9101,35 +9101,35 @@
         },
         {
           "d": "2026-04-06",
-          "p": 868838.19
+          "p": 868838.12
         },
         {
           "d": "2026-04-07",
-          "p": 898257.12
+          "p": 898257.06
         },
         {
           "d": "2026-04-08",
-          "p": 1012990.81
+          "p": 1012990.75
         },
         {
           "d": "2026-04-09",
-          "p": 978668.69
+          "p": 978668.75
         },
         {
           "d": "2026-04-10",
-          "p": 1007107.0
+          "p": 1007106.94
         },
         {
           "d": "2026-04-13",
-          "p": 1019855.19
+          "p": 1019855.12
         },
         {
           "d": "2026-04-14",
-          "p": 1081634.88
+          "p": 1081634.75
         },
         {
           "d": "2026-04-15",
-          "p": 1113995.75
+          "p": 1113995.62
         },
         {
           "d": "2026-04-16",
@@ -9137,7 +9137,7 @@
         },
         {
           "d": "2026-04-17",
-          "p": 1106150.5
+          "p": 1106150.62
         },
         {
           "d": "2026-04-20",
@@ -9193,11 +9193,11 @@
         },
         {
           "d": "2026-05-11",
-          "p": 1843584.25
+          "p": 1843584.5
         },
         {
           "d": "2026-05-12",
-          "p": 1799456.12
+          "p": 1799456.0
         },
         {
           "d": "2026-05-13",
@@ -9209,7 +9209,7 @@
         },
         {
           "d": "2026-05-15",
-          "p": 1783766.0
+          "p": 1783765.88
         },
         {
           "d": "2026-05-18",
@@ -9217,11 +9217,11 @@
         },
         {
           "d": "2026-05-19",
-          "p": 1711199.38
+          "p": 1711199.25
         },
         {
           "d": "2026-05-20",
-          "p": 1711199.38
+          "p": 1711199.25
         },
         {
           "d": "2026-05-21",
@@ -9229,11 +9229,11 @@
         },
         {
           "d": "2026-05-22",
-          "p": 1903402.75
+          "p": 1903402.88
         },
         {
           "d": "2026-05-26",
-          "p": 2012252.62
+          "p": 2012252.75
         },
         {
           "d": "2026-05-27",
@@ -17685,7 +17685,7 @@
         },
         {
           "d": "2026-01-02",
-          "p": 125910.52
+          "p": 125910.51
         },
         {
           "d": "2026-01-05",
@@ -17693,7 +17693,7 @@
         },
         {
           "d": "2026-01-06",
-          "p": 136100.94
+          "p": 136100.92
         },
         {
           "d": "2026-01-07",
@@ -17705,7 +17705,7 @@
         },
         {
           "d": "2026-01-09",
-          "p": 136198.92
+          "p": 136198.91
         },
         {
           "d": "2026-01-12",
@@ -17713,15 +17713,15 @@
         },
         {
           "d": "2026-01-13",
-          "p": 134827.14
+          "p": 134827.12
         },
         {
           "d": "2026-01-14",
-          "p": 137472.7
+          "p": 137472.72
         },
         {
           "d": "2026-01-15",
-          "p": 141000.19
+          "p": 141000.17
         },
         {
           "d": "2026-01-16",
@@ -17733,7 +17733,7 @@
         },
         {
           "d": "2026-01-20",
-          "p": 142273.97
+          "p": 142273.98
         },
         {
           "d": "2026-01-21",
@@ -17741,7 +17741,7 @@
         },
         {
           "d": "2026-01-22",
-          "p": 149230.91
+          "p": 149230.89
         },
         {
           "d": "2026-01-23",
@@ -17757,7 +17757,7 @@
         },
         {
           "d": "2026-01-28",
-          "p": 159127.38
+          "p": 159127.36
         },
         {
           "d": "2026-01-29",
@@ -17765,11 +17765,11 @@
         },
         {
           "d": "2026-01-30",
-          "p": 157265.64
+          "p": 157265.66
         },
         {
           "d": "2026-02-02",
-          "p": 147369.17
+          "p": 147369.19
         },
         {
           "d": "2026-02-03",
@@ -17797,7 +17797,7 @@
         },
         {
           "d": "2026-02-11",
-          "p": 164418.56
+          "p": 164418.55
         },
         {
           "d": "2026-02-12",
@@ -17809,11 +17809,11 @@
         },
         {
           "d": "2026-02-19",
-          "p": 186171.17
+          "p": 186171.19
         },
         {
           "d": "2026-02-20",
-          "p": 186269.16
+          "p": 186269.17
         },
         {
           "d": "2026-02-23",
@@ -17829,11 +17829,11 @@
         },
         {
           "d": "2026-02-26",
-          "p": 213606.94
+          "p": 213606.92
         },
         {
           "d": "2026-02-27",
-          "p": 212137.17
+          "p": 212137.16
         },
         {
           "d": "2026-03-03",
@@ -17845,15 +17845,15 @@
         },
         {
           "d": "2026-03-05",
-          "p": 187738.95
+          "p": 187738.94
         },
         {
           "d": "2026-03-06",
-          "p": 184407.45
+          "p": 184407.44
         },
         {
           "d": "2026-03-09",
-          "p": 170003.69
+          "p": 170003.7
         },
         {
           "d": "2026-03-10",
@@ -17861,7 +17861,7 @@
         },
         {
           "d": "2026-03-11",
-          "p": 186171.17
+          "p": 186171.19
         },
         {
           "d": "2026-03-12",
@@ -17877,7 +17877,7 @@
         },
         {
           "d": "2026-03-17",
-          "p": 189992.58
+          "p": 189992.59
         },
         {
           "d": "2026-03-18",
@@ -17889,11 +17889,11 @@
         },
         {
           "d": "2026-03-20",
-          "p": 195381.77
+          "p": 195381.75
         },
         {
           "d": "2026-03-23",
-          "p": 182545.75
+          "p": 182545.73
         },
         {
           "d": "2026-03-24",
@@ -17901,7 +17901,7 @@
         },
         {
           "d": "2026-03-25",
-          "p": 185191.33
+          "p": 185191.34
         },
         {
           "d": "2026-03-26",
@@ -22439,7 +22439,7 @@
         },
         {
           "d": "2026-05-06",
-          "p": 423.21
+          "p": 423.22
         },
         {
           "d": "2026-05-07",
@@ -60542,9 +60542,9 @@
       "handle": "@realDonaldTrump",
       "category": "Géopolitique",
       "impact_level": "fort",
-      "headline": "Hausse des tarifs douaniers sur les automobiles canadiennes à 35%",
-      "quote": "Donald Trump a annoncé une augmentation significative des droits de douane sur les véhicules importés du Canada.",
-      "market_impact": "Cette mesure protectionniste risque de perturber les chaînes d'approvisionnement nord-américaines et d'accroître les tensions commerciales avec le Canada.",
+      "headline": "Hausse des droits de douane sur les automobiles canadiennes à 35%",
+      "quote": "Donald Trump a annoncé une augmentation significative des tarifs douaniers sur les véhicules importés du Canada.",
+      "market_impact": "Cette mesure protectionniste risque de déstabiliser les chaînes d'approvisionnement nord-américaines et d'accroître les tensions commerciales avec le Canada, pesant sur les constructeurs automobiles.",
       "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPRmNfbnd3eG1TMmhwSzdTd0NCZWRENjUtYmxHaVBySmoxckF6bFhXa0dublZNcWRXNXlsZmxMQUpGUXVFaWRRMzdYT053eFRxLU9hX2RFbGZHSHFoMUttZ1FDXzZCT0JoVnAzTGRteU5iOHpmNVEyWWtjUkI3NUJPblhuOEsyYTJ4QnFxWmRJcEVLXzRhM0xlQWxxUXNRU0xwUjZUaVpoN2dDYk9MemFB?oc=5"
     },
     {
@@ -60552,19 +60552,19 @@
       "handle": "Président de la Chine",
       "category": "Géopolitique",
       "impact_level": "fort",
-      "headline": "Xi Jinping réitère son appel à la réunification avec Taïwan",
-      "quote": "Dans son discours du Nouvel An, le dirigeant chinois a exhorté les Taïwanais à soutenir la réunification avec la Chine continentale.",
-      "market_impact": "Ces déclarations ravivent les craintes géopolitiques dans le détroit de Taïwan, impactant potentiellement la stabilité des marchés asiatiques et le secteur des semi-conducteurs.",
+      "headline": "Xi Jinping réaffirme la volonté de réunification avec Taïwan",
+      "quote": "Dans son discours du Nouvel An, Xi Jinping a exhorté les Taïwanais à soutenir la réunification avec la Chine continentale.",
+      "market_impact": "Ces déclarations ravivent les craintes géopolitiques dans la région Indo-Pacifique, augmentant la prime de risque sur les actifs taïwanais et le secteur des semi-conducteurs.",
       "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPOFR6Y2VCOE9Zci0wUklKMjBpLUJpZkZ0ZmRPT0JFcmprWUtEMkZhM2JPa2VoUkkzdWR3akVQbTNsWlVFZUVWTnNyWXdKQ2ZzWGlWbkpYend3ZTNwYTVWTHdnYzBSTWlSTWR3ZXZ5QjVSb0hKTXhfbENjdG9fTzNJQlRHUGxaeTFHcFN0b2dNQ0Q1dmRTSmx1ajZkLVlxNlFsVVV5Znp6RTkySmw4UG44NlB30gG3AUFVX3lxTE9wcVNnMEMyczN1TExZYjRQRVFIaXQ1THc1LTZyRHpOR01ySjdFY3pIaVpWYzRSaEhCc0VRNGtsLU1nRzlfYTMzam12dmJtcGpHcUxsWFBWOFNtOFNlM1BoWFdXdTBTTml5T0lGZkEwLVVtTUNVdGJxLTVhWkdOb09nMlBrUVp6SlplOWR5LVdwZFhqNnd1TVU0TUpWUkg2dk1pRXV1bzlWZWprTjY4TWxkVmlWWTBkbw?oc=5"
     },
     {
       "person": "Donald Trump",
       "handle": "@realDonaldTrump",
-      "category": "Géopolitique",
+      "category": "Politique",
       "impact_level": "fort",
-      "headline": "Législation imminente sur les restrictions d'exportation de puces vers la Chine",
-      "quote": "Les restrictions américaines sur les puces électroniques vers la Chine sont en passe de devenir loi.",
-      "market_impact": "Cette décision renforce les tensions commerciales technologiques et menace les revenus des fabricants de semi-conducteurs exposés au marché chinois.",
+      "headline": "Les restrictions américaines sur les puces vers la Chine deviennent loi",
+      "quote": "Les nouvelles régulations américaines sur l'exportation de semi-conducteurs vers la Chine sont sur le point d'être légiférées.",
+      "market_impact": "Cette législation durcit la guerre technologique, forçant les entreprises du secteur à revoir leurs stratégies d'exportation et impactant les revenus des fabricants de puces.",
       "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPUGkxZzlfdE9kQkx0d01taGduM05ZVU9vS1M3QkloeldPVGVUNmNPMjd5VTR1LVd4ZVFUS2NtajFENnV6YXFUcXdYT1FFV000bmFiRGx1MlJJRFZFc3FJejg4SHRpdjhiVmxkVGtqcUpGUkNERlExSlNfcDFaVmlJZU92Y3JyUWpiTTZtODlVRW9Ed1RFQy1VUjFzanEtZnpPYXBIWWE3dEpZSmJ5VGtKN3NjczJPVFhQMEE?oc=5"
     },
     {
@@ -60572,39 +60572,39 @@
       "handle": "PDG OpenAI",
       "category": "Science & Tech",
       "impact_level": "moyen",
-      "headline": "Appel à la régulation face à des modèles d'IA surhumains",
-      "quote": "Sam Altman affirme que les modèles d'IA sont désormais plus intelligents que les humains sur des aspects cruciaux et appelle à une régulation.",
-      "market_impact": "Cet appel souligne la pression croissante pour un cadre législatif strict, ce qui pourrait ralentir le déploiement commercial de l'IA générative.",
+      "headline": "Altman appelle à la régulation face à des IA dépassant l'humain",
+      "quote": "Sam Altman estime que les modèles d'IA sont désormais plus intelligents que les humains sur des points cruciaux et nécessite une régulation.",
+      "market_impact": "Cet appel renforce la pression sur les législateurs pour encadrer le développement de l'IA, ce qui pourrait ralentir les cycles d'innovation des géants technologiques.",
       "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQQkJqLXZKWFRwQlU3M1htNUM3US1Uc3BLRExVb1Z3aWwtSFJDMnNsY1Y1dlNGT3A5UkE1d2hBUTRZTHJEQjNJVmVmdWJISVF3LWxPLS1Wall1NTJGa0w2WUhHQU5NbThkeWUwdUhRZGI4Y1VFV2xIRVFYalpMNXNzeHo1d295QQ?oc=5"
-    },
-    {
-      "person": "Jensen Huang",
-      "handle": "PDG NVIDIA",
-      "category": "Marchés",
-      "impact_level": "moyen",
-      "headline": "Incertitude majeure sur la gouvernance de NVIDIA",
-      "quote": "Le conseil d'administration de NVIDIA a déclaré ne pas avoir l'intention de réintégrer Jensen Huang.",
-      "market_impact": "Cette crise de gouvernance crée une instabilité importante pour les investisseurs et pourrait entraîner une forte volatilité sur le titre NVIDIA.",
-      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOcWtjSE1NZ0dlck9UMFF1eUxQUGZLU09CRmY3TGZZcmQ3cFVKbWhlVjNoSFB2eTE1VzFZWDN1bEJwaFNURFgxZVBCMFNzSXJtbDhDRW1OTXp4YWNKRy00b3hlam40OWx3X3RWN2FQM3QteDdGbTNfR2R0TUoxVEdmcXJTRTIzZ25aOFFDSGFHVG40Y1d2dEM5VHBNWnBlZXBHcmNxYWloYUVjNDTSAbABQVVfeXFMTmhESzlMa1ljNzgyd3A5Wmd5QlhYQVBER094Y1RDeDRWZVJJZWxNUUl5NU1Sem1fcnZaNnhsQWlfNXJZT21iQnJfeFppcjJId3J6d1VnVHVJXzBrZE9LSllWc0UzSkUzRjNuSFNQazhNVUJYbndYanZNVUkxQmw0Z25RUlp1SjRNWFhnalVFTXJBVVpSVjVoSDR2TlJ6ZEozYU9LSFBJSl9KVnlIXzlCaV8?oc=5"
     },
     {
       "person": "Elon Musk",
       "handle": "@elonmusk",
       "category": "Science & Tech",
       "impact_level": "moyen",
-      "headline": "Ouverture du modèle Grok pour la recherche concurrentielle",
-      "quote": "Elon Musk a annoncé que SpaceX ne restreindrait pas l'utilisation de son modèle Grok dans la recherche en IA par des concurrents.",
-      "market_impact": "Cette stratégie d'ouverture pourrait accélérer le développement technologique global tout en modifiant la dynamique concurrentielle du secteur de l'IA.",
+      "headline": "SpaceX n'imposera aucune limite à l'utilisation de son modèle Grok",
+      "quote": "Elon Musk a déclaré que SpaceX ne restreindrait pas l'usage de son modèle d'IA Grok dans le cadre de recherches concurrentes.",
+      "market_impact": "Cette stratégie d'ouverture vise à accélérer l'adoption de Grok, intensifiant la concurrence sur le marché de l'IA générative face à OpenAI et Google.",
       "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOUUx2amRNcGRRX3BaaDFxcmR3QnlZSXhYZFhWVndHa21fSkVXaExmV2xWOHA2NHlyWWpVZTRJQnNnT1NIUVNram8tamRTSXJnU2dnaUQyWlBHZlZkeHB0YTNQd1RfY0JVS0I4ZEVyN2pxXzluSjk4b0ZlMEppRllTdzJTYXVBa2l1VjY5dUJZVHQ0NHVleWlsMWMyZTVvWGNE?oc=5"
+    },
+    {
+      "person": "Jensen Huang",
+      "handle": "PDG NVIDIA",
+      "category": "Marchés",
+      "impact_level": "moyen",
+      "headline": "Jensen Huang cède 126 millions de dollars en actions Nvidia",
+      "quote": "Le PDG de Nvidia a fait don d'une valeur de 126 millions de dollars en actions de l'entreprise en une seule journée.",
+      "market_impact": "Bien que philanthropique, ce mouvement massif d'actions par le dirigeant est scruté par les investisseurs pour évaluer sa confiance dans la valorisation actuelle du titre.",
+      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPcHFuYmRHeXNmekxwWE5ibEhvOFpZMWlhNDJBc1BBSG0wX1pabFlyUlVUbXIxdWp2SHg1a2JZYzYxWlM1RVlwN3BxQ2dfMjNMalU5ODJIQ2pOeTloZE1XSFhjbWc1Zko1Nm5SM2ZWNmlhTUdyYXVReXNGT01Nd0VHc2dtbXhMSUM2Q2hGRGFHcDA4YVlEZXA3TlpfSlRBdw?oc=5"
     },
     {
       "person": "C.C. Wei",
       "handle": "PDG TSMC",
-      "category": "Marchés",
+      "category": "Science & Tech",
       "impact_level": "moyen",
-      "headline": "TSMC rejette l'idée de raccourcis technologiques face à la concurrence",
-      "quote": "Le PDG de TSMC a affirmé qu'il n'existe aucun raccourci pour rivaliser avec ses capacités de production de puces.",
-      "market_impact": "Cette position réaffirme la domination technologique de TSMC, rassurant les investisseurs sur la pérennité de son avantage concurrentiel face aux autres fondeurs.",
+      "headline": "Le PDG de TSMC rejette les raccourcis technologiques de ses rivaux",
+      "quote": "C.C. Wei a affirmé qu'il n'existe aucun raccourci dans la fabrication de puces avancées, défendant la supériorité opérationnelle de TSMC.",
+      "market_impact": "Ces propos confortent la position dominante de TSMC sur le marché des fonderies de pointe face aux tentatives de rattrapage des concurrents.",
       "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxQcXN3SE9WNFpfQWE3N1FNa1NlV1VWUjJTMjNaSHFKMllXTjMzOUtiTHBUaVA1LXRKanUxdUp3TWdQUlN3Y2kzQjkxMG5zeVh5a0xsZS0yMTlNVnQ5MjVDaG5lWFBfSTkwN2J1eFctVHF6eVQxNWZ3eFFyR01ReENoWUlEMzJCT2RnU29aUV8zYmdtRnVkNjlPTzN3amlCX0JzNjhNelNnQjI4dHVzRzRyMjdkclNvcXMxSW5vLUFzbzBVZmhuYU1sek1PYURscm5oTGgwRGM1LXV5MkJmRGZtTDk4OUt3Q3NuMGR2dnByT3Frb25KVWlUa2YzRjlNVFZWdTVyTjYyTQ?oc=5"
     }
   ],
@@ -60732,11 +60732,6 @@
         "title": "Trump relève les droits de douane sur les -2-",
         "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOeDN4aUlFSk5XemljMlM5UXctWklUcndQSUttVThESUIybXRXNzhsQ0lVYmI5NzBJNmZZVDFPSHNsbnlWS3NBS3dkUVlqWUlza0Y0UzNyX1VhYlVHM0JpUHlrYVRzMVZTbml2d2RpazBzWGNOYVp1SURNMjBVeVloWXRsREZMaG5hV0NhT3pObVVEb2JqeW51bHN2X3g5M3VjeHdfZHNn?oc=5",
         "when": "2027-01-01T00:19:31+00:00"
-      },
-      {
-        "title": "B RILE526: Agenda Calendrier Financier et Publications de Résultats | RILYG | US05580M7939",
-        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBDeEgxdUhab294RGJDZ0p3WTY4eXgyYWVtWi0wcV96SlA2d3lzLTlMbldBTHZqcjR6a2VfSHNfN2Q3Sk9lejBrT1RzZ0xFU2RFYzNzUjZNYnQ5N2d2cUY4RjZ6cUxKS0x4R2doY2FsTWNOZzB2TFE?oc=5",
-        "when": "2026-12-31T23:05:34+00:00"
       }
     ],
     "latest": [
