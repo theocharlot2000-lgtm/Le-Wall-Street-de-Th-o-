@@ -1,0 +1,77 @@
+{
+ "cherche": "2027-01-01",
+ "liste": [
+  {
+   "date": "2027-01-01",
+   "nom": "AstraZeneca",
+   "type": "rachat",
+   "statut": "cotee",
+   "quoi": "Laboratoire pharmaceutique mondial spécialisé dans le développement de médicaments innovants.",
+   "pourquoi": "L'entreprise a annoncé l'acquisition de Rhythm Pharmaceuticals pour un montant pouvant atteindre 11,2 milliards de dollars.",
+   "risque": "Le succès dépend fortement de l'approbation réglementaire et de l'intégration réussie des nouveaux traitements acquis.",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOQTEteVZ2YnJQREstYi00YTdHeWZYbkFrQ0RLYVppTVNmS2w1TzNvVWd2X3BuTnpmVEhHRENYcXVoLVo4UG5OQS0xRXA5a0ZvZUlDZDZrN3U0T0liYWRqRGVpSVZOS0Fpbzh0ZEQxOURucWFMZV9ZaHh3Z2h0WEFQd1I4dVU4Y3NhcUlIajFNd19tM1lrWDcxVzdCLXZ0VGkzSVE3bFY5ZWVHRjhGZ2U3SVJB?oc=5",
+   "yf": "AZN",
+   "tv": "NYSE:AZN"
+  },
+  {
+   "date": "2027-01-01",
+   "nom": "Hyundai Motor",
+   "type": "bouge",
+   "statut": "cotee",
+   "quoi": "Constructeur automobile sud-coréen produisant des véhicules thermiques et électriques.",
+   "pourquoi": "L'action a progressé suite à l'annonce de ses résultats annuels 2026, atteignant le plus haut niveau de ventes de son histoire.",
+   "risque": "La forte concurrence mondiale sur le marché des véhicules électriques pèse sur les marges.",
+   "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQb3lmLVg2UnFEbTFCc0JEdHNsb1dNSlRFQ2U1Y1BJUmJGYW05WmdfYW54eGQwRUFhMHY4YVZYNldBWEZnQi13Yzl6d0Z0WVZTZXN3czN1OHVOdlhQYXI3UVpNdnFGUUttbE5vcEtNU2FFelM5M2M3V0Fzblk5c2Y4ZFZYN0dBdldzUWlBRVJVUFZGVm1nVHBYSzlOY2s4bFViVTlSa1ZjTi1rMDVRN1M3MDlJYzZEVlJibElCaF9RTkZ2NHVpWVc5ZHFvZXc0UU1kR0lMOERiRTUtOVZ3cnBaNkVJV2pBbFBuQUhRMkIwZGZQd9IB9wFBVV95cUxOUDhaTE8yMlJpT3pFWlF2S0pUN203aEVnclh0SkZGcXBKT0VmdWRkT2s3MC1iOUQ3UW5iaU5QaGc3VE5SN0NSLVlvbDMzMTdGSU9tczUzYmE2N1VNWWU0TUZjaFdqRlFpSXFMQUhnZWtsdkMtZUw2ZG5sVzZBY05GS05ob3BHVUs4dEt0V2w2V2Qwc2pmWWtBcWdFYzllTXdxTkpDdldFSmNWMjROZkpxd2FUamw5YUo5UFpBNnVpQWxLbWJSc3Y4M3FoVjEwS0JFQ0pVaGUtaG12ZjRfUjdFVkl6T2NTWnhyZnptV21oaDRTTjdNVWhF?oc=5",
+   "yf": "005380.KS",
+   "tv": "KRX:005380"
+  },
+  {
+   "date": "2027-01-01",
+   "nom": "Rubrik",
+   "type": "secteur",
+   "statut": "cotee",
+   "quoi": "Entreprise spécialisée dans la gestion et la sécurité des données dans le cloud.",
+   "pourquoi": "L'action a atteint un niveau record, portée par la forte demande pour les solutions de cybersécurité.",
+   "risque": "La valorisation élevée actuelle pourrait entraîner une correction si la croissance ralentit.",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1qOFRNUm0zUFhia2NSN0RxSGdLd3JrNXpiaHZFQk9aMUpnaWt2OHgxZ183UXhId2dQWEhrTU1UMXlYckgzbXZLX096NzJ5ZlN5Tkl1d05WZGVOd0lOd0pUYm1fOXRtZw?oc=5",
+   "yf": "RBRK",
+   "tv": "NYSE:RBRK"
+  },
+  {
+   "date": "2027-01-01",
+   "nom": "Rocket Lab",
+   "type": "secteur",
+   "statut": "cotee",
+   "quoi": "Société spécialisée dans les services de lancement spatial et la fabrication de composants pour satellites.",
+   "pourquoi": "L'entreprise est suivie par des fonds majeurs, bien que le secteur spatial ait connu une correction en 2026.",
+   "risque": "Le secteur spatial est très capitalistique et les échecs de lancement peuvent impacter lourdement les résultats.",
+   "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxOMnB0aHl2SnpBanFrbF9tQ3prR1lSU1pyYmhaNFBWcklVa0JnOWdEMDhiUUZ1MVBZQnlQSU02TjJMWDM0bUhJZ2xpX2tqUWJvcXpWdmdhNTZNOUYzdkNRNk42WU5peVRDb2xDcVo4bzVsVmlzTVptMjg1TzJKdWVvWTd2bjlqTGVLSjFuZkxJdkFwVzd3WXpORUYzYnE2MjJIMmo1OEhhZ0VxeDZRdkFaVEhmQUtITVpmS0oxTVBILU9aYk1EMnhjSUtzR2R1VWpNX2VIRGg5Q3QxMTBKYTFYeGtNQVZ6U3ZqWWlDd20ySnFTaHJ1UWdR?oc=5",
+   "yf": "RKLB",
+   "tv": "NASDAQ:RKLB"
+  },
+  {
+   "date": "2027-01-01",
+   "nom": "Lumibird",
+   "type": "rachat",
+   "statut": "cotee",
+   "quoi": "Spécialiste français des technologies laser pour les secteurs médical, industriel et de la défense.",
+   "pourquoi": "L'entreprise a finalisé la cession de sa division médicale au groupe IPG Photonics.",
+   "risque": "La perte d'une division peut réduire la diversification des revenus du groupe.",
+   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQYzM3S1U4SXZsZ1lLYUVuSktVZEhFMnl0SVI4bjBOMVE3TndocXl6SnFheEk2cGp4QVlmX2lHZXVYVUk4YmR3cDF6cUdGN2daUEVvYnBiVDNLZUlTaHduOE5MeGRJbzNiaUxaM2lOQmdhMnZDT1JxZFZHMHhUdUxRdUtQTWI1Qi1SMlBydkpZWUVYUHdGZEJobEVtMXJ6M2xQSnpha0w4VWRaSlZTUXdjMjdpd2dmNkJMRzRQVkh2VHlWZ9IBxwFBVV95cUxPdUNocEhQa0pmWnhjZFdtVzRmOUxUTEsyWExpQkZsSGgtTElkOTVOS0ozbERiZFpZd0hzeEQzVDZNYzJwM0gxb01ZMDVSTVluZHE5eko5UjJEOUduVk5qZC1hV05SOXBxck4xSzZqQ05Ceko2dF9HY2xtUENIVVhRQWhRNl83N05wYUl1cTFXaGhzYjJIOVE2Ty1pYXpaY0RudTh2bnNmMTNjc2YwSEhmcnFaTFRoa1lETEpzQ1B1eTVMd1g3QVE0?oc=5",
+   "yf": "LBIRD.PA",
+   "tv": "EURONEXT:LBIRD"
+  },
+  {
+   "date": "2027-01-01",
+   "nom": "Kraken Robotics",
+   "type": "secteur",
+   "statut": "cotee",
+   "quoi": "Entreprise technologique fournissant des capteurs et des systèmes sous-marins pour la marine et l'industrie.",
+   "pourquoi": "Le marché anticipe une amélioration significative des performances financières de l'entreprise pour l'année 2027.",
+   "risque": "La dépendance aux contrats gouvernementaux et militaires peut entraîner une volatilité des revenus.",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNaGtaUG5Qak5HaGRlcVMzamFZME50WnRCSldNVXBqZnhUSUlGTWNtODFEVWVXbmI0MlZUMWVVOGd1SFd4d2s0OWNydFRNNXZZX3AzOFI4LThrQzgyZWVJRW03WGpGVjBiRnZiUVNvcnlyZ3FzTmJIeHAtTnVoQ2QtWllwRWVRX3FwUXo4UnZxT2tyazZqYWt4bTlRQ0RybFhncUpv?oc=5",
+   "yf": "PNG.V",
+   "tv": "TSXV:PNG"
+  }
+ ]
+}
