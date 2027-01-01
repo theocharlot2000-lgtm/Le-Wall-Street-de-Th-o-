@@ -78,6 +78,7 @@ SUFFIX_TO_TV = {
     ".HE": "OMXHEX",
     ".OL": "OSL",
     ".TO": "TSX",
+    ".V": "TSXV",
     ".HK": "HKEX",
     ".T": "TSE",
     ".KS": "KRX",
