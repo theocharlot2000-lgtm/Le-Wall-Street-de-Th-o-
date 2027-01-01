@@ -46,7 +46,10 @@
     "price_at_signal": 1257.0,
     "currency": " €",
     "entry_date": "2026-12-23",
-    "entry_price": 1262.2
+    "entry_price": 1262.2,
+    "ret_1s": 2.22,
+    "exit_1s": "2026-12-31",
+    "spx_1s": -1.53
   },
   {
     "date": "2026-12-23",
@@ -69,7 +72,10 @@
     "price_at_signal": 328.6,
     "currency": " €",
     "entry_date": "2026-12-23",
-    "entry_price": 328.9
+    "entry_price": 328.9,
+    "ret_1s": -0.06,
+    "exit_1s": "2026-12-31",
+    "spx_1s": -1.53
   },
   {
     "date": "2026-12-23",
@@ -357,7 +363,9 @@
     "ticker": "SAF.PA",
     "action": "acheter",
     "price_at_signal": 331.2,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-31",
+    "entry_price": 328.7
   },
   {
     "date": "2026-12-31",
@@ -393,7 +401,9 @@
     "ticker": "AM.PA",
     "action": "vendre",
     "price_at_signal": 372.4,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-31",
+    "entry_price": 373.8
   },
   {
     "date": "2026-12-31",
@@ -439,7 +449,9 @@
     "ticker": "ENGI.PA",
     "action": "acheter",
     "price_at_signal": 26.56,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-31",
+    "entry_price": 26.4
   },
   {
     "date": "2026-12-31",
@@ -447,7 +459,9 @@
     "ticker": "ALO.PA",
     "action": "vendre",
     "price_at_signal": 9.36,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-31",
+    "entry_price": 9.31
   },
   {
     "date": "2026-12-31",
@@ -455,7 +469,9 @@
     "ticker": "LR.PA",
     "action": "acheter",
     "price_at_signal": 138.5,
-    "currency": " €"
+    "currency": " €",
+    "entry_date": "2026-12-31",
+    "entry_price": 138.45
   },
   {
     "date": "2027-01-01",

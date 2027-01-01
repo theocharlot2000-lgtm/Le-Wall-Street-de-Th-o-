@@ -1,0 +1,44 @@
+{
+ "debut": "2026-12-31",
+ "dernier": "2026-12-31",
+ "sp500": 1000.0,
+ "attente": 4,
+ "chances": [
+  0.4663490172721858,
+  0.54296875,
+  0.48509615384615384,
+  0.48484848484848486
+ ],
+ "robots": {
+  "prudent": {
+   "argent": 1000.0,
+   "positions": {},
+   "ordres": [],
+   "ventes": [],
+   "gagnes": 0,
+   "perdus": 0
+  },
+  "cassecou": {
+   "argent": 1000.0,
+   "positions": {},
+   "ordres": [
+    "Marvell Technology",
+    "Visa",
+    "SK Hynix",
+    "Oracle",
+    "Astera Labs"
+   ],
+   "ventes": [],
+   "gagnes": 0,
+   "perdus": 0
+  }
+ },
+ "courbe": [
+  {
+   "d": "2026-12-31",
+   "s": 1000.0,
+   "prudent": 1000.0,
+   "cassecou": 1000.0
+  }
+ ]
+}
